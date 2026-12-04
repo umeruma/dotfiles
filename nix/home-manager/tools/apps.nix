@@ -7,7 +7,6 @@
     # utility ---
     discord
     meetingbar
-    openusage
 
     # dev ---
     utm
@@ -20,6 +19,7 @@
     # "dockdoor-pro" # Dock replacement with widgets, profiles and window previews
     "hiddenbar" # nixpkgs hidden-bar lags (1.10 vs 1.13)
     "netnewswire"
+    "openusage" # nixpkgs lags (0.7.5 vs 0.8.x)
     "raycast" # nixpkgs lags behind and can't open self-updated data
     "saffsanity/sill/sill"
 
