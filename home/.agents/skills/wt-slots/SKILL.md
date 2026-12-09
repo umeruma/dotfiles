@@ -8,7 +8,7 @@ argument-hint: "[タスク一覧の URL やタスク名]"
 
 複数タスクを「1 タスク = 1 ブランチ = 1 worktree」で並列実装し、**スロットごとの dev サーバーでユーザーが確認 → OK が出たものだけマージ**する進め方。
 
-エージェント（Task/Agent tool）に実装を委譲し、自分はオーケストレーターとして確認とマージに専念する。
+独立したタスクの実装はエージェント（Task/Agent tool）に background で委譲すると並列に進められる。小さな修正や差し戻しの手直しは自分でやってよい。自分の主な仕事は確認とマージ。
 
 ## When to Use
 
@@ -117,9 +117,6 @@ worktree: <絶対パス>（すべてのコマンドは cd してから実行。�
 | dev で全アセットが 403 / `outside of Vite serving allow list` | worktree が `.git/` 配下。`wt.basedir` を `.wt` に |
 | `cwd must be a relative path within the project root` | launch.json の `cwd` が repo 外。repo 内に置く |
 | wt.hook が `command not found` | mise の shims が無い。`mise x -- <cmd>` に |
-| 日本語の行アニメーションが CSS の折り返しとズレる | SplitText の既定は空白区切り。和文境界の `wordDelimiter` を渡す |
-| デザインと折り返しが違う | 明示的な `<br>` を足す前に、まず **letter-spacing と本文幅**を疑う。過去のコミットで値が変わっていることがある |
-| 「見た目が揃わない」 | box は揃っていても字面がズレている。フォントのサイドベアリングを計測して `text-indent` で寄せる |
 | マージ後に別ページが壊れる | 共通コンポーネントの変更。**共有先のページも必ず回帰確認する**（報告にも書かせる） |
 
 ## 課題管理ツールへの書き込み
