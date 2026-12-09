@@ -1,6 +1,6 @@
 ---
 name: dev-server
-description: "Use when starting the dev server with mise run dev in the current git worktree. Prefer inferring the target path from the active file or recent worktree context so the user does not need to remember the worktree path every time. Use for: devサーバー起動, worktreeでdev, person-newでdev, feature branchでdev確認, 現在のworktreeでdev, mise run dev in worktree."
+description: "Use when starting the dev server with mise run dev in the current git worktree. Prefer inferring the target path from the active file or recent worktree context so the user does not need to remember the worktree path every time. Use for: devサーバー起動, worktreeでdev, feature branchでdev確認, 現在のworktreeでdev, mise run dev in worktree."
 argument-hint: "[optional: branch name or worktree name]"
 ---
 
@@ -20,19 +20,19 @@ worktree 環境で `mise run dev` を正しく起動するワークフロー。
 3. それで決まらない場合だけ **直近の作業コンテキスト** や引数の branch 名を使う
 4. 最後に `git wt --json` で対応する path を確認する
 
-つまり、ユーザーが `/dev-server person-new` と言わなくても、
-「今 `/.git/wt/person-new/` 配下のファイルを触っている」ならその worktree を使う。
+つまり、ユーザーが `/dev-server <branch>` と言わなくても、
+「今 `../<repo>-wt/<branch>/` 配下のファイルを触っている」ならその worktree を使う。
 
 ## 注意事項
 
-`run_in_terminal` の `isBackground=true` はツールが `cd` を省略し、常にワークスペースルートから起動する。そのため **worktree での起動には必ず `isBackground=false` を使う**。
+起動は background にして、ready の出力を待つ。ただし VS Code の `run_in_terminal` は `isBackground=true` だと `cd` を省略してワークスペースルートから起動するので、VS Code では `isBackground=false` で起動する。
 
 ただし、**同じ worktree の既存 terminal で `mise run dev` がすでに起動中なら、新しい terminal を作らない**。
 見えている terminal だけでなく、直近にエージェントが起動した hidden terminal も再利用候補とする。
 
-サーバーが起動するとエージェントはブロックされるが、ユーザーが確認後に Ctrl+C で停止すれば自動的に再開するため問題ない。
+`isBackground=false` で起動するとエージェントはブロックされるが、ユーザーが確認後に Ctrl+C で停止すれば再開する。
 
-また、wt コマンドで node_modulesはコピーされないため、worktree での起動前にルートで一度 `bun install` を実行しておく必要がある。
+また、worktree には node_modules がコピーされない（`wt.nocopy`）。worktree はリポジトリの外（`../<repo>-wt/`）にあり親の node_modules も見えないので、起動前にその worktree で `bun install` を実行する。
 
 ## Procedure
 
@@ -41,7 +41,7 @@ worktree 環境で `mise run dev` を正しく起動するワークフロー。
 優先順位は次のとおり。
 
 1. **アクティブファイルの絶対パス**
-	- 例: `/repo/.git/wt/person-new/src/...` なら worktree は `/repo/.git/wt/person-new`
+	- 例: `~/Codes/repo-wt/feat-x/src/...` なら worktree は `~/Codes/repo-wt/feat-x`
 2. **直近の作業コンテキスト**
 	- 直前にその worktree で build / dev / edit をしていれば、その path を使う
 3. **スキル引数**
@@ -54,7 +54,7 @@ git wt --json
 ```
 
 現在編集中のファイルパスか、直近の作業コンテキストから対象の worktree ディレクトリを特定する。
-例: `/path/to/repo/.git/wt/<branch-name>/`
+例: `/path/to/<repo>-wt/<branch-name>/`
 
 アクティブファイルが worktree 配下にあるなら、**原則としてその path をそのまま使う**。
 
@@ -77,13 +77,11 @@ git wt --json
 - 出力に `astro ... ready` や `watching for file changes` がある
 - その場合は「既存サーバーを利用中」とみなし、新しい terminal を増やさない
 
-### 3. 必要な場合だけ `isBackground=false` でサーバーを起動する
+### 3. 必要な場合だけサーバーを起動する
 
 ```sh
 cd <worktree-path> && mise run dev
 ```
-
-ユーザーが確認を終えて Ctrl+C でサーバーを停止すると、エージェントは次のステップへ進む。
 
 起動済み・新規起動のどちらでも、URL をユーザーに伝えるときは `magicdns-url` スキルに従う（`localhost` ではなく `<host>:<port>`）。
 
