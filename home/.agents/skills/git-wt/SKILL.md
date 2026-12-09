@@ -67,57 +67,6 @@ git wt -D <branch|path>           # 強制削除
 
 ---
 
-## 推奨設定
+## 設定
 
-### zsh Shell Integration セットアップ
-
-`~/.zshrc` に追加することで、`git wt <branch>` が worktree へ自動 `cd` できるようになる。
-
-```sh
-eval "$(git wt --init zsh)"
-```
-
-> `--nocd` を付けると `cd` なし・補完のみになる:  
-> `eval "$(git wt --init zsh --nocd)"`
-
-### 新規 worktree 作成時に依存をインストール（hook 例）
-
-```sh
-# Node.js プロジェクト
-git config --add wt.hook "bun install"
-
-# Go プロジェクト
-git config --add wt.hook "go mod download"
-```
-
-### .gitignore ファイルを新 worktree にコピー
-
-```sh
-git config wt.copyignored true  # .env など全て
-# または特定ファイルのみ
-git config --add wt.copy ".env"
-git config --add wt.copy ".vscode/"
-```
-
----
-
-## レシピ
-
-### fzf でインタラクティブ選択（zsh/bash）
-
-```sh
-cd $(git wt | fzf --header-lines=1 | awk '{if ($1 == "*") print $2; else print $1}')
-```
-
-### tmux: 新 worktree を新ウィンドウで開く
-
-```sh
-git config wt.nocd create
-git config --add wt.hook 'tmux neww -c "$PWD" -n "$(basename -s .git `git remote get-url origin`):$(git branch --show-current)"'
-```
-
-### 削除前にリモートブランチも消す
-
-```sh
-git config --add wt.deletehook "git push origin --delete $(git branch --show-current)"
-```
+シェル統合（`git wt --init zsh` / PowerShell）と `wt.*`（`basedir`・`copyignored`・`nocopy`・`remover`）は dotfiles で設定済み（`~/.gitconfig` の `[wt]`）。リポジトリ単位で上書きするワークフローは wt-slots スキルにある。
