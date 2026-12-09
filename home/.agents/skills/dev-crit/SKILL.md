@@ -84,12 +84,12 @@ cd <worktree-path> && mise run dev
 
 1. ユーザーが絶対 URL を渡した → そのまま使う
 2. ターミナル出力の `Local: http://...`（なければ `Network:`）
-3. プロジェクト設定の port（例: Astro `server.port`。toradfes-2026 は `3333`）→ `http://localhost:<port>/`
+3. プロジェクト設定の port（例: Astro `server.port`）→ `http://localhost:<port>/`
 4. それでも不明なら `http://localhost:4321/`（Astro デフォルト）を試し、接続できなければユーザーに確認
 
 スキル引数がパスだけのとき（例: `/sessions/`）は、上記ベース URL に結合する。
 
-trailing slash はプロジェクト設定に合わせる（toradfes-2026 は `trailingSlash: 'always'`）。
+trailing slash はプロジェクト設定（Astro なら `trailingSlash`）に合わせる。
 
 ### 3. crit をライブモードで起動する
 
@@ -133,7 +133,4 @@ echo '[
 
 ## 注意
 
-- Crit レビュー中は **build 禁止**（live / HMR で確認）。詳細は「Crit レビュー中の検証ルール」
-- Swup 管理サイトでは素の `history.replaceState(null, ...)` を入れない（プロジェクト AGENTS.md）
-- CSS 変更時はプロジェクトの style guide / Cursor CSS ルールに従う
 - コミットはユーザーが頼んだときだけ。このスキルではコミットしない
