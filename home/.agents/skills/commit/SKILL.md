@@ -28,7 +28,7 @@ description: "Use when the user runs /commit or asks to create a git commit auto
 
 ### ルール
 
-- description は命令形で書く（"add"、"added" や "adds" は使わない）。
+- description は命令形で書く（"added" や "adds" ではなく "add"）。
 - description は 72 文字以内に収める。
 - 関連する Issue がある場合はフッターに記載する: `Fixes #123`
 
@@ -47,7 +47,7 @@ refactor(animations): extract easing constants to separate file
 1. `git status --short` で変更を確認。
 2. `git diff --staged` と `git diff` を見て要約を作る。
 3. 上記コミット規則に沿うコミットタイトルを1つ決める。
-4. ステージされていない変更があれば `git add -A`。
+4. 何もステージされていなければ `git add -A`。ステージ済みの変更があれば、それだけをコミットする（ユーザーが分けたコミット単位を崩さない）。
 5. `git commit -m "<title>"` を実行。
 6. 実行結果（コミットハッシュとタイトル）を返す。
 
