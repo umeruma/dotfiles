@@ -164,7 +164,8 @@ ca() { cursor-agent "$@"; }
 
 # a: pick an installed coding agent with fzy and launch it with the given args
 a() {
-  local x; x="$(for x in claude cursor-agent opencode agy fm; do (( $+commands[$x] )) && print $x; done | fzy)" || return
+  local x; x="$(for x in claude cursor-agent opencode agy; do (( $+commands[$x] )) && print ${x/#agy/antigravity}; done | fzy)" || return
+  [[ $x == antigravity ]] && x=agy
   print -r -- "❯ $x${*:+ $*}"
   "$x" "$@"
 }
