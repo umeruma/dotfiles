@@ -42,6 +42,7 @@
     "figma"
 
     # dev ---
+    "anomalyco/tap/hex"
     "clop"
     "fission"
     "handbrake-app" # nixpkgs handbrake is broken on darwin
