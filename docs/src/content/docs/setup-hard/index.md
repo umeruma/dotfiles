@@ -17,7 +17,7 @@ IME 切り替えの設定（macOS: Karabiner / Windows: kanata）は [IME Switch
 
 [ZOWIE EC2-C](https://zowie.benq.com/ja-jp/mouse/ec2-c.html)
 
-<img width="320" alt="" src="https://i.gyazo.com/a18e846c56927e13be696a1d085d71a4.png"/>
+<img width="320" alt="" src="/images/zowie-ec2-c.png"/>
 
 ### replace the mouse skates:
 ソールを張り替えて、マウスパッド敷く
