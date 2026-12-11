@@ -24,6 +24,7 @@ sidebar:
 
 - **DockDoor Pro**: Dock のカスタマイズに飽きた。ウィンドウ切り替えは AltTab で足りるので、cask をコメントアウトした。
 - **Bartender**: ディスプレイを繋ぎ直したときなどに、メニューバーのアイコンが消えることがあったのでやめた。
+- **Hidden Bar**: [Punkto](https://github.com/thaw-app/Thaw/releases?q=punkto)（Thaw の最小版）に替えた。Wi-Fi や時計など macOS 標準の項目も隠せるため。ディスプレイの抜き差しやスリープ復帰でもアイコンは消えなかった。Punkto には cask がまだないので、GitHub Releases の DMG から手で入れている。cask ができたら `my.casks` に入れる。
 - **Slack を nixpkgs・cask から入れる**: App Store（`my.masApps`）から入れる。直接配布版は、常駐プロセスで自分のアップデートを管理しようとしてくる。cask も同じ直接配布版なので、cask では入れない。
 - **Raycast を nixpkgs から入れる**: cask に戻した。Raycast は自己更新し、そのたびにデータを新しい形式へ移行する。nixpkgs の版（2.7.3.0）は cask（2.8.2.0）より古く、移行済みのデータを開けなかった。（[b28c562](https://github.com/umeruma/dotfiles/commit/b28c562)）
 - **AltTab を nixpkgs から入れる**: cask にした。nixpkgs 版はソースからビルドされ、ad-hoc 署名になる。そのため画面収録の権限を何度許可しても定着せず、起動のたびにダイアログが出た。
