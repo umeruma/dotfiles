@@ -24,7 +24,6 @@
     "saffsanity/sill/sill"
 
     # network ---
-    "localsend"
     "nextdns-app" # nixpkgs nextdns is the CLI daemon, not the app
     "obscura-vpn"
 
@@ -34,7 +33,6 @@
 
     # work ---
     "deskpad"
-    "gyazo"
     "notion" # nixpkgs notion is a window manager
 
     # design ---
