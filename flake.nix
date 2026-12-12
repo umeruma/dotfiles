@@ -42,10 +42,6 @@
       url = "github:lakshaybhushan/rex-undo-extension";
       flake = false;
     };
-    rex-open = {
-      url = "github:HaydenMeloche/rex-open";
-      flake = false;
-    };
   };
 
   outputs =

@@ -190,22 +190,6 @@
         "type": "github"
       }
     },
-    "rex-open": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794235323,
-        "narHash": "sha256-y6yWnv0107MbpPdBJOa3Me4O55rH1JRqYfidL7Q0WoY=",
-        "owner": "HaydenMeloche",
-        "repo": "rex-open",
-        "rev": "e30fbe6f38aa23c05927bb6964d6db3d411d5020",
-        "type": "github"
-      },
-      "original": {
-        "owner": "HaydenMeloche",
-        "repo": "rex-open",
-        "type": "github"
-      }
-    },
     "rex-pane-nav": {
       "flake": false,
       "locked": {
@@ -248,7 +232,6 @@
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",
         "revdiff": "revdiff",
-        "rex-open": "rex-open",
         "rex-pane-nav": "rex-pane-nav",
         "rex-undo": "rex-undo"
       }

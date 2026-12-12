@@ -1,22 +1,16 @@
 # Rex (https://www.superlogical.com/rex). The app is installed by hand; its
 # terminals export REX_BIN_DIR, which must lead PATH for the `rex` CLI
 # (https://www.superlogical.com/rex/docs/automate/cli).
-{ config, inputs, ... }:
+{ inputs, ... }:
 {
   my.claudeMcpServers.superlogical = "https://www.superlogical.com/rex/community-mcp";
-
-  # Panes Rex starts without an interactive shell (rex-open's picker and the
-  # programs it opens) get no REX_BIN_DIR on PATH; ~/.local/bin is on it.
-  home.file.".local/bin/rex".source = config.lib.file.mkOutOfStoreSymlink
-    "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex";
 
   # Read by rex/init.lua and the Neovim plugin spec (nvim/lua/plugins/rex-navigator.lua)
   home.file.".local/share/rex-pane-nav".source = inputs.rex-pane-nav;
 
-  # Loaded by rex/init.lua (rex_undo.lua, rex_open.lua). Their install.sh
-  # scripts are not run: the tracked rex_*.lua files replace what they would write.
+  # Loaded by rex/init.lua (rex_undo.lua). Its install.sh is not run: the
+  # tracked rex_undo.lua replaces what it would write.
   home.file.".local/share/rex-ext/rex-undo".source = inputs.rex-undo;
-  home.file.".local/share/rex-ext/rex-open".source = inputs.rex-open;
 
   # App settings live in defaults, not init.lua, and Rex documents no way to
   # sync them; these are its internal keys and may change between previews.

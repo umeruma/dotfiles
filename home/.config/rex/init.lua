@@ -24,9 +24,8 @@ rex.action{
 
 rex.bind("shift+cmd+w", "wt_tab")
 
--- rex-undo / rex-open are linked by Nix (nix/home-manager/tools/rex.nix).
+-- rex-undo is linked by Nix (nix/home-manager/tools/rex.nix).
 pcall(require, "rex_undo")
-pcall(require, "rex_open")
 
 -- lg and n report these through osc7577_exec (nix/home-manager/tools/rex.nix)
 rex.set("resume.trust.lazygit", { command = { "lazygit" } })
