@@ -232,7 +232,7 @@ RDP（Windows App）は使わない。別のセッションに入り、切断す
 mise run setup-startup
 ```
 
-[`script/win/setup-startup.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-startup.ps1) は Steam・Notion・Teams を、タスクマネージャーの「スタートアップ アプリ」で無効にしたのと同じ状態にする（`StartupApproved\Run`）。
+[`script/win/setup-startup.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-startup.ps1) は Steam・Notion・Teams を、タスクマネージャーの「スタートアップ アプリ」で無効にしたのと同じ状態にする（`StartupApproved\Run`）。新しい Teams（MSIX）はパッケージの StartupTask からも起動するので、そちらも「ユーザーが無効化」にする。この状態はアプリ側から有効に戻せない。
 
 戻すときはタスクマネージャーで有効にする。アプリ側の「ログイン時に起動」をオンにすると、アプリが有効に書き戻すことがある。
 
