@@ -23,7 +23,6 @@
     "saffsanity/sill/sill"
 
     # network ---
-    "nextdns-app" # nixpkgs nextdns is the CLI daemon, not the app
     "obscura-vpn"
 
     # audio ---
