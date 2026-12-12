@@ -1,9 +1,14 @@
 # Rex (https://www.superlogical.com/rex). The app is installed by hand; its
 # terminals export REX_BIN_DIR, which must lead PATH for the `rex` CLI
 # (https://www.superlogical.com/rex/docs/automate/cli).
-{ inputs, ... }:
+{ config, inputs, ... }:
 {
   my.claudeMcpServers.superlogical = "https://www.superlogical.com/rex/community-mcp";
+
+  # Panes Rex starts without an interactive shell (rex-open's picker and the
+  # programs it opens) get no REX_BIN_DIR on PATH; ~/.local/bin is on it.
+  home.file.".local/bin/rex".source = config.lib.file.mkOutOfStoreSymlink
+    "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex";
 
   # Read by rex/init.lua and the Neovim plugin spec (nvim/lua/plugins/rex-navigator.lua)
   home.file.".local/share/rex-pane-nav".source = inputs.rex-pane-nav;
