@@ -22,5 +22,8 @@ in
     if [ -x $agy ] && ! $jq -e '.mcpServers // {} | has("cua-driver")' ~/.gemini/config/mcp_config.json >/dev/null 2>&1; then
       run $agy mcp add cua-driver ${bin} mcp || echo "agy: mcp add cua-driver failed" >&2
     fi
+    if [ -x ${bin} ] && ! ${bin} telemetry status 2>/dev/null | grep -q '^Telemetry: disabled'; then
+      run ${bin} telemetry disable >/dev/null || echo "cua-driver: telemetry disable failed" >&2
+    fi
   '';
 }
