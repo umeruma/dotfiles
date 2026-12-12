@@ -18,6 +18,7 @@ sidebar:
 6. 入力言語のホットキーを割り当て、`mise run setup-kanata` で kanata を自動起動にする（[Kanata](#kanata-keyboard-remapper)）
 7. 好みで `mise run install-fonts` と `mise run theme`（[Terminal theme](#terminal-theme-cendre)）
 8. `cua-driver doctor` で Cua Driver を確認し、Claude Code・Cursor を再起動する
+9. Mac から画面を見るなら `mise run setup-vnc` で VNC のパスワードを決める（[Remote screen (VNC)](#remote-screen-vnc)）
 
 ## Overview
 
@@ -191,6 +192,23 @@ Start-Process "$([Environment]::GetFolderPath('Startup'))\Kanata.lnk"
 ```
 
 `winIOv2` バリアントは Windows の LLHOOK + SendInput を使うため、ドライバも管理者権限も不要。ただし管理者権限（UAC）で動くウィンドウには効かない。そこでもリマップしたい場合は、スタートアップショートカットの代わりにタスクスケジューラでログオン時に最上位特権で起動する。
+
+## Remote screen (VNC)
+
+Mac の画面共有（`vnc://yama:5900`、Finder の「サーバへ接続」でも可）で、Tailscale 越しにこの PC の画面を見て操作する。TightVNC をサービスとして動かすので、ログイン前（起動直後・ロック中）のサインイン画面にもつながる。Rex や Cua Driver はログイン後にしか動かないので、再起動したら VNC からサインインする。
+
+```
+mise run setup-vnc
+```
+
+[`script/win/setup-vnc.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-vnc.ps1) は管理者として自分を起動し直し（UAC が出る）、次を行う。
+
+- TightVNC が無ければ winget で入れる（`[bootstrap.packages]` にもある）
+- サービスを起動時に自動で動かし、Web ビューア（ポート 5800）を切る
+- TightVNC への受信を Tailscale のアドレス（`100.64.0.0/10`）だけに絞る。VNC の通信は暗号化されないので、tailnet の外には出さない
+- 最後に設定画面を開くので、**Primary password** を決めて Apply する。パスワードは repo に入れない
+
+RDP（Windows App）は使わない。別のセッションに入り、切断するとコンソールがロックされて Cua Driver が画面を操作できなくなるため。
 
 ## PowerShell profile and mise
 

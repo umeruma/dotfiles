@@ -16,6 +16,7 @@
 "winget:Nota.Gyazo" = "latest"
 "winget:AgileBits.1Password" = "latest"
 "winget:jtroo.kanata_gui" = "latest"
+"winget:GlavSoft.TightVNC" = "latest" # VNC server for macOS Screen Sharing (mise run setup-vnc)
 "winget:Notion.Notion" = "latest"
 "winget:Notion.NotionCalendar" = "latest"
 "winget:Figma.Figma" = "latest"
@@ -124,6 +125,10 @@ run = "pwsh -NoProfile -File script/win/install-herdr.ps1"
 [tasks.install-cua-driver]
 description = "Install Cua Driver and register its MCP server (official installer)"
 run = "pwsh -NoProfile -File script/win/install-cua-driver.ps1"
+
+[tasks.setup-vnc]
+description = "Run TightVNC as a service for macOS Screen Sharing over Tailscale (admin)"
+run = "pwsh -NoProfile -File script/win/setup-vnc.ps1"
 
 [tasks.setup-kanata]
 description = "Create kanata autostart shortcut"
