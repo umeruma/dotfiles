@@ -78,6 +78,8 @@ sidebar:
 - **[rex-open](https://github.com/HaydenMeloche/rex-open)（⌥⌘O のパス・リンクのピッカー）**: 外した。ファイルを必ず新しいペインで開くのでレイアウトが変わり、ピッカー（フロート）を閉じると Rex が右隣のペインにフォーカスを移す。どちらも設定では変えられない。画像を Quick Look で開く・フォーカスを戻すために本体のスクリプトを書き換えたが、つなぎとしては複雑すぎた。画像は `qlmanage -p` か `open` で開く。
 - **[rex-durable](https://github.com/fazxes/rex-durable) → Program Resume（OSC 7577）**: Rex の再起動で Claude Code などを元の会話に戻すため、launchd agent で常駐させていた。Rex の [Program Resume](https://www.superlogical.com/rex/docs/build/program-resume) はプログラム側が戻し方を伝える仕組みで、Claude Code 2.1.300 は対応していない。Claude Code の hook と、`lg` / `n` の zsh 関数が代わりに伝えるようにしたので（[editor-stack](/editor-stack)）、二重に戻らないよう durable は外した。opencode も対応していないので、TUI プラグインで伝えている。
 
+- **ボットのマシンをタグで各マシンの Rex だけに絞る（見送り）**: Grok Bot のクラウドマシンにタグを付け、ACL で届く先を各マシンの Rex（`tcp:443`）だけにしようとした。Rex（1.0.2-preview）は `allow_tailnet_members` を有効にしても、タグ付きの端末を「持ち主ではない」として 403 で拒否する。Grok Bot 側も `tag:grokbot` 以外のタグが付くと接続を切る。Rex は接続できれば何でも実行できるので絞れる幅も小さく、tailnet に触られて困るマシンもないため、タグなし（自分のアカウントの端末）に戻した（[gui-automation](/gui-automation)）。
+
 ## Docs
 
 - **Fumadocs（Next.js / OpenNext）**: Nimbus（Astro）に移行。OG 画像・`/llms.txt`・検索・sitemap が標準で付くので、自前の仕組みを消せた。（[8e0325e](https://github.com/umeruma/dotfiles/commit/8e0325e)）
