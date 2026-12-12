@@ -4,6 +4,7 @@
 #   - installs GlavSoft.TightVNC if missing (also in [bootstrap.packages])
 #   - starts the service at boot, turns off the HTTP viewer (port 5800)
 #   - limits inbound TightVNC to Tailscale addresses (100.64.0.0/10)
+#   - runs Tailscale unattended so the tailnet is up before sign-in
 # Needs admin; relaunches itself elevated. The VNC password is set by hand in
 # the config window this opens, never in the repo.
 $ErrorActionPreference = 'Stop'
@@ -41,6 +42,9 @@ if (-not (Get-NetFirewallRule -DisplayName 'TightVNC (Tailscale)' -ErrorAction S
   New-NetFirewallRule -DisplayName 'TightVNC (Tailscale)' -Direction Inbound -Protocol TCP -LocalPort 5900 `
     -RemoteAddress $tailnet -Action Allow | Out-Null
 }
+
+$tailscale = Join-Path $env:ProgramFiles 'Tailscale\tailscale.exe'
+if (Test-Path $tailscale) { & $tailscale set --unattended }
 
 Restart-Service tvnserver
 
