@@ -13,7 +13,7 @@
 "winget:Unity.UnityHub" = "latest"
 "winget:Zen-Team.Zen-Browser" = "latest"
 "winget:ShareX.ShareX" = "latest" # screenshots and recording, like macshot on macOS
-"winget:Google.Chrome" = "latest" # cross-browser checks (Edge ships with Windows)
+"winget:Google.Chrome.EXE" = "latest" # cross-browser checks (Edge ships with Windows); the MSI package often fails its hash check
 "winget:Mozilla.Firefox" = "latest"
 "winget:AgileBits.1Password" = "latest"
 "winget:jtroo.kanata_gui" = "latest"
