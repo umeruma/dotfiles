@@ -14,8 +14,8 @@
 
   # App settings live in defaults, not init.lua, and Rex documents no way to
   # sync them; these are its internal keys and may change between previews.
-  # The dark theme (an imported custom theme with a per-machine ID) stays per
-  # machine.
+  # Font size and line height (displays differ) and the dark theme (an imported
+  # custom theme with a per-machine ID) stay per machine.
   targets.darwin.defaults."com.superlogical.rex" = {
     "Workspace.activePaneBorderColor" = "accent";
     "Workspace.activePaneBorderTransition" = "fade";
@@ -31,9 +31,7 @@
     "Workspace.sidebarShowsActivity" = false;
     "Workspace.tabIconTintMode" = "off";
     "Workspace.tabStyle" = "vertical";
-    "Workspace.terminalCellHeightPercent" = 20.0;
     "Workspace.terminalFontName" = "UDEV Gothic";
-    "Workspace.terminalFontPointSize" = 16.0;
     "Workspace.terminalFontSmoothing" = false;
     "Workspace.terminalImproveTextContrast" = false;
     "Workspace.toolbarBehavior" = "alwaysShow";
