@@ -42,6 +42,20 @@ Cua Driver のスキルは入れていません。`cua-driver skills install` �
 - Chrome がマシン全体に入っていると、Cua が起動するのは Chrome になる。Edge と Firefox は自分で専用の `--user-data-dir` / `-profile` を付けて起動し、`get_window_state` と `click` / `type_text` のアクセシビリティ経由で操作する。文字入力は裏では届かないことが多く、`delivery_mode:"foreground"` が要る。Firefox はブラウザ用ツール（`browser_*`）の対象外
 - CLI（`cua-driver call`）で読んで操作するときは、同じ `session` ラベルを付ける。付けないと呼び出しごとにセッションが変わり、前に読んだ要素の token が使えない
 
+## エージェントに頼む（Grok Bot など）
+
+ブラウザやアプリがあるマシンでエージェントを動かし、頼む側は Rex でタスクを渡すだけにする。頼む側から Cua を 1 コマンドずつ遠隔で操作しない。
+
+```
+rex -S yama-rex run -- claude "https://stg.example.com を Chrome / Edge / Firefox でチェックして。browser-check スキルに従う"
+```
+
+- `rex` は Tailscale の中の、Rex にログイン済みのマシン（Mac mini など）から実行する
+- yama の Claude Code は、Cua Driver・Notion・Craft の MCP と `browser-check` スキル（[`home/.agents/skills/browser-check`](https://github.com/umeruma/dotfiles/blob/main/home/.agents/skills/browser-check/SKILL.md)）で、操作・起票・メモまで進める
+- 承認待ちとログインコードの問い合わせは、そのペーンに出る。終わったらペーンを閉じる（`rex -S yama-rex window close <window>`）
+- yama は画面をロックしない。ロック中は Cua が入力を送れない
+- Craft の MCP は URL に個人用の鍵が入るので、リポジトリに書かずにマシンごとに `claude mcp add -s user --transport http craft <URL>` で登録し、Claude Code の `/mcp` で認証する
+
 ## 運用
 
 - 更新は `brew upgrade --cask cuadriver` で行う。`cua-driver update` は使わない（Homebrew が把握しているバージョンとずれる）
