@@ -14,6 +14,8 @@ applyTo: "**"
 - 別 worktree が必要なケースだけ、必要性を確認または提案する
 - worktree は `git wt <branch>`（k1LoW/git-wt）で作り、`git worktree add` を直接使わない。リモートのブランチを見るためだけに作るときも同じ
 - 置き場所は git config の `wt.basedir`（`../<repo>-wt/<branch>`）に任せる
+- Mac の GUI アプリやブラウザの操作は Cua Driver（MCP `cua-driver`、なければ `cua-driver call <tool>`）を基本使い、ベンダー内蔵の Computer Use やブラウザ拡張は使わない
+- Cua Driver では操作対象のウィンドウを必ず明示し、Chrome はセッションごとにバックグラウンドのウィンドウを 1 つ開いて終わったら閉じる
 
 ## コード設計
 
