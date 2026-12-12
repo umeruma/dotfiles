@@ -32,6 +32,7 @@
 "~/.agents" = { source = "home/.agents", mode = "symlink" }
 "~/.claude/CLAUDE.md" = { source = "home/.claude/CLAUDE.md", mode = "symlink" }
 "~/.copilot/instructions/global.instructions.md" = { source = "home/.agents/instructions/global.instructions.md", mode = "symlink" }
+"~/.claude/skills/browser-check" = { source = "home/.agents/skills/browser-check", mode = "symlink" }
 "~/.claude/skills/commit" = { source = "home/.agents/skills/commit", mode = "symlink" }
 "~/.claude/skills/dev-server" = { source = "home/.agents/skills/dev-server", mode = "symlink" }
 "~/.claude/skills/git-wt" = { source = "home/.agents/skills/git-wt", mode = "symlink" }

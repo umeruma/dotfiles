@@ -5,6 +5,7 @@ let
   link = path: { source = config.lib.file.mkOutOfStoreSymlink "${config.my.repo}/${path}"; };
   # Claude Code only reads ~/.claude/skills; Cursor and Copilot read ~/.agents.
   skills = [
+    "browser-check"
     "commit"
     "dev-crit"
     "dev-server"
