@@ -19,6 +19,7 @@ sidebar:
 7. 好みで `mise run install-fonts` と `mise run theme`（[Terminal theme](#terminal-theme-cendre)）
 8. `cua-driver doctor` で Cua Driver を確認し、Claude Code・Cursor を再起動する
 9. Mac から画面を見るなら `mise run setup-vnc` で VNC のパスワードを決める（[Remote screen (VNC)](#remote-screen-vnc)）
+10. `mise run setup-startup` で常駐不要なアプリの自動起動を止める（[Startup apps](#startup-apps)）
 
 ## Overview
 
@@ -222,6 +223,18 @@ mise run setup-vnc
 - 最後に設定画面を開くので、**Primary password** を決めて Apply する。パスワードは repo に入れない
 
 RDP（Windows App）は使わない。別のセッションに入り、切断するとコンソールがロックされて Cua Driver が画面を操作できなくなるため。
+
+## Startup apps
+
+常駐させる必要のないアプリを、サインイン時に起動しないようにする。
+
+```
+mise run setup-startup
+```
+
+[`script/win/setup-startup.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-startup.ps1) は Steam・Notion・Teams を、タスクマネージャーの「スタートアップ アプリ」で無効にしたのと同じ状態にする（`StartupApproved\Run`）。
+
+戻すときはタスクマネージャーで有効にする。アプリ側の「ログイン時に起動」をオンにすると、アプリが有効に書き戻すことがある。
 
 ## PowerShell profile and mise
 

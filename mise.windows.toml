@@ -132,3 +132,7 @@ run = "pwsh -NoProfile -File script/win/setup-vnc.ps1"
 [tasks.setup-kanata]
 description = "Run kanata elevated at logon via Task Scheduler (admin)"
 run = "pwsh -NoProfile -File script/win/setup-kanata.ps1"
+
+[tasks.setup-startup]
+description = "Stop Steam, Notion and Teams from starting at sign-in"
+run = "pwsh -NoProfile -File script/win/setup-startup.ps1"
