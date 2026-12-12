@@ -92,6 +92,11 @@
 # Linux / Windows link with `mise dotfiles apply` (also step 3 of `mise bootstrap`).
 # It never removes a link whose entry is gone: `clean` drops every link into
 # the repo, then apply relinks what is still declared.
+# Same name as macOS: make this machine match the repo. Each step skips what is already done.
+[tasks.switch]
+description = "Link dotfiles and install apps (mise dotfiles apply + install-apps)"
+run = ["mise dotfiles apply -y", "mise run install-apps"]
+
 [tasks.list]
 description = "Show dotfiles to link"
 run = "mise dotfiles status"

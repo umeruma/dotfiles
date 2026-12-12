@@ -54,9 +54,10 @@ dot() { cd "$DOTFILES" || return; (( $# )) || return 0; mise run "$@"; }
 dotfiles をホームディレクトリにリンクするには:
 
 ```
-dot switch                      # macOS
-dot && mise dotfiles apply -y   # Linux / Windows
+dot switch
 ```
+
+どの OS でも「このマシンをリポジトリに合わせる」コマンドです。macOS は darwin-rebuild でパッケージ・アプリ・リンクをまとめて反映し、Linux と Windows は `mise dotfiles apply -y` のあと `install-apps` を実行します。リンクだけ張り直すなら `dot && mise dotfiles apply -y`。
 
 ### How it works
 

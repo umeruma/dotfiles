@@ -12,7 +12,7 @@ sidebar:
 1. Microsoft Store で **App Installer**（winget）を入れる（[Prerequisites](#prerequisites)）
 2. **開発者モード**をオンにする: `Start-Process "ms-settings:developers"`（[Developer Mode](#developer-mode-symlinks)）
 3. PowerShell で `irm https://dot.umeru.ma/install-win | iex`。clone・PowerShell 7・Git・mise・dotfiles のリンクまで済む（[install-win](#install-win)）
-4. PowerShell 7 で `mise run install-apps`。winget のアプリ、Cursor CLI、herdr、Cua Driver が入る。Cua Driver のログオン時起動の登録で UAC が出ることがある（[Install applications](#install-applications)、[GUI Automation](/gui-automation#windows)）
+4. PowerShell 7 で `dot switch`（リンクの張り直し + `install-apps`）。winget のアプリ、Cursor CLI、herdr、Cua Driver が入る。以後リポジトリを変えたらこれを実行する。Cua Driver のログオン時起動の登録で UAC が出ることがある（[Install applications](#install-applications)、[GUI Automation](/gui-automation#windows)）
 5. mise の shims を永続 PATH に入れる（Claude Code のプラグインの hook 用、[Claude Code plugins](#claude-code-plugins)）:
    `[Environment]::SetEnvironmentVariable('Path', "$env:LOCALAPPDATA\mise\shims;" + [Environment]::GetEnvironmentVariable('Path','User'), 'User')`
 6. 入力言語のホットキーを割り当て、`mise run setup-kanata` で kanata を自動起動にする（[Kanata](#kanata-keyboard-remapper)）
@@ -73,12 +73,13 @@ Windows PowerShell 5.1 から始めた場合、スクリプトは PowerShell 7 �
 
 ## Link dotfiles
 
-**PowerShell 7** でリポジトリのルートから:
+**PowerShell 7** で:
 
 ```
-cd $env:USERPROFILE\Codes\dotfiles
-mise dotfiles apply -y
+dot switch   # mise dotfiles apply -y のあと install-apps
 ```
+
+リンクだけ張り直すなら `dot; mise dotfiles apply -y`。
 
 親ディレクトリは mise が自動で作るので、事前準備は要らない。
 

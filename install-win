@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   Clone to ~/Codes/dotfiles, apply script/win/bootstrap.winget, then run
-  mise dotfiles apply. Install GUI apps separately with: mise run install-apps
+  mise dotfiles apply. Install GUI apps separately with: mise run switch
 
   Review this script before running:
     irm https://dot.umeru.ma/install-win | iex
@@ -240,7 +240,7 @@ function Invoke-Main {
   Write-Host ''
   Write-Host '  NEXT STEP - install your GUI apps:' -ForegroundColor Cyan
   Write-Host ''
-  Write-Host '      cd $env:DOTFILES; mise run install-apps' -ForegroundColor White
+  Write-Host '      cd $env:DOTFILES; mise run switch' -ForegroundColor White
   Write-Host ''
   Write-Host '  (Open a new PowerShell 7 window and run "mise doctor" to verify.)'
   Write-Host '============================================================' -ForegroundColor Green
