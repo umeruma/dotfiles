@@ -51,8 +51,8 @@ rex -S yama-rex run -- claude "https://stg.example.com を Chrome / Edge / Firef
 ```
 
 - `rex` は Tailscale の中のマシンから実行する。Rex は Tailscale の ID で入れる相手を決め、標準では持ち主（自分の端末）だけを通す
-- 自分のアカウント以外のマシン（クラウドで動くボットなど）は、Tailscale でタグ（`tag:bot`）を付け、ACL で届く先を `yama-rex` の `tcp:443` だけにする。タグを付けずに自分のアカウントで入れると、すべての Rex と端末に届いてしまう。Rex の接続には読み取り専用のような権限の区別がなく、つながればそのマシンで何でも実行できる
-- タグ付きのマシンを通すには、yama で `rex server tailscale on --allow-tailnet-members` を実行する。実行時だけの設定なので、yama の再起動後は確かめる
+- 自分のアカウント以外のマシン（クラウドで動くボットなど）は、Tailscale でタグ（`tag:bot`）を付け、ACL で届く先を各マシンの Rex（`umi-rex` / `nami-rex` / `yama-rex`）の `tcp:443` だけにする。SSH や画面共有など Rex 以外の入り口には届かない。タグを付けずに自分のアカウントで入れると、すべての Rex と端末に届いてしまう。Rex の接続には読み取り専用のような権限の区別がなく、つながればそのマシンで何でも実行できる
+- タグ付きのマシンを通すには、各マシンで `rex server tailscale on --allow-tailnet-members` を実行する。実行時だけの設定なので、再起動後は確かめる
 - yama の Claude Code は、Cua Driver・Notion・Craft の MCP と `browser-check` スキル（[`home/.agents/skills/browser-check`](https://github.com/umeruma/dotfiles/blob/main/home/.agents/skills/browser-check/SKILL.md)）で、操作・起票・メモまで進める
 - 承認待ちとログインコードの問い合わせは、そのペーンに出る。終わったらペーンを閉じる（`rex -S yama-rex window close <window>`）
 - yama は画面をロックしない。ロック中は Cua が入力を送れない
