@@ -94,11 +94,12 @@ GUI などのアプリは [`mise.windows.toml`](https://github.com/umeruma/dotfi
 mise run install-apps
 ```
 
-これは `mise bootstrap packages apply -y` のあと、[Cursor CLI](https://cursor.com/docs/cli/overview) と [herdr](https://herdr.dev/docs/install/) の公式 Windows インストーラを冪等に実行する（[`script/win/install-apps.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/install-apps.ps1)）。Linux の Brewfile と同じく **opt-in**（`mise bootstrap` 本体からは切り離してある）。単体だけ入れる場合:
+これは `mise bootstrap packages apply -y` のあと、[Cursor CLI](https://cursor.com/docs/cli/overview)・[herdr](https://herdr.dev/docs/install/)・[Cua Driver](https://cua.ai/cua-driver) の公式 Windows インストーラを冪等に実行する（[`script/win/install-apps.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/install-apps.ps1)）。Linux の Brewfile と同じく **opt-in**（`mise bootstrap` 本体からは切り離してある）。単体だけ入れる場合:
 
 ```
 mise run install-cursor-cli
 mise run install-herdr
+mise run install-cua-driver
 ```
 
 追加・状態確認・削除:

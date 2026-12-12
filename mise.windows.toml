@@ -105,7 +105,7 @@ description = "Download Moralerspace Neon for Windows Terminal (macOS: nix/home-
 run = "pwsh -NoProfile -File script/win/install-fonts.ps1"
 
 [tasks.install-apps]
-description = "Install apps (winget + Cursor CLI + herdr)"
+description = "Install apps (winget + Cursor CLI + herdr + Cua Driver)"
 run = "pwsh -NoProfile -File script/win/install-apps.ps1"
 
 [tasks.install-cursor-cli]
@@ -115,6 +115,10 @@ run = "pwsh -NoProfile -File script/win/install-cursor-cli.ps1"
 [tasks.install-herdr]
 description = "Install herdr (official installer)"
 run = "pwsh -NoProfile -File script/win/install-herdr.ps1"
+
+[tasks.install-cua-driver]
+description = "Install Cua Driver and register its MCP server (official installer)"
+run = "pwsh -NoProfile -File script/win/install-cua-driver.ps1"
 
 [tasks.setup-kanata]
 description = "Create kanata autostart shortcut"
