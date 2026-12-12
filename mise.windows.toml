@@ -13,6 +13,8 @@
 "winget:Unity.UnityHub" = "latest"
 "winget:Zen-Team.Zen-Browser" = "latest"
 "winget:ShareX.ShareX" = "latest" # screenshots and recording, like macshot on macOS
+"winget:Google.Chrome" = "latest" # cross-browser checks (Edge ships with Windows)
+"winget:Mozilla.Firefox" = "latest"
 "winget:AgileBits.1Password" = "latest"
 "winget:jtroo.kanata_gui" = "latest"
 "winget:GlavSoft.TightVNC" = "latest" # VNC server for macOS Screen Sharing (mise run setup-vnc)
