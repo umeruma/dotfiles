@@ -29,7 +29,8 @@ if (-not (Get-Service tvnserver -ErrorAction SilentlyContinue)) {
 Set-Service tvnserver -StartupType Automatic
 
 $reg = 'HKLM:\SOFTWARE\TightVNC\Server'
-New-Item -Path $reg -Force | Out-Null
+# New-Item -Force would wipe the key's values (and the password) when it exists
+if (-not (Test-Path $reg)) { New-Item -Path $reg | Out-Null }
 Set-ItemProperty -Path $reg -Name AcceptHttpConnections -Value 0 -Type DWord
 
 $tailnet = '100.64.0.0/10'
@@ -44,4 +45,4 @@ if (-not (Get-NetFirewallRule -DisplayName 'TightVNC (Tailscale)' -ErrorAction S
 Restart-Service tvnserver
 
 Write-Host 'TightVNC is running as a service. Set the "Primary password" in the window that opens, then Apply.'
-& $exe -controlservice -configservice
+& $exe -configservice
