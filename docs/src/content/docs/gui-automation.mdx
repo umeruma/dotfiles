@@ -39,6 +39,8 @@ Cua Driver のスキルは入れていません。`cua-driver skills install` �
 - macOS と違って、アクセシビリティなどの許可はいらない
 - Cua が自分で起動するブラウザ（`browser_prepare` の `isolated_new` / `isolated_named`）は、Program Files に入った Chrome / Edge だけが対象。ユーザー単位で入れた Chrome（`Google.Chrome.EXE`）は選ばれず Edge になるので、Chrome は `winget:Google.Chrome`（MSI）でマシン全体に入れる。winget が MSI のハッシュ不一致で止まったら、dl.google.com の MSI を Google の署名を確かめてから管理者で入れる
 - ログインが要るサイト（Cloudflare Access の STG など）は `isolated_named` のプロファイルで開く。セッションが終わってもログイン状態が残る
+- Chrome がマシン全体に入っていると、Cua が起動するのは Chrome になる。Edge と Firefox は自分で専用の `--user-data-dir` / `-profile` を付けて起動し、`get_window_state` と `click` / `type_text` のアクセシビリティ経由で操作する。文字入力は裏では届かないことが多く、`delivery_mode:"foreground"` が要る。Firefox はブラウザ用ツール（`browser_*`）の対象外
+- CLI（`cua-driver call`）で読んで操作するときは、同じ `session` ラベルを付ける。付けないと呼び出しごとにセッションが変わり、前に読んだ要素の token が使えない
 
 ## 運用
 
