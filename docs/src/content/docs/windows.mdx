@@ -189,6 +189,22 @@ mise run setup-kanata
 
 `winIOv2` バリアントは Windows の LLHOOK + SendInput を使う。管理者権限なしで動かすと、管理者権限（UAC）のウィンドウが前面にある間はキーが届かない。Win を押したまま管理者ウィンドウに移ると離したことが伝わらず、Win が押しっぱなしになる（p を打つと Win+P になる）。そのため最上位特権で起動している。手で起動し直すには `Start-ScheduledTask Kanata`。
 
+## Screenshots (ShareX)
+
+macOS の macshot に合わせて、ShareX のホットキーを 3 つだけにしている。
+
+| キー | 動作 |
+| --- | --- |
+| Win+Shift+3 | 全画面を保存してクリップボードにコピー（エディタ・通知なし） |
+| Win+Shift+4 | 範囲を撮って注釈エディタを開き、保存してコピー |
+| Win+Shift+5 | 範囲を録画 |
+
+`mise run install-apps` が次を行う。
+
+- [`home-win/Documents/ShareX/HotkeysConfig.json`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/ShareX/HotkeysConfig.json) を `~\Documents\ShareX` にコピーする。ShareX は保存のたびにファイルを置き換えるので、symlink にはしない。終了時にも書き戻すので、ShareX を終了してから実行する
+- Win+Shift+3/4/5 はエクスプローラーがタスクバーの 3〜5 番目のアプリに使っているので、`DisabledHotkeys = "345"` で外す。エクスプローラーの再起動か次のサインインで効く。Win+3/4/5 でのアプリ起動は使えなくなる
+- `HKCU\SOFTWARE\ShareX` の `DisableUpload` でアップロード機能を切る
+
 ## Remote screen (VNC)
 
 Mac の画面共有（`vnc://yama:5900`、Finder の「サーバへ接続」でも可）で、Tailscale 越しにこの PC の画面を見て操作する。TightVNC をサービスとして動かすので、ログイン前（起動直後・ロック中）のサインイン画面にもつながる。Rex や Cua Driver はログイン後にしか動かないので、再起動したら VNC からサインインする。

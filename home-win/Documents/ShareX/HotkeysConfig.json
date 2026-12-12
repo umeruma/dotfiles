@@ -1,0 +1,35 @@
+{
+  "Hotkeys": [
+    {
+      "HotkeyInfo": { "Hotkey": "D3, Shift", "Win": true },
+      "TaskSettings": {
+        "Description": "Full screen",
+        "Job": "PrintScreen",
+        "UseDefaultAfterCaptureJob": false,
+        "AfterCaptureJob": "CopyImageToClipboard, SaveImageToFile",
+        "UseDefaultGeneralSettings": false,
+        "GeneralSettings": { "ShowToastNotificationAfterTaskCompleted": false }
+      }
+    },
+    {
+      "HotkeyInfo": { "Hotkey": "D4, Shift", "Win": true },
+      "TaskSettings": {
+        "Description": "Area",
+        "Job": "RectangleRegion",
+        "UseDefaultAfterCaptureJob": false,
+        "AfterCaptureJob": "AnnotateImage, CopyImageToClipboard, SaveImageToFile",
+        "UseDefaultGeneralSettings": false,
+        "GeneralSettings": { "ShowToastNotificationAfterTaskCompleted": false }
+      }
+    },
+    {
+      "HotkeyInfo": { "Hotkey": "D5, Shift", "Win": true },
+      "TaskSettings": {
+        "Description": "Record area",
+        "Job": "ScreenRecorder",
+        "UseDefaultGeneralSettings": false,
+        "GeneralSettings": { "ShowToastNotificationAfterTaskCompleted": false }
+      }
+    }
+  ]
+}
