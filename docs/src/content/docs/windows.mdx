@@ -5,6 +5,20 @@ sidebar:
   order: 2
 ---
 
+## Checklist
+
+新しい Windows で上から順にやる。詳しくは各リンク先。
+
+1. Microsoft Store で **App Installer**（winget）を入れる（[Prerequisites](#prerequisites)）
+2. **開発者モード**をオンにする: `Start-Process "ms-settings:developers"`（[Developer Mode](#developer-mode-symlinks)）
+3. PowerShell で `irm https://dot.umeru.ma/install-win | iex`。clone・PowerShell 7・Git・mise・dotfiles のリンクまで済む（[install-win](#install-win)）
+4. PowerShell 7 で `mise run install-apps`。winget のアプリ、Cursor CLI、herdr、Cua Driver が入る。Cua Driver のログオン時起動の登録で UAC が出ることがある（[Install applications](#install-applications)、[GUI Automation](/gui-automation#windows)）
+5. mise の shims を永続 PATH に入れる（Claude Code のプラグインの hook 用、[Claude Code plugins](#claude-code-plugins)）:
+   `[Environment]::SetEnvironmentVariable('Path', "$env:LOCALAPPDATA\mise\shims;" + [Environment]::GetEnvironmentVariable('Path','User'), 'User')`
+6. 入力言語のホットキーを割り当て、`mise run setup-kanata` で kanata を自動起動にする（[Kanata](#kanata-keyboard-remapper)）
+7. 好みで `mise run install-fonts` と `mise run theme`（[Terminal theme](#terminal-theme-cendre)）
+8. `cua-driver doctor` で Cua Driver を確認し、Claude Code・Cursor を再起動する
+
 ## Overview
 
 Windows のセットアップも macOS / Linux と同じ mise の宣言的な仕組みに則っています:
@@ -94,7 +108,7 @@ GUI などのアプリは [`mise.windows.toml`](https://github.com/umeruma/dotfi
 mise run install-apps
 ```
 
-これは `mise bootstrap packages apply -y` のあと、[Cursor CLI](https://cursor.com/docs/cli/overview)・[herdr](https://herdr.dev/docs/install/)・[Cua Driver](https://cua.ai/cua-driver) の公式 Windows インストーラを冪等に実行する（[`script/win/install-apps.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/install-apps.ps1)）。Linux の Brewfile と同じく **opt-in**（`mise bootstrap` 本体からは切り離してある）。単体だけ入れる場合:
+これは `mise bootstrap packages apply -y` のあと、[Cursor CLI](https://cursor.com/docs/cli/overview)・[herdr](https://herdr.dev/docs/install/)・[Cua Driver](/gui-automation インストーラを冪等に実行する（[`script/win/install-apps.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/install-apps.ps1)）。Linux の Brewfile と同じく **opt-in**（`mise bootstrap` 本体からは切り離してある）。単体だけ入れる場合:
 
 ```
 mise run install-cursor-cli
