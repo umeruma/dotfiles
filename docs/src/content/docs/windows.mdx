@@ -239,7 +239,7 @@ mise run setup-awake
 - 画面は 15 分で消す。消えるだけならサインインしたままなので Cua Driver は動く
 - 画面が消えたあとにサインインを求めない（`CONSOLELOCK`）。スクリーンセーバーのロックと動的ロックも切る。ロック中は Cua Driver が入力できない
 
-起動時のサインインは残す。Windows Update などで再起動したら、[VNC](#remote-screen-vnc) からサインインする。自動サインインはパスワードを Windows に保存することになるので使わない。PC の前に座れば誰でも操作できる状態になるので、家に置いている PC に使う。
+起動時のサインインは残す。Windows Update などで再起動したら、[VNC](#remote-screen-vnc) からサインインする。Rex アプリの「Install Rex Server as a System Service」は使わない。サインイン前には動かず、サインイン後にアプリのサーバーとぶつかってエラー（1066）で止まる（Rex for Windows はアルファ）。自動サインインはパスワードを Windows に保存することになるので使わない。PC の前に座れば誰でも操作できる状態になるので、家に置いている PC に使う。
 
 ## Startup apps
 
