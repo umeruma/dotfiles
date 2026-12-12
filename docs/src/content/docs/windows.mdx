@@ -179,19 +179,15 @@ Windows 11 24H2 では旧来の `rundll32 ... input.dll ... {HOTKEYS}` 呼び出
 
 ### Autostart
 
-ログイン時に kanata を自動起動するには、（`install-apps` と `mise dotfiles apply` の後に）一度だけスタートアップのショートカットを作成する:
+ログイン時に kanata を自動起動するには、（`install-apps` と `mise dotfiles apply` の後に）一度だけ実行する:
 
 ```
 mise run setup-kanata
 ```
 
-これはスタートアップフォルダに `Kanata.lnk` を作成し、winget でインストールした exe を `--cfg ~\Documents\kanata\kanata.kbd` 付きで指す（最小化してシステムトレイに常駐）。ログアウトせずすぐ起動するには:
+管理者として自分を起動し直し（UAC が出る）、タスクスケジューラに `Kanata` タスクを登録する。ログオン時に winget で入れた exe を `--cfg ~\Documents\kanata\kanata.kbd` 付きで最上位特権で起動し、システムトレイに常駐する。古いスタートアップの `Kanata.lnk` があれば消し、その場で起動し直す。
 
-```powershell
-Start-Process "$([Environment]::GetFolderPath('Startup'))\Kanata.lnk"
-```
-
-`winIOv2` バリアントは Windows の LLHOOK + SendInput を使うため、ドライバも管理者権限も不要。ただし管理者権限（UAC）で動くウィンドウには効かない。そこでもリマップしたい場合は、スタートアップショートカットの代わりにタスクスケジューラでログオン時に最上位特権で起動する。
+`winIOv2` バリアントは Windows の LLHOOK + SendInput を使う。管理者権限なしで動かすと、管理者権限（UAC）のウィンドウが前面にある間はキーが届かない。Win を押したまま管理者ウィンドウに移ると離したことが伝わらず、Win が押しっぱなしになる（p を打つと Win+P になる）。そのため最上位特権で起動している。手で起動し直すには `Start-ScheduledTask Kanata`。
 
 ## Remote screen (VNC)
 

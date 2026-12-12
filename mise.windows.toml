@@ -130,5 +130,5 @@ description = "Run TightVNC as a service for macOS Screen Sharing over Tailscale
 run = "pwsh -NoProfile -File script/win/setup-vnc.ps1"
 
 [tasks.setup-kanata]
-description = "Create kanata autostart shortcut"
+description = "Run kanata elevated at logon via Task Scheduler (admin)"
 run = "pwsh -NoProfile -File script/win/setup-kanata.ps1"
