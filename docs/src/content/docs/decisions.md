@@ -32,6 +32,7 @@ sidebar:
 - **AirParrot**: 作業環境が変わり、使わなくなった。
 - **Hammerspoon / AutoHideMenuAppWithDeskPad**: DeskPad の起動中にメニューバーを隠すためだけに入れていた。画面共有でメニューバーが映っても気にならなくなったので外した。
 - **azooKey / Mozkey**: 日本語入力は Meltype にした。英語やコードが混ざっても、IME を切り替えずにそのまま打てるため。
+- **Gyazo（Windows）**: ShareX に替えた。macOS の macshot と同じく、範囲キャプチャ・番号付きの注釈・画面録画がローカルでできるため。アップロード機能は `install-apps` が `HKCU\SOFTWARE\ShareX` の `DisableUpload` で切っている。
 
 ## Deploy
 

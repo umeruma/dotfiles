@@ -12,7 +12,7 @@
 "winget:Tailscale.Tailscale" = "latest"
 "winget:Unity.UnityHub" = "latest"
 "winget:Zen-Team.Zen-Browser" = "latest"
-"winget:Nota.Gyazo" = "latest"
+"winget:ShareX.ShareX" = "latest" # screenshots and recording, like macshot on macOS
 "winget:AgileBits.1Password" = "latest"
 "winget:jtroo.kanata_gui" = "latest"
 "winget:GlavSoft.TightVNC" = "latest" # VNC server for macOS Screen Sharing (mise run setup-vnc)
