@@ -1,7 +1,8 @@
 #Requires -Version 5.1
-# Download fonts used by Windows Terminal into the per-user Fonts folder.
-# Windows counterpart of nix/home-manager/tools/fonts.nix, Moralerspace Neon only.
-# - Moralerspace Neon — https://github.com/yuru7/moralerspace (SIL OFL)
+# Download fonts used by Windows Terminal and Rex into the per-user Fonts folder.
+# Windows counterpart of nix/home-manager/tools/fonts.nix.
+# - Moralerspace Neon (Windows Terminal) — https://github.com/yuru7/moralerspace (SIL OFL)
+# - UDEV Gothic (Rex) — https://github.com/yuru7/udev-gothic (SIL OFL)
 $ErrorActionPreference = 'Stop'
 
 . "$PSScriptRoot/_lib.ps1"
@@ -46,28 +47,33 @@ function Install-UserFontFile {
   Write-Host "  installed $dest ($family $style)"
 }
 
-function Install-MoralerspaceNeon {
-  $tag = $env:MORALERSPACE_TAG
-  if (-not $tag) {
-    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/yuru7/moralerspace/releases/latest'
-    $tag = $release.tag_name
+function Install-GitHubFont {
+  param(
+    [Parameter(Mandatory)][string]$Repo,
+    [Parameter(Mandatory)][string]$ZipPrefix,
+    [Parameter(Mandatory)][string]$Filter,
+    [string]$Tag
+  )
+
+  if (-not $Tag) {
+    $Tag = (Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest").tag_name
   }
-  if (-not $tag) {
-    throw 'Could not resolve Moralerspace release tag (set MORALERSPACE_TAG=vX.Y.Z)'
+  if (-not $Tag) {
+    throw "Could not resolve $Repo release tag"
   }
 
-  $zipUrl = "https://github.com/yuru7/moralerspace/releases/download/$tag/Moralerspace_$tag.zip"
-  $zipPath = Join-Path ([System.IO.Path]::GetTempPath()) ("Moralerspace-{0}.zip" -f [guid]::NewGuid().ToString('N'))
-  $work = Join-Path ([System.IO.Path]::GetTempPath()) ("Moralerspace-{0}" -f [guid]::NewGuid().ToString('N'))
+  $id = [guid]::NewGuid().ToString('N')
+  $zipPath = Join-Path ([System.IO.Path]::GetTempPath()) "font-$id.zip"
+  $work = Join-Path ([System.IO.Path]::GetTempPath()) "font-$id"
   New-Item -ItemType Directory -Force -Path $work | Out-Null
 
-  Write-Host "→ Moralerspace Neon ($tag)"
+  Write-Host "→ $Filter ($Repo $Tag)"
   try {
-    Invoke-WebRequest -Uri $zipUrl -OutFile $zipPath -UseBasicParsing
+    Invoke-WebRequest -Uri "https://github.com/$Repo/releases/download/$Tag/$ZipPrefix$Tag.zip" -OutFile $zipPath -UseBasicParsing
     Expand-Archive -LiteralPath $zipPath -DestinationPath $work -Force
-    $faces = Get-ChildItem -Path $work -Recurse -Filter 'MoralerspaceNeon-*.ttf'
+    $faces = Get-ChildItem -Path $work -Recurse -Filter $Filter
     if (-not $faces) {
-      throw "No MoralerspaceNeon-*.ttf found in $tag zip"
+      throw "No $Filter found in $Repo $Tag zip"
     }
     foreach ($face in $faces) {
       Install-UserFontFile -SourcePath $face.FullName
@@ -78,7 +84,9 @@ function Install-MoralerspaceNeon {
   }
 }
 
-Install-MoralerspaceNeon
+Install-GitHubFont -Repo 'yuru7/moralerspace' -ZipPrefix 'Moralerspace_' -Filter 'MoralerspaceNeon-*.ttf' -Tag $env:MORALERSPACE_TAG
+# The hyphen keeps out UDEVGothic35-* and UDEVGothicJPDOC-* (see fonts.nix)
+Install-GitHubFont -Repo 'yuru7/udev-gothic' -ZipPrefix 'UDEVGothic_' -Filter 'UDEVGothic-*.ttf' -Tag $env:UDEV_GOTHIC_TAG
 
 Write-Host 'Done. Restart Windows Terminal (new window) so the font list reloads.'
 Write-Host 'Then: mise run theme  (sets profiles.defaults.font to Moralerspace Neon).'

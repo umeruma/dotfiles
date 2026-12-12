@@ -109,7 +109,7 @@ description = "Remove symlinks into the repo from $HOME (then: mise dotfiles app
 run = "pwsh -NoProfile -File script/win/clean.ps1"
 
 [tasks.install-fonts]
-description = "Download Moralerspace Neon for Windows Terminal (macOS: nix/home-manager/tools/fonts.nix)"
+description = "Download Moralerspace Neon (Windows Terminal) and UDEV Gothic (Rex) (macOS: nix/home-manager/tools/fonts.nix)"
 run = "pwsh -NoProfile -File script/win/install-fonts.ps1"
 
 [tasks.install-apps]
