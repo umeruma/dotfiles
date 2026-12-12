@@ -59,6 +59,7 @@
 "~/AppData/Local/nvim" = { source = "home/.config/nvim", mode = "symlink" }
 # herdr defaults to %APPDATA%\herdr on Windows (not ~/.config).
 "~/AppData/Roaming/herdr/config.toml" = { source = "home-win/.config/herdr/config.toml", mode = "symlink" }
+"~/AppData/Local/Superlogical/Rex/config.ini" = { source = "home-win/.config/rex/config.ini", mode = "symlink" }
 
 # Shared with mise.linux.toml
 # AI agents — single source of truth: home/.agents.
