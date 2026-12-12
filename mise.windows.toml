@@ -136,6 +136,10 @@ run = "pwsh -NoProfile -File script/win/setup-vnc.ps1"
 description = "Run kanata elevated at logon via Task Scheduler (admin)"
 run = "pwsh -NoProfile -File script/win/setup-kanata.ps1"
 
+[tasks.setup-awake]
+description = "Keep this PC awake and unlocked for agents: no sleep, display off without lock (admin)"
+run = "pwsh -NoProfile -File script/win/setup-awake.ps1"
+
 [tasks.setup-startup]
 description = "Stop Steam, Notion, Teams, Figma Agent and Office Hub from starting at sign-in"
 run = "pwsh -NoProfile -File script/win/setup-startup.ps1"

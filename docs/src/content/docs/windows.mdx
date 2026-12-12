@@ -20,6 +20,7 @@ sidebar:
 8. `cua-driver doctor` で Cua Driver を確認し、Claude Code・Cursor を再起動する
 9. Mac から画面を見るなら `mise run setup-vnc` で VNC のパスワードを決める（[Remote screen (VNC)](#remote-screen-vnc)）
 10. `mise run setup-startup` で常駐不要なアプリの自動起動を止める（[Startup apps](#startup-apps)）
+11. エージェント（Rex・Cua Driver）に使わせるなら `mise run setup-awake` でスリープとロックを止める（[Agent host](#agent-host)）
 
 ## Overview
 
@@ -223,6 +224,22 @@ mise run setup-vnc
 - 最後に設定画面を開くので、**Primary password** を決めて Apply する。パスワードは repo に入れない
 
 RDP（Windows App）は使わない。別のセッションに入り、切断するとコンソールがロックされて Cua Driver が画面を操作できなくなるため。
+
+## Agent host
+
+grok bot などのエージェントが Rex と Cua Driver でこの PC を使えるように、電源につないでいる間は眠らせず、ロックもかけない。
+
+```
+mise run setup-awake
+```
+
+[`script/win/setup-awake.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-awake.ps1) は管理者として自分を起動し直し（UAC が出る）、次を行う。
+
+- スリープと休止状態をしない（電源接続時）。眠ると Tailscale も Rex も止まる
+- 画面は 15 分で消す。消えるだけならサインインしたままなので Cua Driver は動く
+- 画面が消えたあとにサインインを求めない（`CONSOLELOCK`）。スクリーンセーバーのロックと動的ロックも切る。ロック中は Cua Driver が入力できない
+
+起動時のサインインは残す。Windows Update などで再起動したら、[VNC](#remote-screen-vnc) からサインインする。自動サインインはパスワードを Windows に保存することになるので使わない。PC の前に座れば誰でも操作できる状態になるので、家に置いている PC に使う。
 
 ## Startup apps
 
