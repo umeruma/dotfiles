@@ -30,7 +30,6 @@ export DOTFILES_HOME="$HOME/Codes/dotfiles/home"
 # system dirs ahead of it in login shells.
 typeset -U path
 dotfiles_path=(
-  /opt/homebrew/opt/rustup/bin(N-/)
   /opt/homebrew/bin(N-/)
   /opt/homebrew/sbin(N-/)
   "$HOME/.local/bin"
