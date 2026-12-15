@@ -27,10 +27,9 @@ Nix（nix-darwin + home-manager）移行の残り作業。
 - [ ] 気が向いたら仕分け（宣言する / 消す / 手で入れたまま）。`cleanup` は `"none"` のまま（decisions.md）
   - cask → `my.casks`、formula → nixpkgs か `my.brews`、App Store → `my.masApps`
   - 2026-10-19 に2回仕分け済み。2026-11-11 時点の残り:
-    - cask: aerospace, dockdoor-pro, dropshare, firefox, google-chrome, hex, kero, pairpods, postman, teamviewer
-    - formula: age, aicommit2, carthage, container, deno, difftastic, git-filter-repo, hugo, k1low/tap/mo, mactop, static-web-server, subversion
+    - cask: aerospace, dropshare, firefox, google-chrome, hex, kero, pairpods, postman, teamviewer
+    - formula: age, aicommit2, container, difftastic, git-filter-repo, hugo, mactop, static-web-server
     - App Store: 1Password for Safari, iMovie, Lens, MenubarX, Raycast Companion, Windows App
-  - dockdoor-pro は使うのをやめた（decisions.md）のに入ったまま。`brew uninstall --cask dockdoor-pro` で消す
 
 ## Nix: Raycast
 
