@@ -18,6 +18,7 @@ description = "Show Nix packages a flake.lock update would change (-u to write i
 usage = '''
 arg "[inputs]" var=#true help="Flake inputs to update (default: all)"
 flag "-u --upgrade" help="Write the updated flake.lock"
+flag "-i --interactive" help="Pick inputs with fzf"
 '''
 run = "zsh script/macos/outdated.zsh"
 
