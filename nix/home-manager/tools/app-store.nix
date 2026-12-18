@@ -10,6 +10,7 @@
     "Developer" = 640199958;
     "Folder Quick Look" = 6753110395;
     "iA Writer" = 775737590;
+    "Lens" = 6817076945;
     "Logic Pro" = 1615087040;
     "OpenIn" = 1643649331;
     "Slack" = 803453959;
