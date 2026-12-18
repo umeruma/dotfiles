@@ -101,7 +101,7 @@ my.configIgnore = [ "gh" ]; # ~/.config/gh（認証情報）
 
 | What | How |
 | --- | --- |
-| nixpkgs などの入力 | `mise run outdated` で上がるパッケージを確認し、`-u` で flake.lock を書き換えてから switch。入力を絞るなら `mise run outdated nixpkgs -u`、fzf で選ぶなら `-i` |
+| nixpkgs などの入力 | `mise run outdated` で入力を fzf で選んで（`ctrl-a` で全選択）上がるパッケージを確認し、`-u` で flake.lock を書き換えてから switch。名前で指定するなら `mise run outdated nixpkgs -u` |
 | タグで固定した入力（crit、revdiff、leaf） | `flake.nix` のタグを書き換え、`nix flake update <input>` のあと switch |
 | cask | switch では上げない（`upgrade = false`）。アプリの自己更新に任せるか、`brew upgrade --cask <name>` |
 | App Store | App Store に任せる |

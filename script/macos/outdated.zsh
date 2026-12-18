@@ -12,9 +12,10 @@ require_cmd nix
 local tmp lock out diff
 local -a inputs
 inputs=(${=usage_inputs:-})
-if [[ ${usage_interactive:-false} == true ]]; then
+if (( ! $#inputs )) && [[ -t 0 && -t 1 ]]; then
   require_cmd fzf
-  inputs=(${(f)"$(jq -r '.nodes.root.inputs | keys[]' flake.lock | fzf --multi --prompt='inputs> ')"})
+  inputs=(${(f)"$(jq -r '.nodes.root.inputs | keys[]' flake.lock |
+    fzf --multi --prompt='inputs> ' --header='tab: select, ctrl-a: select all' --bind=ctrl-a:select-all)"})
 fi
 # nix-darwin and home-manager follow nixpkgs; bumping them apart can break their modules
 if (( ${inputs[(Ie)nixpkgs]} )); then
