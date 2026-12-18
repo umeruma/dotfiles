@@ -15,7 +15,7 @@ inputs=(${=usage_inputs:-})
 if (( ! $#inputs )) && [[ -t 0 && -t 1 ]]; then
   require_cmd fzf
   inputs=(${(f)"$(jq -r '.nodes.root.inputs | keys[]' flake.lock |
-    fzf --multi --prompt='inputs> ' --header='tab: select, ctrl-a: select all' --bind=ctrl-a:select-all)"})
+    fzf --multi --prompt='inputs> ' --header='tab: select, ctrl-a: all, ctrl-d: none' --bind=ctrl-a:select-all,ctrl-d:deselect-all)"})
 fi
 # nix-darwin and home-manager follow nixpkgs; bumping them apart can break their modules
 if (( ${inputs[(Ie)nixpkgs]} )); then
