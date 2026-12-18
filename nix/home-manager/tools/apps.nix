@@ -21,6 +21,9 @@
     "openusage" # nixpkgs lags (0.7.5 vs 0.8.x)
     "raycast" # nixpkgs lags behind and can't open self-updated data
 
+    # browser ---
+    "zen"
+
     # network ---
     "obscura-vpn"
 
