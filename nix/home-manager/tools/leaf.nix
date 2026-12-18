@@ -6,7 +6,12 @@
 # home/.config/rex/init.lua.
 { inputs, pkgs, ... }:
 {
-  home.packages = [ inputs.leaf.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+  # leaf's flake links -lsqlite3 without listing sqlite; newer nixpkgs no longer provides it implicitly
+  home.packages = [
+    (inputs.leaf.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+      buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.sqlite ];
+    }))
+  ];
 
   # Inside Rex, the reader, diff and PR views open in a floating pane over
   # this window (zoomed when floating fails); subcommands that only print or
