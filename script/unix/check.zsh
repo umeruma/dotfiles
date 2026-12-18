@@ -32,7 +32,7 @@ for s in $skills; do
   grep -qF "\"~/.claude/skills/$s\"" mise.windows.toml || fail "mise.windows.toml: missing entry ~/.claude/skills/$s"
 done
 
-for f in script/unix/*.zsh script/linux/*.zsh home/.zshenv home/.zprofile home/.zshrc; do
+for f in script/unix/*.zsh script/linux/*.zsh script/macos/*.zsh home/.zshenv home/.zprofile home/.zshrc; do
   zsh -n "$f" || fail "zsh syntax: $f"
 done
 

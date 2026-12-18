@@ -101,11 +101,13 @@ my.configIgnore = [ "gh" ]; # ~/.config/gh（認証情報）
 
 | What | How |
 | --- | --- |
-| nixpkgs などの入力 | `nix flake update` のあと switch。1つだけ上げるなら `nix flake update <input>` |
+| nixpkgs などの入力 | `mise run outdated` で上がるパッケージを確認し、`-u` で flake.lock を書き換えてから switch。入力を絞るなら `mise run outdated nixpkgs -u` |
 | タグで固定した入力（crit、revdiff、leaf） | `flake.nix` のタグを書き換え、`nix flake update <input>` のあと switch |
 | cask | switch では上げない（`upgrade = false`）。アプリの自己更新に任せるか、`brew upgrade --cask <name>` |
 | App Store | App Store に任せる |
 | `fetchurl` で固定したもの（ghui・suzuri） | `version` と `hash` を書き換えて switch |
+
+`mise run outdated` は更新後の flake.lock を一時ファイルに書き出してシステムをビルドし、`nix store diff-closures` で今のシステムとの差を表示します。ビルドに失敗したときは flake.lock を書き換えないので、壊れた更新を switch する前に気づけます。cask は対象外です。
 
 `hash` は次のコマンドで取れます。古いまま switch しても、エラーに正しい値が出ます。
 

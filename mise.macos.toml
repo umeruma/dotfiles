@@ -12,6 +12,15 @@ run = [
   "sudo -H env NIX_CONFIG='warn-dirty = false' /nix/var/nix/profiles/default/bin/nix run --inputs-from . nix-darwin#darwin-rebuild -- switch --flake .#AME",
 ]
 
+# Like `ncu`: list what a flake.lock bump would change; -u writes flake.lock.
+[tasks.outdated]
+description = "Show Nix packages a flake.lock update would change (-u to write it)"
+usage = '''
+arg "[inputs]" var=#true help="Flake inputs to update (default: all)"
+flag "-u --upgrade" help="Write the updated flake.lock"
+'''
+run = "zsh script/macos/outdated.zsh"
+
 [bootstrap.macos.dock]
 autohide = true
 tilesize = 75
