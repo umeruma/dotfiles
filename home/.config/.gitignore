@@ -6,26 +6,26 @@
 # this directory. Ignore a tool's state; track a config edited by hand. A
 # new untracked file here is a tool you have not decided on yet.
 
-zed/prompts
-suzuri/prompts
 revdiff/themes/*
 !revdiff/themes/cendre
 revdiff/history
-lftp
 rclone
-micro/backups
-micro/buffers
 opencode/*
 !opencode/tui.json
 !opencode/tui-plugins
-mole
 mise/age.txt
-karabiner/automatic_backups
+micro/backups
+micro/buffers
+lftp
 hunk/state.json
 gh
+zed/prompts
+suzuri/prompts
+raycast
+mole
+karabiner/automatic_backups
 cursor
 ponytail
-raycast
 1Password
 op
 .wrangler
