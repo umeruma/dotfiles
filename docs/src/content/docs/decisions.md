@@ -5,81 +5,122 @@ sidebar:
   order: 8
 ---
 
-試したけれどやめたもの、検討したけれど見送ったものを残す。消したものにはコメントを書く場所がないので、ここに書く。同じ提案を繰り返さないための記録。
+やめたもの・見送った理由のメモ。同じ提案の蒸し返しを防ぐため。
 
-今あるものの理由はそのファイルのコメントに、エージェント向けのルールは [AGENTS.md](https://github.com/umeruma/dotfiles/blob/main/AGENTS.md) に書く。
+現行設定の理由は各ファイルのコメント、エージェント向けルールは [AGENTS.md](https://github.com/umeruma/dotfiles/blob/main/AGENTS.md) に置く。
 
 ## Packages
 
-- **Brewfile → `[bootstrap.packages]`（見送り）**: `brew bundle add` / `brew bundle cleanup` で追加・追跡するワークフローを残したかったので見送った。その後、macOS の Brewfile 自体を Nix に移したので、この案はもうない。
-- **Brewfile → flake + nix-homebrew（macOS）**: Brewfile ではアプリと zsh の設定が別のファイルにあり、アプリを消しても alias や設定が残っていた。Nix ではツールごとのファイル（`nix/home-manager/tools/*.nix`）に、パッケージや cask と、zsh の alias・関数・設定を一緒に書ける。ファイルを消せば全部一緒に消える。nixpkgs にないアプリやドライバは nix-homebrew 経由の Homebrew で入れ、cask も各ツールのファイルの `my.casks` で宣言する。（[805e05a](https://github.com/umeruma/dotfiles/commit/805e05a)）
-- **Homebrew の `cleanup = "uninstall"`（見送り）**: 宣言から消したアプリを switch で消せるが、宣言していないアプリも全部消える。dotfiles に入れずに手で入れるアプリもあるので、`"none"` のままにする。宣言から外したアプリは `brew uninstall` で消す。
-- **`Brewfile.lock.json`**: Homebrew 7 から読み書きされなくなったので削除。（[3327221](https://github.com/umeruma/dotfiles/commit/3327221)）
-- **herdr / Herdr（macOS・Linux）**: Rex で同じことができるので外した。Windows には Rex がないので、herdr を残している。
-- **Brewfile の mise**: mise は bootstrap の途中で `curl https://mise.run | sh` で入れるので、Brewfile からは外した。（[e3e71b1](https://github.com/umeruma/dotfiles/commit/e3e71b1)）
-- **`win/apps.winget`（winget DSC）**: mise 2026.9.3 で winget が `[bootstrap.packages]` に対応したので、`mise.windows.toml` に移した。Brewfile と同じく opt-in。（[5f1e66c](https://github.com/umeruma/dotfiles/commit/5f1e66c)）
-- **Nix で必須アプリとその他のアプリを分ける（見送り）**: Nix 以前は、bootstrap で必須のものだけ入れ、ほかは `install-apps` で入れていた。いまは Mac が1台なので、`mise run switch` で全部入れている。必須のものだけで立ち上げたい Mac が出てきたら分ける。分け方は、GUI アプリの `tools/*.nix` を `extras/` などに移し、`darwinConfigurations` を2つ定義する（必須だけの `AME-core` と全部入りの `AME`）。`install-apps` は core から全部入りへ切り替えるコマンドとして残せる。
+- **Brewfile → `[bootstrap.packages]`（見送り）**: `brew bundle add` / `cleanup` の運用を残したかったため。その後 macOS の Brewfile 自体を Nix へ移行した
+- **Brewfile → flake + nix-homebrew（macOS）**（[805e05a](https://github.com/umeruma/dotfiles/commit/805e05a)）
+  - Brewfile だとアプリと zsh 設定が分かれ、削除時に設定が残りやすい
+  - `nix/home-manager/tools/*.nix` に 1 ファイルでまとめ、ファイル削除でまとめて外せるようにした
+  - nixpkgs にないアプリやドライバは nix-homebrew 経由で `my.casks` に宣言
+- **Homebrew の `cleanup = "uninstall"`（見送り）**: dotfiles 外で手で入れたアプリまで消えるため `"none"` のまま。外したアプリは `brew uninstall` で消す
+- **`Brewfile.lock.json`**: Homebrew 7 から読み書きされなくなったため削除（[3327221](https://github.com/umeruma/dotfiles/commit/3327221)）
+- **herdr（macOS・Linux）**: Rex で代替できるため外した。Windows のみ継続
+- **Brewfile の mise**: bootstrap 中に `curl https://mise.run | sh` で入れるため削除（[e3e71b1](https://github.com/umeruma/dotfiles/commit/e3e71b1)）
+- **`win/apps.winget`**: mise 2026.9.3 で `[bootstrap.packages]` が winget 対応したため `mise.windows.toml` へ移行（[5f1e66c](https://github.com/umeruma/dotfiles/commit/5f1e66c)）
+- **Nix で必須アプリとその他を分ける（見送り）**
+  - Mac が 1 台なので `mise run switch` で全導入している
+  - 最小構成の Mac が必要になったら、GUI を `extras/` 等に分離して `darwinConfigurations` を `AME-core` と `AME` に分ける
 
 ## Apps
 
-- **DockDoor Pro**: Dock のカスタマイズに飽きた。ウィンドウ切り替えは AltTab で足りるので、cask をコメントアウトした。
-- **Bartender**: ディスプレイを繋ぎ直したときなどに、メニューバーのアイコンが消えることがあったのでやめた。
-- **Hidden Bar**: [Punkto](https://github.com/thaw-app/Thaw/releases?q=punkto)（Thaw の最小版）に替えた。Wi-Fi や時計など macOS 標準の項目も隠せるため。ディスプレイの抜き差しやスリープ復帰でもアイコンは消えなかった。Punkto には cask がまだないので、GitHub Releases の DMG から手で入れている。cask ができたら `my.casks` に入れる。
-- **Slack を nixpkgs・cask から入れる**: App Store（`my.masApps`）から入れる。直接配布版は、常駐プロセスで自分のアップデートを管理しようとしてくる。cask も同じ直接配布版なので、cask では入れない。
-- **Raycast を nixpkgs から入れる**: cask に戻した。Raycast は自己更新し、そのたびにデータを新しい形式へ移行する。nixpkgs の版（2.7.3.0）は cask（2.8.2.0）より古く、移行済みのデータを開けなかった。（[b28c562](https://github.com/umeruma/dotfiles/commit/b28c562)）
-- **AltTab を nixpkgs から入れる**: cask にした。nixpkgs 版はソースからビルドされ、ad-hoc 署名になる。そのため画面収録の権限を何度許可しても定着せず、起動のたびにダイアログが出た。
-- **Elgato Wave XLR / Wave Link**: 使うのをやめ、オーディオインターフェースを常駐アプリが不要な Zoom AMS-22 に替えた。Wave XLR は PC スイッチャーで切り替えると、色設定がおかしくなったり音量がリセットされたりした。Wave Link は OS 側で入出力を切り替えたうえで、Wave Link 上でも出力を切り替える必要があり、二度手間だった。（[3327221](https://github.com/umeruma/dotfiles/commit/3327221)）
-- **AirParrot**: 作業環境が変わり、使わなくなった。
-- **Hammerspoon / AutoHideMenuAppWithDeskPad**: DeskPad の起動中にメニューバーを隠すためだけに入れていた。画面共有でメニューバーが映っても気にならなくなったので外した。
-- **azooKey / Mozkey**: 日本語入力は Meltype にした。英語やコードが混ざっても、IME を切り替えずにそのまま打てるため。
-- **Gyazo（Windows）**: ShareX に替えた。macOS の macshot と同じく、範囲キャプチャ・番号付きの注釈・画面録画がローカルでできるため。アップロード機能は `install-apps` が `HKCU\SOFTWARE\ShareX` の `DisableUpload` で切っている。
+- **DockDoor Pro**: Dock カスタマイズに飽きた。ウィンドウ切替は AltTab で十分なため外した
+- **Bartender**: ディスプレイ再接続時などにメニューバーアイコンが消えることがあり廃止
+- **Hidden Bar**
+  - [Punkto](https://github.com/thaw-app/Thaw/releases?q=punkto)（Thaw の最小版）に替えた。Wi-Fi や時計など macOS 標準項目も隠せ、ディスプレイ抜き差しやスリープ復帰でも消えない
+  - cask がまだないので GitHub Releases の DMG から手で入れている（cask が出たら `my.casks` へ移す）
+- **Slack を nixpkgs / cask から入れる**: 直接配布版（cask 含む）は自動更新用の常駐プロセスが入るため、App Store の `my.masApps` から入れる
+- **Raycast を nixpkgs から入れる**: 自己更新でデータ形式が移行され、nixpkgs 版 2.7.3.0 では cask 2.8.2.0 のデータを開けなかったため cask に戻した（[b28c562](https://github.com/umeruma/dotfiles/commit/b28c562)）
+- **AltTab を nixpkgs から入れる**: ソースビルドの ad-hoc 署名になり、画面収録の権限が定着せず起動のたび許可を求められたため cask にした
+- **Elgato Wave XLR / Wave Link**（[3327221](https://github.com/umeruma/dotfiles/commit/3327221)）
+  - 常駐アプリ不要の Zoom AMS-22 に替えた
+  - Wave XLR は PC スイッチャー切替で色・音量がリセットされ、Wave Link は OS とアプリ両方で出力切替が必要で二度手間だった
+- **AirParrot**: 作業環境が変わり不要に
+- **Hammerspoon / AutoHideMenuAppWithDeskPad**: DeskPad 起動中にメニューバーを隠す用途だけだったが、画面共有で映っても気にならなくなったため削除
+- **azooKey / Mozkey**: 英語やコード混在でも IME 切替なしで打てる Meltype に替えた
+- **Gyazo（Windows）**
+  - ShareX に替えた。macOS の macshot と同様に範囲キャプチャ・番号付き注釈・録画がローカルで完結する
+  - アップロード機能は `install-apps` が `DisableUpload` で無効化している
 
 ## Deploy
 
-- **GNU Stow**: mise の `[dotfiles]` に置き換え。リンクするものを allowlist で宣言する。（[96fcef0](https://github.com/umeruma/dotfiles/commit/96fcef0)）
-- **PSDotFiles（Windows）**: `[dotfiles]` が Windows の symlink を扱えるようになったので置き換え。Developer Mode がないと mise は symlink ではなくコピーするので、Developer Mode が必須になった。（[5f1e66c](https://github.com/umeruma/dotfiles/commit/5f1e66c)）
-- **`macos/defaults.sh`**: `mise.macos.toml` の `[bootstrap.macos.defaults]` に移した。（[6507146](https://github.com/umeruma/dotfiles/commit/6507146)）
-- **ランタイムに書き込むディレクトリのまるごと symlink（Linux / Windows）**: 禁止。lazygit・micro・herdr などはファイル単位でリンクする。過去に移行で dangling symlink が11本出たため。macOS は `~/.config` をまるごと `home/.config` にリンクし、状態ファイルは `home/.config/.gitignore` で除外する方式に変えた（babarot/dotfiles と同じ）。
-- **`~/.claude/settings.json` の追跡**: やめた。中身のほとんどは Orca・herdr・tldraw の hook や statusLine で、各ツールが自分で書き込む。プラグイン（crit、ponytail）も、ツールのドキュメントどおりに入れただけだった。追跡していると、ツールが書き換えるたびに差分が出るうえ、`/model` の `model` を外す filter と pre-commit も要った。
-- **`mise run deploy`**: 削除。macOS のリンクは home-manager に移り、switch が古いリンクも消すようになった。Linux / Windows は `mise dotfiles apply`（`mise bootstrap` の手順3でも走る）を直接使い、エントリを消したときだけ `mise run clean` を先に実行する。git の hooksPath と filter は、clone ごとに `git config` する代わりに `repo.gitconfig` を `~/.gitconfig` の `includeIf` で読む。
-- **`mise.dotfiles.toml` / `mise.unix.toml`**: 削除。mise は設定ファイルを足し合わせるだけで、Mac だけエントリを外すことができない。Mac に `[dotfiles]` が見えると、`mise bootstrap` が home-manager と同じ場所にリンクを張ってぶつかる。共通エントリは `mise.linux.toml` と `mise.windows.toml` に1回ずつ書く。
-- **`home/.config/.gitignore` を Nix で生成する**: 採用。各ツールのファイルに `my.configIgnore = [ "gh" ];` のように書き、`dotfiles.nix` の activation で集めて書き出す。ツールのファイルを消すと ignore も一緒に消えるので、1ファイル1ライフサイクルに合う。
-  - `home.file` で作ると Nix store へのシンボリックリンクになるが、git（2.32 以降）は作業ツリー内のシンボリックリンクの `.gitignore` を読まない。なので実ファイルとして書き出し、git でも管理する。手で編集しても switch で上書きされる。
-  - `.git/info/exclude` に書く方法は選ばない。clone 直後は ignore が効かず、認証情報が untracked として見えてしまう。
-  - home-manager の `programs.git.ignores` は使わない。グローバルな ignore（`~/.config/git/ignore`）なので、手書きの `.gitconfig` の `excludesfile` と競合し、生成物が repo 内の `home/.config/git/` にできる。ツールごとの値が集まるのはモジュールシステムのリスト連結の働きなので、自前のオプションで同じことができる。
-  - tools にファイルがないアプリ（emacs、flutter など）の分は `dotfiles.nix` にまとめる。
-- **switch の sudo を楽にする**: nix-darwin は system activation を root で実行するので、`mise run switch` には sudo が要る。
-  - `security.pam.services.sudo_local.watchIdAuth`（pam_watchid）は入れない。システム設定で Apple Watch によるロック解除を有効にすれば、`touchIdAuth` の pam_tid だけで Apple Watch の承認が出る。
-  - darwin-rebuild の sudoers NOPASSWD は入れない。flake はユーザー権限で書き換えられるので、ユーザー権限のプロセスなら何でも root を取れてしまう。
-  - リモートの端末（iOS の Rex など）からは Touch ID に応答できず、待っている間の sudo は Ctrl-C も効かない。そこで `sudo /usr/bin/true` だけは Touch ID 抜きの PAM サービス（`sudo_password`）で認証させる。`mise run switch` は Mac の入力が15秒以上ないとき、先にこれを実行する。パスワードは必ず要るので NOPASSWD のような穴にはならない。
+- **GNU Stow**: mise `[dotfiles]` の allowlist 方式へ移行（[96fcef0](https://github.com/umeruma/dotfiles/commit/96fcef0)）
+- **PSDotFiles（Windows）**: mise `[dotfiles]` の Windows symlink 対応により置き換え。Developer Mode 必須（[5f1e66c](https://github.com/umeruma/dotfiles/commit/5f1e66c)）
+- **`macos/defaults.sh`**: `mise.macos.toml` の `[bootstrap.macos.defaults]` へ移行（[6507146](https://github.com/umeruma/dotfiles/commit/6507146)）
+- **実行時に書き込みがあるディレクトリの丸ごと symlink（Linux / Windows）**
+  - 過去の移行で dangling symlink が 11 本出たため禁止。lazygit・micro・herdr 等はファイル単位でリンクする
+  - macOS は `~/.config` 全体を `home/.config` へリンクし、状態ファイルは `home/.config/.gitignore` で除外する方式
+- **`~/.claude/settings.json` の追跡**
+  - Orca・herdr・tldraw 等が hook や statusLine を都度書き換えて差分が出るため廃止
+  - `model` 除外の git filter や pre-commit まで必要になっていた
+- **`mise run deploy`**
+  - 削除。macOS は `switch`、Linux / Windows は `mise dotfiles apply` に一本化（エントリ削除時は先に `mise run clean`）
+  - git の `hooksPath` と filter は `repo.gitconfig` を `~/.gitconfig` の `includeIf` で読む
+- **`mise.dotfiles.toml` / `mise.unix.toml`**
+  - mise は設定をマージするため macOS だけ `[dotfiles]` を除外できず、home-manager と競合する
+  - 共通エントリは `mise.linux.toml` と `mise.windows.toml` にそれぞれ書く
+- **`home/.config/.gitignore` を Nix で生成（採用）**
+  - 各ツールの `my.configIgnore` を `dotfiles.nix` の activation で集約出力する。ツールファイルを消せば ignore も消える
+  - git 2.32 以降は作業ツリー内の symlink `.gitignore` を読まないため、実ファイルとして出力し git 追跡する（手動編集は `switch` で上書き）
+  - `.git/info/exclude` だと clone 直後に認証情報が untracked で露出するため不採用
+  - `programs.git.ignores` はグローバル ignore（`~/.config/git/ignore`）で手書きの `excludesfile` と競合するため不採用
+  - `tools/` にファイルがないアプリ分（emacs, flutter 等）は `dotfiles.nix` に集約
+- **switch の sudo 対策**（nix-darwin の system activation に sudo が必要）
+  - `pam_watchid`（`watchIdAuth`）は不要。Apple Watch ロック解除を有効にすれば `pam_tid`（`touchIdAuth`）だけで承認が出る
+  - `darwin-rebuild` の sudoers `NOPASSWD` は、ユーザー権限で書き換えられる flake 経由で root 昇格できるため禁止
+  - iOS の Rex 等からは Touch ID に応答できず `Ctrl-C` も効かない。Mac が 15 秒以上無操作のときだけ、Touch ID なしの PAM サービス `sudo_password` で `sudo /usr/bin/true` を先に通してパスワード認証する
 
 ## Tasks
 
-- **Makefile → Just → mise tasks**: Just を経由して、最終的に mise に一本化。ツールとタスクの入口が `mise` 1つになる。（[c3c91a6](https://github.com/umeruma/dotfiles/commit/c3c91a6)、[3771669](https://github.com/umeruma/dotfiles/commit/3771669)、[6b460ef](https://github.com/umeruma/dotfiles/commit/6b460ef)）
-- **`mise run help`**: 削除。中身は `mise tasks` を呼ぶだけだった。
-- **`mise run install-fonts`（macOS）**: `nix/home-manager/tools/fonts.nix` に移した。Moralerspace は nixpkgs から全系統を取ってくる。Windows は今もこのタスクで入れる。
+- **Makefile → Just → mise tasks**: ツールとタスクの入口を `mise` に一本化（[c3c91a6](https://github.com/umeruma/dotfiles/commit/c3c91a6) / [3771669](https://github.com/umeruma/dotfiles/commit/3771669) / [6b460ef](https://github.com/umeruma/dotfiles/commit/6b460ef)）
+- **`mise run help`**: `mise tasks` を呼ぶだけだったため削除
+- **`mise run install-fonts`（macOS）**: `nix/home-manager/tools/fonts.nix` へ移行し、Moralerspace と UDEV Gothic を nixpkgs から入れるようにした。Windows は引き続きタスクで実行
 
 ## Shell
 
-- **zplug → zinit → sheldon**: zplugなどは結局開発者も使わなくなったツールだったはず。sheldon が設定も素直に書けて安定していそうだと判断。（[5fa2b95](https://github.com/umeruma/dotfiles/commit/5fa2b95)、[71e6510](https://github.com/umeruma/dotfiles/commit/71e6510)）
-- **sheldon → home-manager（macOS）**: `programs.zsh` に移した。理由は Brewfile と同じで、ツールのファイルにパッケージと zsh の設定を一緒に書けるから。プラグイン（k など）は flake の input でコミットを固定する。Linux は今も `home/.zshrc` と sheldon。（[9e3f331](https://github.com/umeruma/dotfiles/commit/9e3f331)）
-- **enhancd → zoxide**: enhancd はリリースが3年前で止まっている。zoxide は `zoxide init zsh --cmd cd` で `cd` をそのまま置き換えられる。enhancd で使っていた「引数なし `cd` で履歴から fzy 選択」だけは `cdi` を fzy 版にして残した。enhancd 専用だった sheldon の `interactive` プロファイル分岐も一緒に消した。
-- **pure → starship**: zsh と PowerShell で同じプロンプト設定（`home/.config/starship.toml`）を使うため。設定は omarchy の `config/starship.toml` を元に、Nerd Font なしでも出る記号に替えた。
-- **omarchy の `ga` / `gd`（worktree 作成・削除）の移植（見送り）**: omarchy 版は `../repo--branch` に作る独自配置で git-wt と衝突する。同名の `ga` / `gd` は git-wt の薄いラッパーにした。
+- **zplug → zinit → sheldon**: zplug 等は開発者も使わなくなっていたはず。設定が素直で安定していそうな sheldon を採用（[5fa2b95](https://github.com/umeruma/dotfiles/commit/5fa2b95) / [71e6510](https://github.com/umeruma/dotfiles/commit/71e6510)）
+- **sheldon → home-manager（macOS）**（[9e3f331](https://github.com/umeruma/dotfiles/commit/9e3f331)）
+  - `programs.zsh` に移行し、ツールのファイルにパッケージと zsh 設定を同居させた（プラグインは flake input でコミット固定）
+  - Linux は引き続き `home/.zshrc` と sheldon
+- **enhancd → zoxide**
+  - enhancd は 3 年更新が止まっていたため `zoxide init zsh --cmd cd` で置換
+  - 引数なし履歴選択だけ fzy 版の `cdi` として残し、enhancd 用の sheldon `interactive` 分岐も削除
+- **pure → starship**: zsh と PowerShell で `home/.config/starship.toml` を共通化。omarchy の設定をベースに Nerd Font 不要の記号へ変更
+- **omarchy の `ga` / `gd` 移植（見送り）**: `../repo--branch` の独自配置が git-wt と衝突するため、`ga` / `gd` は git-wt の薄いラッパーにした
 
 ## Editor
 
-- **Doom Emacs**: LazyVim に移行。Doom Emacs は初回のコンパイルが遅かった。Emacs には独自の操作体系もあり、すでに使っている lazygit などのツールとの相性を考えると自分には LazyVim の方が合っていた。（[635f5d9](https://github.com/umeruma/dotfiles/commit/635f5d9)）
-- **nvim の Chalice アイコン → 記号表示**: Chalice は私用領域（U+E000〜E011）のグリフで、Ghostty の `font-codepoint-map` で ChaliceIcons フォントに割り当てて表示していた。この割り当てができない端末（Rex、Windows Terminal）では出ない。分類（`home/.config/nvim/file-icons.toml`）は Chalice のまま残し、各分類を2文字幅の記号（`{}` `>_` など）で出す形にして全 OS で揃えた。フォントと割り当て設定は消した。
-- **[leaf](https://github.com/DeepanshuMishraa/leaf)（2026-11-14 から試用中）**: crit を TUI に替える候補。diff の行コメントを Rex のエージェントペインへ直接送れて、Rex との相性は一番いい。11-12 には、リリースがなく `cargo install` でしか入らないこと、plan.md などのドキュメントにコメントを貯められないことから見送った。11-13 にリリースと Homebrew tap が出たので入れた。ドキュメントへの保存できるコメントは今もないので、プランは diff にして `leaf diff` で開く（[editor-stack](/editor-stack)）。
-- **[rex-navigator.nvim](https://github.com/baggiponte/rex-navigator.nvim) → [rex-pane-nav](https://github.com/fillin-c/rex-pane-nav)**: rex-navigator.nvim の Rex 側モジュールは ctrl-h/j/k/l を Rex 全体に割り当てるので、シェルや Claude Code など nvim 以外のペインで本来の動きをしなくなる。そこで cmd+shift+h/j/k/l で同じことをする版を書き、端のペインでタブやセッションへ移る動きも足した。人に紹介しやすいように、nvim 側も含めて rex-pane-nav として切り出した。nvim の端から Rex への引き継ぎは、Tailscale 経由のアプリだと接続先ではなく自分のサーバーの設定でキーを処理するので、ペインの owner のアプリに `client.perform` で移動させる。cmd+alt+h は macOS の「ほかを隠す」と被るので使わない。
-- **Rex 拡張を `~/.local/share/rex-ext` に手で clone する → flake input でリンク**: [rex-undo](https://github.com/lakshaybhushan/rex-undo-extension)・[rex-open](https://github.com/HaydenMeloche/rex-open) は、Rex 本体に同じ機能が入るまでのつなぎとして、リポジトリの外に手で入れていた。そのため、clone と `install.sh` を実行した Mac にしか入らなかった。rex-pane-nav と同じく Nix で管理し、各 `install.sh` は実行しない。rex-undo の Claude Code SessionStart フックは入れていない。
-- **NextDNS アプリ（macOS / Windows）**: 外した。tailnet の DNS を NextDNS にしてあるので、Tailscale につながっていればアプリなしでも NextDNS を通る。アプリはすべての DNS 問い合わせを横取りし、Tailscale の名前（`*.ts.net`）まで「存在しない」と返すので、Rex のホストにつながらなかった（Windows）。macOS では害はなかったが、同じく重複しているので揃えて外した。
-- **[rex-open](https://github.com/HaydenMeloche/rex-open)（⌥⌘O のパス・リンクのピッカー）**: 外した。ファイルを必ず新しいペインで開くのでレイアウトが変わり、ピッカー（フロート）を閉じると Rex が右隣のペインにフォーカスを移す。どちらも設定では変えられない。画像を Quick Look で開く・フォーカスを戻すために本体のスクリプトを書き換えたが、つなぎとしては複雑すぎた。画像は `qlmanage -p` か `open` で開く。
-- **[rex-durable](https://github.com/fazxes/rex-durable) → Program Resume（OSC 7577）**: Rex の再起動で Claude Code などを元の会話に戻すため、launchd agent で常駐させていた。Rex の [Program Resume](https://www.superlogical.com/rex/docs/build/program-resume) はプログラム側が戻し方を伝える仕組みで、Claude Code 2.1.300 は対応していない。Claude Code の hook と、`lg` / `n` の zsh 関数が代わりに伝えるようにしたので（[editor-stack](/editor-stack)）、二重に戻らないよう durable は外した。opencode も対応していないので、TUI プラグインで伝えている。
-
-- **ボットのマシンをタグで各マシンの Rex だけに絞る（見送り）**: Grok Bot のクラウドマシンにタグを付け、ACL で届く先を各マシンの Rex（`tcp:443`）だけにしようとした。Rex（1.0.2-preview）は `allow_tailnet_members` を有効にしても、タグ付きの端末を「持ち主ではない」として 403 で拒否する。Grok Bot 側も `tag:grokbot` 以外のタグが付くと接続を切る。Rex は接続できれば何でも実行できるので絞れる幅も小さく、tailnet に触られて困るマシンもないため、タグなし（自分のアカウントの端末）に戻した（[gui-automation](/gui-automation)）。
+- **Doom Emacs**: 初回コンパイルが遅く、独自の操作体系よりも lazygit 等と馴染む LazyVim へ移行（[635f5d9](https://github.com/umeruma/dotfiles/commit/635f5d9)）
+- **nvim の Chalice アイコン → 記号表示**
+  - Chalice の私用領域グリフは Ghostty の `font-codepoint-map` 前提で、Rex や Windows Terminal では出ない
+  - `home/.config/nvim/file-icons.toml` の分類だけ残し、`{}` や `>_` などの 2 文字記号にして全 OS 統一。フォントとマップ設定は削除
+- **[leaf](https://github.com/DeepanshuMishraa/leaf)（2026-11-14〜 試用中）**
+  - crit を TUI 化する候補。diff の行コメントを Rex のエージェントペインへ直接送れる
+  - 当初はリリースがなく md にコメント保存できないため見送ったが、11-13 にリリースと Homebrew tap が出たため入れた
+  - プランは diff にして `leaf diff` で開く（[editor-stack](/editor-stack)）
+- **[rex-navigator.nvim](https://github.com/baggiponte/rex-navigator.nvim) → [rex-pane-nav](https://github.com/fillin-c/rex-pane-nav)**
+  - `rex-navigator.nvim` は `ctrl-h/j/k/l` を Rex 全体で奪い、シェルや Claude Code の操作と衝突する
+  - `cmd+shift+h/j/k/l` 版（端ペインでのタブ・セッション移動つき）を自作し nvim 側とまとめて切り出した（`cmd+alt+h` は macOS の「ほかを隠す」と衝突するため不可）
+  - Tailscale 経由だとローカル側設定でキー処理されるため、端からの引き継ぎは owner アプリへ `client.perform` で渡す
+- **Rex 拡張の手動 clone → flake input**
+  - `~/.local/share/rex-ext` に手動 clone すると他 Mac に同期されないため、[rex-undo](https://github.com/lakshaybhushan/rex-undo-extension) 等を Nix 管理へ統一
+  - `install.sh` や rex-undo の SessionStart フックは不使用。同時に入れていた rex-open は下の理由で後に削除
+- **NextDNS アプリ（macOS / Windows）**
+  - tailnet の DNS が NextDNS なので重複
+  - Windows では `*.ts.net` の名前解決まで横取りして Rex につながらなくなったため両 OS とも削除
+- **[rex-open](https://github.com/HaydenMeloche/rex-open)**
+  - 常に新規ペインで開いてレイアウトが崩れ、閉じると右ペインへフォーカスが移る挙動が設定変更不可
+  - Quick Look 対応やフォーカス復帰のパッチが煩雑になり外した（画像は `qlmanage -p` か `open` で開く）
+- **[rex-durable](https://github.com/fazxes/rex-durable) → Program Resume（OSC 7577）**
+  - Rex 再起動時のセッション復元用 launchd 常駐を廃止
+  - Claude Code の hook・opencode の TUI プラグイン・`lg` と `n` の zsh 関数から直接 OSC 7577 を送る方式に統一（[editor-stack](/editor-stack)）
+- **ボット端末をタグで各マシンの Rex だけに絞る（見送り）**
+  - Rex 1.0.2-preview は `allow_tailnet_members` 有効時でもタグ付き端末を 403 で拒否し、Grok Bot 側も `tag:grokbot` 以外のタグが付くと切断する
+  - Rex につなげれば何でも実行できて絞る意味も薄く、tailnet 内に触られて困る端末もないためタグなしの所有アカウント端末に戻した（[gui-automation](/gui-automation)）
 
 ## Docs
 
-- **Fumadocs（Next.js / OpenNext）**: Nimbus（Astro）に移行。OG 画像・`/llms.txt`・検索・sitemap が標準で付くので、自前の仕組みを消せた。（[8e0325e](https://github.com/umeruma/dotfiles/commit/8e0325e)）
+- **Fumadocs（Next.js / OpenNext）**: OG 画像・`/llms.txt`・検索・sitemap が標準で付く Nimbus（Astro）へ移行し自前実装を削除（[8e0325e](https://github.com/umeruma/dotfiles/commit/8e0325e)）

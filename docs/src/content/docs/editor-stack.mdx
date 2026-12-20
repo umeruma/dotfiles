@@ -1,90 +1,133 @@
 ---
 title: Editor Stack
-description: テキストファイルの編集環境
+description: エディタ・レビューツール・ターミナル周辺の構成
 sidebar:
   order: 4
 ---
 
-Lazyvimを試している。急いでいるときはCursor or Zedを使う。
+LazyVim を試している。急いでいるときは Cursor か Zed。
 
 | Tool | Role | Config |
 | --- | --- | --- |
-| [LazyVim](https://www.lazyvim.org/) | Neovim ディストリビューション（エディタ） | `home/.config/nvim`（macOS → `~/.config/nvim` / Windows → `%LOCALAPPDATA%\nvim`） |
-| [lazygit](https://github.com/jesseduffield/lazygit) | Git の TUI | `home/.config/lazygit`（Unix）/ `home-win/.config/lazygit`（Windows → `%LOCALAPPDATA%\lazygit`） |
-| [herdr](https://herdr.dev/) | コーディングエージェント用のマルチプレクサ（Windows のみ。macOS は Rex） | `home-win/.config/herdr`（→ `%APPDATA%\herdr`） |
-| [Crit](https://crit.md/) | AI エージェント向けのローカルレビューツール | なし（単一バイナリ） |
-| [revdiff](https://revdiff.com/) | AI エージェント向けの TUI レビューツール（試用中） | `home/.config/revdiff`（テーマは cendre を自作。シンタックスは近い gruvbox） |
-| [leaf](https://github.com/DeepanshuMishraa/leaf) | ターミナルのドキュメントリーダー兼 diff レビュー（試用中）。行コメントを Rex のエージェントペインへ送れる | なし（単一バイナリ） |
-| [hunk](https://hunk.dev/) | エージェントの変更を読む diff ビューア（試用中）。`hunk diff --watch` を隣のペインに置き、`hunk-review` スキルで解説を書き込ませる | `home/.config/hunk/config.toml`（cendre hard） |
+| [LazyVim](https://www.lazyvim.org/) | Neovim ディストリビューション | `home/.config/nvim`（macOS: `~/.config/nvim` / Windows: `%LOCALAPPDATA%\nvim`） |
+| [lazygit](https://github.com/jesseduffield/lazygit) | Git TUI | `home/.config/lazygit`（Unix）/ `home-win/.config/lazygit`（Windows: `%LOCALAPPDATA%\lazygit`） |
+| [herdr](https://herdr.dev/) | エージェント用マルチプレクサ（Windows のみ。macOS は Rex） | `home-win/.config/herdr`（`%APPDATA%\herdr`） |
+| [Crit](https://crit.md/) | ローカルレビューツール（ブラウザ UI） | なし（単一バイナリ） |
+| [revdiff](https://revdiff.com/) | TUI レビューツール（試用中） | `home/.config/revdiff`（自作 cendre テーマ、シンタックスは gruvbox） |
+| [leaf](https://github.com/DeepanshuMishraa/leaf) | TUI ドキュメントリーダー兼 diff レビュー（試用中） | なし（単一バイナリ） |
+| [hunk](https://hunk.dev/) | diff ビューア（試用中）。隣ペインで `hunk diff --watch` + `hunk-review` スキル | `home/.config/hunk/config.toml`（cendre hard） |
 
 ## Prerequisites
 
-macOS は `mise run switch`（`nix/home-manager/tools/`）、Windows は `mise run install-apps`（winget）でインストールされる:
+macOS は `mise run switch`、Windows は `mise run install-apps` で入れる:
 
-- `neovim`
-- `herdr`（Windows のみ。公式 `install.ps1`、`mise run install-herdr` / `install-apps`）
-- `lazygit`
-- `git-delta`（lazygit の syntax-highlighted diff。macOS: Nix / Windows: `winget:dandavison.delta`。テーマは [cendre](https://cendretheme.com/) hard — `~/.config/delta/cendre.gitconfig` + bat `cendre` theme）
-- `bat`（delta の `syntax-theme = cendre` 用。`mise run theme` で `bat cache --build`）
-- `ripgrep`、`fd`（LazyVim の grep / ファイル検索に必須）
-- `tree-sitter-cli`（macOS: Nix。Windows は LazyVim/mason が入れる。パーサービルド用に `winget:BrechtSanders.WinLibs.POSIX.UCRT`）
-- `crit`（エージェントの変更をブラウザ UI で行コメントレビューする。`crit <file>` / `crit <url>` で起動）
-- `revdiff`（diff やファイルに TUI で注釈を付け、終了時にエージェントへ返す）
-- `leaf`（`leaf diff` で diff に行コメントを付けてエージェントへ送る。`leaf open <file>` で Markdown や PDF を読む。Rex の中では、`leaf.nix` の zsh 関数がフロートペインで開く。`comments` や `version` など出力だけのサブコマンドは、今のペインで動く）
+- `neovim` / `ripgrep` / `fd` / `lazygit`
+- `herdr`: Windows のみ（`install-herdr` / `install-apps`）
+- `git-delta`: macOS は Nix、Windows は `winget:dandavison.delta`
+  - テーマは [cendre](https://cendretheme.com/) hard（`~/.config/delta/cendre.gitconfig` + bat）
+- `bat`: delta の `syntax-theme = cendre` 用（`mise run theme` で `bat cache --build`）
+- `tree-sitter`: macOS は Nix の `pkgs.tree-sitter`
+  - Windows は winget にないため、ビルド済みパーサーか `winget:BrechtSanders.WinLibs.POSIX.UCRT` でコンパイル
+- `crit` / `revdiff` / `leaf`
 
-crit は Web ページのレビュー（`dev-crit`）に使う。revdiff は Web ページを扱えない。Claude Code の `/crit` スキルは、プラグインではなく `crit install claude-code` で `~/.claude/skills/` に入れる。プラグインにはプランを作ったときに crit を開くフックが付いていて、プランは leaf で見せる方針とぶつかるため。`crit.nix` の activation が、switch のたびに今の crit で入れ直す。
+## Review tools
 
-revdiff はプラグインで入れる（`/revdiff main` などで起動）。プランを作ったときに自動で開く `revdiff-planning` は入れない（下の leaf を参照）。プラグインの実体は `~/.claude/plugins` にあり、Claude Code が管理する。`revdiff.nix` の `my.claudePlugins` に書いておけば、switch のときに入っていなければ入る（このときはネットワークが要る）。`revdiff.nix` を消してもプラグインは残るので、`claude plugin uninstall` で消す。
+### crit
 
-プラグインは Rex を検出できず、そのままだとエラーになる。そこで `revdiff.nix` が、自作のランチャー（`home/.claude/revdiff/launch-revdiff.sh`）をプラグインの `~/.claude/plugins/data/*/scripts/` にリンクしている。Rex の中では、エージェントのウィンドウの上にフロートペインで revdiff を開く（フロートできなければズーム）。閉じたらフォーカスをエージェントのペインに戻す。Rex の外では、同梱のランチャーに処理を渡す。
+Web ページレビュー（`dev-crit`）に使う。revdiff は Web 非対応。
 
-プランやレポートなど、エージェントが書いた md は `leaf-open` スキルで leaf に開く。プラグインのフックではなくスキルにしたのは、Claude Code 以外のエージェントでも同じように動かすため。コメントは付けられないので、直してほしい点は返信で伝える。`leaf rex install`（コマンドパレット連携）は、`home/.config/rex/init.lua` に Nix ストアのパスを書き込むので入れていない。
+- Claude Code の `/crit` スキルはプラグインではなく `crit install --force claude-code` で `~/.claude/skills/` に入れる
+- プラグインのプラン表示フックが leaf 方針と競合するため
+- `crit.nix` の activation が `switch` ごとに更新する
 
-Rex を再起動したとき、Claude Code は元の会話に戻る。Claude Code は [Program Resume Protocol（OSC 7577）](https://www.superlogical.com/rex/docs/build/program-resume)に対応していないので、`home/.claude/hooks/osc7577-resume.sh` が代わりに Rex へ `claude --resume <session_id>` を伝えている。`SessionStart`（起動・`/clear`・`/resume`）のたびに送り直し、`/exit` で終えたときだけ消す。`settings.json` は Claude Code が管理するファイルなので、`claude.nix` は switch のときにこの hook を足すだけで、消すときは手で外す。
+### revdiff
 
-opencode も同じように戻る。opencode 1.19 も OSC 7577 に対応していないので、`home/.config/opencode/tui.json` で読み込む TUI プラグイン（`tui-plugins/osc7577-resume.ts`）が、表示中のセッションを `opencode --session <id>` として伝える。表示中のセッションが変わったことを知らせるイベントがプラグインには来ないので、1 秒ごとに確かめている。
+プラグインで入れる（`/revdiff main` 等）。プラン表示用の `revdiff-planning` は入れない。
 
-この hook とプラグインは、Claude Code や opencode が自分で OSC 7577 を送るようになるまでのつなぎ。対応したかどうかは、バイナリの中の `OSC7577` を探して確かめる（`strings "$(dirname "$(readlink -f "$(which claude)")")/.claude-wrapped" | grep -c OSC7577` が 0 なら未対応。opencode は `.opencode-wrapped`）。対応したら、Claude Code は `osc7577-resume.sh` と `claude.nix` の hook 登録、それに `~/.claude/settings.json` の hook を消す。opencode は `tui-plugins/` と `tui.json` の `plugin` を消す。両方が送っていても、Rex は後から届いたほうを使うだけなので、消し忘れても壊れはしない。
+- `revdiff.nix` の `my.claudePlugins` で入っていなければ `switch` 時に自動で入る（消すときは `claude plugin uninstall`）
+- プラグイン本体は Rex 未対応のため、自作ランチャー（`home/.claude/revdiff/launch-revdiff.sh`）を `~/.claude/plugins/data/revdiff-revdiff/scripts/launch-revdiff.sh` にリンクしている
+- Rex 内ではフロートペイン（不可ならズーム）で開き、終了時にエージェントペインへフォーカスを戻す
 
-`lg`（lazygit）と `n`（nvim）も同じように戻る。どちらも `rex.nix` の zsh 関数 `osc7577_exec` を通して起動し、`n` は開いたパスを絶対パスにして伝える。Rex は信頼ルールに合うコマンドしか戻さないので、`home/.config/rex/init.lua` に `resume.trust.lazygit` と `resume.trust.nvim`（`~` の下のパスだけ）を足している（[Resume rules](https://www.superlogical.com/rex/docs/customize/resume-rules)）。Rex が戻したプログラムは `osc7577_exec` を通らないので、伝え直さない。
+### leaf
+
+`leaf diff` で行コメントを Rex のエージェントペインへ送り、`leaf open <file>` で Markdown や PDF を読む。
+
+- Rex 内では `leaf.nix` の zsh 関数がフロートペインで開く（出力だけのサブコマンドは今のペインで動く）
+- エージェントが書いた md は `leaf-open` スキルで開く
+  - Claude Code 以外でも同じように動かすためフックではなくスキルにした
+  - コメント保存機能はないので、修正点は返信で指示する
+- `leaf rex install` は `home/.config/rex/init.lua` に Nix store パスを直書きするため使っていない
+
+## Rex Program Resume (OSC 7577)
+
+Rex 再起動時に開いていたセッションを復元するための仕組み（[Program Resume Protocol](https://www.superlogical.com/rex/docs/build/program-resume)）。
+
+- **Claude Code**
+  - 未対応のため `home/.claude/hooks/osc7577-resume.sh` が `SessionStart` ごとに `claude --resume <session_id>` を送り、`/exit` 時だけクリアする
+  - `claude.nix` が `switch` 時に `~/.claude/settings.json` へ hook を追記する（外すときは手動削除）
+- **opencode**
+  - 1.19 時点で未対応のため、`home/.config/opencode/tui.json` の TUI プラグイン `tui-plugins/osc7577-resume.ts` が 1 秒ごとにセッションを確認して `opencode --session <id>` を送る
+- **lazygit (`lg`) / nvim (`n`)**
+  - `rex.nix` の `osc7577_exec` 経由で起動する（`n` は絶対パスに変換）
+  - `home/.config/rex/init.lua` の `resume.trust.lazygit` / `resume.trust.nvim`（`~` 配下のみ許可）で信頼ルールを定義（[Resume rules](https://www.superlogical.com/rex/docs/customize/resume-rules)）
+
+本体対応の確認と撤去:
+
+- バイナリ内の `OSC7577` 文字列で確認する
+  - `strings "$(dirname "$(readlink -f "$(which claude)")")/.claude-wrapped" | grep -c OSC7577`（opencode は `.opencode-wrapped`）
+- 対応後は Claude Code の hook・`claude.nix`・`settings.json`、opencode の `tui-plugins/`・`tui.json` の `plugin` を消す
+- 両方送っても後勝ちなので、消し忘れても壊れない
 
 ## Setup
 
 ```bash
-mise run switch         # アプリとリンク（全 OS）
-nvim --headless "+Lazy! sync" +qa   # プラグインの初回インストール
+mise run switch                     # アプリとリンク（全 OS）
+nvim --headless "+Lazy! sync" +qa   # 初回プラグイン同期（nvim 初回起動でも自動実行）
 ```
-
-`nvim` の初回起動でも同じ同期が走るので、headless での実行は省略してもよい。
 
 ## How it is linked
 
-`~/.config/nvim`（Windows では `%LOCALAPPDATA%\nvim`）は**ディレクトリごと**リンクしている。LazyVim が `lazy-lock.json` をリンク越しにリポジトリへ書き戻すため、プラグインのバージョンが git で追跡される。プラグイン本体は Unix では `~/.local/share/nvim`、Windows では `%LOCALAPPDATA%\nvim-data`、セッション状態はそれぞれ `~/.local/state/nvim` / nvim-data 配下に入るのでリポジトリは汚れない。
-
-`%APPDATA%\herdr` はログ・ソケット・`session.json` が同じディレクトリに書かれるので、`config.toml` だけを**ファイル単位**でリンクしている（`~/.config/lazygit` と同じ扱い）。
+- `~/.config/nvim`（Windows は `%LOCALAPPDATA%\nvim`）はディレクトリごとリンクする
+  - `lazy-lock.json` を git 追跡するため
+  - プラグイン本体（`~/.local/share/nvim` / `%LOCALAPPDATA%\nvim-data`）と状態（`~/.local/state/nvim`）は別パスなのでリポジトリは汚れない
+- `%APPDATA%\herdr` はログ・ソケット・`session.json` が同居するため、`config.toml` だけファイル単位でリンクする（`~/.config/lazygit` と同様）
 
 ## herdr config
 
-設定なしでも動く。このリポジトリ（Windows）では次の点だけ変えている:
+Windows 向け設定。デフォルトからの変更点:
 
-- `theme.name = "terminal"` — Windows Terminal のテーマ（cendre）にそのまま追従させる
-- `experimental.reveal_hidden_cursor_for_cjk_ime` — Claude Code / Codex のように自前でカーソルを描く TUI で、IME の候補ウィンドウがカーソルを追従するようにする。`cjk_ime_agents` で対象を絞っているのは、全面適用すると Neovim のノーマルモードでカーソルが二重に見えるため
-- `ui.host_cursor = "native"` — IME の候補ウィンドウの位置を正しくする。出力が多いとちらつくことがある（[Windows support](https://herdr.dev/docs/windows-beta/)）
+- `theme.name = "terminal"` — Windows Terminal のテーマ（cendre）に追従
+- `experimental.reveal_hidden_cursor_for_cjk_ime` — 自前カーソル描画の TUI で IME 候補を追従させる
+  - Neovim ノーマルモードでカーソルが二重にならないよう `cjk_ime_agents` で対象を絞っている
+- `ui.host_cursor = "native"` — IME 候補位置の補正（出力が多いとちらつく場合あり、[Windows support](https://herdr.dev/docs/windows-beta/)）
 
-コメント付きのデフォルト全文は `herdr --default-config`、設定の検証は `herdr config check`、起動中のサーバーへの反映は `herdr server reload-config`。
+コマンド: デフォルト全文 `herdr --default-config` / 検証 `herdr config check` / リロード `herdr server reload-config`。
 
 ## Daily use
 
 ```bash
-herdr / hr   # Windows のみ。セッションを起動 / attach（prefix は ctrl+b、ヘルプは prefix+?）
-nvim / n     # LazyVim（リーダーキーは space）。`n +100 file.rs` もそのまま通る
+herdr / hr   # Windows のみ。セッション起動 / attach（prefix: ctrl+b、ヘルプ: prefix+?）
+nvim / n     # LazyVim（leader: space）。`n +100 file.rs` も可
 lazygit / lg # Git TUI（Files で A = AI コミットメッセージ）
 ```
 
-diff は [delta](https://github.com/dandavison/delta)（`git.diffRenderers`）+[cendre](https://cendretheme.com/) hard（`.gitconfig` が `~/.config/delta/cendre.gitconfig` を include。syntax は bat の `cendre` theme）。行番号クリックでエディタへジャンプ（hyperlinks）。`|` で renderer 切替。
+- diff は [delta](https://github.com/dandavison/delta) + [cendre](https://cendretheme.com/) hard（`.gitconfig` から `~/.config/delta/cendre.gitconfig` を include）
+  - 行番号クリックでエディタへジャンプ、`|` で renderer 切替
+- `n` / `lg` の定義元
+  - macOS: `nix/home-manager/tools/cli/{neovim,lazygit}.nix`
+  - Linux: `home/.zshrc`
+  - Windows: PowerShell プロファイル（`hr` は Windows のみ）
+- LazyVim プラグイン追加は `home/.config/nvim/lua/plugins/` に `.lua` を置き（雛形は `example.lua`）、`lazy-lock.json` ごとコミットする
 
-`n` / `lg` は `~/.zshrc`（Windows は PowerShell プロファイル）の薄いシェル関数。`hr` は PowerShell プロファイルだけにある。
+### lazygit AI コミットメッセージ (`A`)
 
-lazygit の `A` は **staged の diff だけ** を AI に渡す。macOS / Linux は `claude -p --model haiku`（`LAZYGIT_AI_CMD` で差し替え可）、Windows は `cursor-agent`（`composer-2.5-fast`）。生成中は下ステータスの `loadingText`（中央オーバーレイは非対応）。完了後は lazygit の保存メッセージ（`.git/LAZYGIT_PENDING_COMMIT`、Esc で閉じたときに復元されるもの）に書き込み、nvim 内（LazyVim の lazygit 統合）なら `$NVIM` の RPC ソケット経由で `c` を注入してプリフィル済みの commit パネルを開く。Enter は自分で押す。nvim 外ではポップアップで「c を押せ」と案内する。要: stage 済みであること。macOS / Linux は `claude` と `commit.template`（`~/.gitmessage`）、Windows は `cursor-agent login`（または `CURSOR_API_KEY`）。ヘルパー本体は macOS / Linux が `generate-commit-msg.sh`、Windows が `generate-commit-msg.ps1`（`mise.windows.toml` が `%LOCALAPPDATA%\lazygit` にリンク）。
+staged diff だけを AI に渡してメッセージを生成する。
 
-LazyVim のプラグイン追加は `home/.config/nvim/lua/plugins/` に `.lua` を置くだけでよい（`example.lua` が雛形）。`lazy-lock.json` の差分はそのままコミットする。
+- 実行コマンド
+  - macOS / Linux: `claude -p --model haiku`（`LAZYGIT_AI_CMD` で変更可。要 `claude`・`~/.gitmessage`）
+  - Windows: `cursor-agent`（`composer-2.5-fast`。要 `cursor-agent login` か `CURSOR_API_KEY`）
+- ヘルパー: Unix は `generate-commit-msg.sh`、Windows は `generate-commit-msg.ps1`（`%LOCALAPPDATA%\lazygit` にリンク）
+- 動作
+  - 生成中は下部ステータス表示、完了後に `.git/LAZYGIT_PENDING_COMMIT` へ書き込む
+  - nvim 内（`$NVIM` RPC）や Unix の Rex ペイン内（`$REX_BLOCK` に `rex send`）なら `c` を送って commit パネルを開く（Enter は手動）
+  - それ以外ではポップアップで `c` を押すよう案内する

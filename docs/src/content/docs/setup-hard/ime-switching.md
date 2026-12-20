@@ -1,50 +1,49 @@
 ---
 title: IME Switching
-description: US 配列（HHKB）での日本語/英語 IME 切り替えを macOS は Karabiner、Windows は kanata で実現する設定。
+description: "US 配列での日英 IME 切替設定（macOS: Karabiner / Windows: kanata）"
 sidebar:
   order: 1
 ---
 
 ## 方針
 
-キーボードは [HHKB の US（ANSI）配列](/setup-hard/) を使っているため、JIS 配列の「英数」「かな」キーが物理的に存在しない。そこで両 OS とも **修飾キーの単押し（tap）** に IME 切り替えを割り当てて、同じ操作感に揃えている:
+US（ANSI）配列の [キーボード](/setup-hard/) には英数・かなキーがないため、両 OS とも修飾キーの単押しに IME 切り替えを割り当てている。
 
 | 操作 | macOS | Windows |
 | --- | --- | --- |
-| **左 ⌘ / 左 Win 単押し** | 英数（英語入力） | English (US) IME に切り替え |
-| **右 ⌘ / 右 Win 単押し** | かな（日本語入力） | 日本語 IME に切り替えてかな ON |
-| 長押し・他キーと同時 | 通常の修飾キーとして動作 | 通常の Win キーとして動作 |
+| **左 ⌘ / 左 Win 単押し** | 英数 | English (US) IME |
+| **右 ⌘ / 右 Win 単押し** | かな | 日本語 IME + かな ON |
+| 長押し・同時押し | 通常の修飾キー | 通常の Win キー |
 
-トグル（`Win+Space` や `Alt+Shift` の循環切り替え）ではなく **常に特定の言語を直接選択** するので、今どちらの IME か気にせず決め打ちで押せる。
+`Win+Space` のようなトグルではなく言語を直接指定するため、現在の IME 状態を意識せず押せる。
 
 ## macOS: Karabiner-Elements
 
-[Karabiner-Elements](https://karabiner-elements.pqrs.org/) の complex modification で ⌘ キーの単押しに `japanese_eisuu` / `japanese_kana` を割り当てている。設定は [`home/.config/karabiner/karabiner.json`](https://github.com/umeruma/dotfiles/blob/main/home/.config/karabiner/karabiner.json)。
+[Karabiner-Elements](https://karabiner-elements.pqrs.org/) の設定ファイルは [`home/.config/karabiner/karabiner.json`](https://github.com/umeruma/dotfiles/blob/main/home/.config/karabiner/karabiner.json)。
 
-自作ルールではなく、公式の [complex modifications ルール集](https://ke-complex-modifications.pqrs.org/#japanese)「For Japanese （日本語環境向けの設定）」からインポートしたテンプレート **「コマンドキーを単体で押したときに、英数・かなキーを送信する。（左コマンドキーは英数、右コマンドキーはかな） (rev 3)」** をそのまま使っている（インポート済みの定義は [`assets/complex_modifications/`](https://github.com/umeruma/dotfiles/blob/main/home/.config/karabiner/assets/complex_modifications/1731064377.json) にある）。挙動は:
+公式の [complex modifications ルール集](https://ke-complex-modifications.pqrs.org/#japanese)「For Japanese」のルールをインポートして使っている。
 
-- 左 ⌘ 単押し → `japanese_eisuu`（英数）
-- 右 ⌘ 単押し → `japanese_kana`（かな）
-- 長押し判定は `to_if_held_down_threshold_milliseconds: 100`。`lazy: true` にしているので、他のキーと組み合わせたときは通常の ⌘ として即座に働く
+- ルール名: **コマンドキーを単体で押したときに、英数・かなキーを送信する。（左コマンドキーは英数、右コマンドキーはかな） (rev 3)**
+- 定義ファイル: [`assets/complex_modifications/`](https://github.com/umeruma/dotfiles/blob/main/home/.config/karabiner/assets/complex_modifications/1731064377.json)
+- 左 ⌘ 単押し → `japanese_eisuu` / 右 ⌘ 単押し → `japanese_kana`
+- `to_if_held_down_threshold_milliseconds: 100`、`lazy: true`（他キー併用時は即座に通常の ⌘）
+- その他: `caps_lock` → `left_control`、特定デバイス ID で Command / Option 入替、`virtual_hid_keyboard` は `ansi`
 
-そのほかこのプロファイルでは:
+本体は `nix/home-manager/tools/apps/karabiner.nix` の cask。
 
-- `caps_lock` → `left_control`
-- 特定のキーボード（デバイス ID 指定）で Command / Option の位置を入れ替え
-- `virtual_hid_keyboard` は `ansi` を指定（US 配列として扱う）
-
-設定は `~/.config` のまるごとリンク経由で `home/.config/karabiner` を読む（[How it works](/overview#how-it-works) 参照）。Karabiner が書き出す `automatic_backups` は `karabiner.nix` の `my.configIgnore` で除外している。Karabiner-Elements 本体は `mise run switch`（`nix/home-manager/tools/apps/karabiner.nix` の cask）でインストール。
+設定は `~/.config` 全体リンク経由で読み（[How it works](/overview#how-it-works)）、`automatic_backups` は `my.configIgnore` で除外している。
 
 ## Windows: kanata
 
-Windows には英数・かなキー相当の仕組みがないので、[kanata](https://github.com/jtroo/kanata)（`jtroo.kanata_gui`、winget でインストール）で Win キーの tap-hold を組んでいる。設定は [`home-win/Documents/kanata/kanata.kbd`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/kanata/kanata.kbd)。
+[kanata](https://github.com/jtroo/kanata)（`winget:jtroo.kanata_gui`）で Win キーの tap-hold を設定している。
 
-- **左 Win 単押し** → `Alt+Shift+2` を送信 → English (US) IME に切り替え
-- **右 Win 単押し** → `Alt+Shift+1` を送信 → 日本語 IME に切り替え、50ms 待ってから かなキー（scan code 22）を送信して IME を ON
-- `tap-hold-press` を使っているので、他のキーが押された瞬間に hold（通常の Win キー）へ確定する。`Win+S` などの組み合わせが誤って IME 切り替えにならず、Karabiner と同じ感覚で使える
+設定ファイルは [`home-win/Documents/kanata/kanata.kbd`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/kanata/kanata.kbd)。
 
-Windows 側は IME を直接選択する API がないため、**言語ごとの切り替えホットキー**（`Alt+Shift+1` / `Alt+Shift+2`）を OS 側で一度割り当てておく必要がある。この手順・自動起動（スタートアップ登録）・注意点は [Windows ページの Input language hot keys](/windows/#input-language-hot-keys-required) にまとめてある。
+- **左 Win 単押し**: `Alt+Shift+2` → English (US) IME
+- **右 Win 単押し**: `Alt+Shift+1` → 日本語 IME、50ms 後にかなキー（scan code 22）で IME ON
+- `tap-hold-press` により他キー押下と同時に通常の Win キーへ確定するため、`Win+S` 等が誤爆しない
 
-補足: 左 Win を「English (US) IME への切り替え」ではなく「日本語 IME のまま英数（直接入力）にする」動作にしたい場合は、`kanata.kbd` 内の `@lwin-jp` エイリアスに差し替える。
+OS 側の言語ホットキー登録と自動起動設定は [Windows: Input language hot keys](/windows/#input-language-hot-keys-required) を参照。
 
-なお、Blender の Script Editor など一部のアプリでは kanata のマップが効かないことがある。
+- 左 Win を「日本語 IME のまま直接入力」にする場合は `kanata.kbd` で `@lwin-jp` に差し替える
+- Blender の Script Editor 等、一部アプリでは kanata のマップが効かない場合がある

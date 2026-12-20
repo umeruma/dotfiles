@@ -1,118 +1,99 @@
 ---
 title: Windows
-description: install-win、mise [dotfiles]、winget、Kanata による PowerShell セットアップ。
+description: install-win・mise [dotfiles]・winget・Kanata による Windows セットアップ
 sidebar:
   order: 2
 ---
 
 ## Checklist
 
-新しい Windows で上から順にやる。詳しくは各リンク先。
+新規 Windows での手順。
 
-1. Microsoft Store で **App Installer**（winget）を入れる（[Prerequisites](#prerequisites)）
-2. **開発者モード**をオンにする: `Start-Process "ms-settings:developers"`（[Developer Mode](#developer-mode-symlinks)）
-3. PowerShell で `irm https://dot.umeru.ma/install-win | iex`。clone・PowerShell 7・Git・mise・dotfiles のリンクまで済む（[install-win](#install-win)）
-4. PowerShell 7 で `dot switch`（リンクの張り直し + `install-apps`）。winget のアプリ、Cursor CLI、herdr、Cua Driver が入る。以後リポジトリを変えたらこれを実行する。Cua Driver のログオン時起動の登録で UAC が出ることがある（[Install applications](#install-applications)、[GUI Automation](/gui-automation#windows)）
-5. mise の shims を永続 PATH に入れる（Claude Code のプラグインの hook 用、[Claude Code plugins](#claude-code-plugins)）:
+1. Microsoft Store で **App Installer**（winget）を入れる → [Prerequisites](#prerequisites)
+2. **開発者モード**をオンにする: `Start-Process "ms-settings:developers"` → [Developer Mode](#developer-mode-symlinks)
+3. PowerShell で `irm https://dot.umeru.ma/install-win | iex` → [install-win](#install-win)
+4. PowerShell 7 で `dot switch`（リンク + アプリ。Cua Driver のタスク登録で UAC が出る場合あり）→ [Install applications](#install-applications)、[GUI Automation](/gui-automation#windows)
+5. mise shims をユーザー PATH に追加 → [Claude Code plugins](#claude-code-plugins)
    `[Environment]::SetEnvironmentVariable('Path', "$env:LOCALAPPDATA\mise\shims;" + [Environment]::GetEnvironmentVariable('Path','User'), 'User')`
-6. 入力言語のホットキーを割り当て、`mise run setup-kanata` で kanata を自動起動にする（[Kanata](#kanata-keyboard-remapper)）
-7. 好みで `mise run install-fonts` と `mise run theme`（[Terminal theme](#terminal-theme-cendre)）
-8. `cua-driver doctor` で Cua Driver を確認し、Claude Code・Cursor を再起動する
-9. Mac から画面を見るなら `mise run setup-vnc` で VNC のパスワードを決める（[Remote screen (VNC)](#remote-screen-vnc)）
-10. `mise run setup-startup` で常駐不要なアプリの自動起動を止める（[Startup apps](#startup-apps)）
-11. エージェント（Rex・Cua Driver）に使わせるなら `mise run setup-awake` でスリープとロックを止める（[Agent host](#agent-host)）
+6. 入力言語のホットキーを設定し、`mise run setup-kanata` を実行 → [Kanata](#kanata-keyboard-remapper)
+7. 必要なら `mise run install-fonts`、`mise run theme` → [Terminal theme](#terminal-theme-cendre)
+8. `cua-driver doctor` で確認し、Claude Code・Cursor を再起動
+9. Mac から画面を見るなら `mise run setup-vnc` で VNC パスワードを設定 → [Remote screen (VNC)](#remote-screen-vnc)
+10. `mise run setup-startup` で不要な自動起動を無効化 → [Startup apps](#startup-apps)
+11. エージェント用に常時起動するなら `mise run setup-awake` → [Agent host](#agent-host)
 
 ## Overview
 
-Windows のセットアップも macOS / Linux と同じ mise の宣言的な仕組みに則っています:
+- **mise `[dotfiles]`** — [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml) で [`home-win/`](https://github.com/umeruma/dotfiles/tree/main/home-win) と [`home/`](https://github.com/umeruma/dotfiles/tree/main/home) の一部を `$HOME` にリンク
+- **mise `[bootstrap.packages]`** — `winget:<id>` でアプリを入れる
+- **[WinGet Configuration](https://learn.microsoft.com/en-us/windows/package-manager/configuration/)** — [`script/win/bootstrap.winget`](https://github.com/umeruma/dotfiles/blob/main/script/win/bootstrap.winget)（mise を入れる前の段階だけで使う）
 
-- **mise `[dotfiles]`** — [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml) の allowlist で [`home-win/`](https://github.com/umeruma/dotfiles/tree/main/home-win) と [`home/`](https://github.com/umeruma/dotfiles/tree/main/home) を `$HOME` にリンクする
-- **mise `[bootstrap.packages]`** — `winget:<id>` でアプリをインストールする
-- **[WinGet Configuration](https://learn.microsoft.com/en-us/windows/package-manager/configuration/)** — [`script/win/bootstrap.winget`](https://github.com/umeruma/dotfiles/blob/main/script/win/bootstrap.winget) のみ。mise 自体を入れる鶏卵ステップで、mise が無い状態で走る唯一のもの
-
-`[dotfiles]` の分割は以下のとおり:
-
-| ファイル | 適用 OS |
-| --- | --- |
-| `mise.windows.toml` | Windows（`home-win/` 由来のものと、`~/.agents` や Claude/Copilot の設定など全 OS 共通のもの） |
-
-全 OS 共通のエントリは `mise.linux.toml` にも同じものを書いている（macOS は home-manager）。理由は [Overview](/overview#how-it-works)。
+`~/.agents` や Claude / Copilot 設定など全 OS 共通のエントリは、`mise.windows.toml` と `mise.linux.toml` の両方に書いている（[Overview](/overview#how-it-works)）。
 
 ## Prerequisites
 
-新規またはリセット直後の Windows では、まず Microsoft Store から **App Installer**（winget）を入れます。自分で用意する必要があるのは winget だけで、**Git**・**PowerShell 7**・**mise** はすべてスクリプトが winget 経由で自動インストールします。
+事前に必要なのは Microsoft Store の **App Installer**（winget）だけ。
 
-install-win 実行時に winget がない場合、スクリプトが App Installer の Store ページを開いて案内を表示して停止する。App Installer を入れてからコマンドを再実行する。
+Git・PowerShell 7・mise は `install-win` が自動で入れる。
+
+winget がないまま実行すると Store ページを開いて止まるので、入れてから再実行する。
 
 ## install-win
 
-このリポジトリは `~/Codes/dotfiles` に配置する。
+配置先は `~/Codes/dotfiles`。
 
-実行前にスクリプトを確認する:  
-[https://dot.umeru.ma/install-win](https://dot.umeru.ma/install-win)
+実行前に中身を確認: [https://dot.umeru.ma/install-win](https://dot.umeru.ma/install-win)
 
-install-win の前に **開発者モード** を有効にする（symlink 作成に必要）。
-
-設定ページを直接開くには:
+先に **開発者モード** をオンにする（symlink 作成に必要）:
 
 ```powershell
 Start-Process "ms-settings:developers"
 ```
 
-**PowerShell** で実行（ブートストラップは Windows PowerShell 5.1 でも OK。途中で PowerShell 7 で再起動する）:
+PowerShell で実行する。5.1 から開始しても途中で PowerShell 7 に切り替わる。
 
 ```powershell
 irm https://dot.umeru.ma/install-win | iex
 ```
 
-やっていること:
+処理内容:
 
-1. 必要なら PowerShell 7 をインストール
-2. リポジトリを `~/Codes/dotfiles` に clone（既存なら最新を pull）
-3. [`script/win/bootstrap.winget`](https://github.com/umeruma/dotfiles/blob/main/script/win/bootstrap.winget) で `winget configure` を実行（PowerShell 7、Git、mise）
+1. なければ PowerShell 7 を入れる
+2. `~/Codes/dotfiles` に clone（すでにあれば `git pull origin main`）
+3. [`script/win/bootstrap.winget`](https://github.com/umeruma/dotfiles/blob/main/script/win/bootstrap.winget) で `winget configure`（PowerShell 7 / Git / mise）
 4. `mise dotfiles apply -y` で `[dotfiles]` を適用
-
-Windows PowerShell 5.1 から始めた場合、スクリプトは PowerShell 7 で自分自身を再起動して残りを実行する。完了後もターミナルは開いたままで、最後に GUI アプリ用の `mise run install-apps` を案内するバナーが表示される。
 
 ## Link dotfiles
 
-**PowerShell 7** で:
+PowerShell 7 で実行:
 
 ```
-dot switch   # mise dotfiles apply -y のあと install-apps
+dot switch             # mise dotfiles apply -y + install-apps
+mise dotfiles status   # リンク状態の確認
+mise run update        # git pull --no-ff origin main
+mise run clean         # リポジトリ向きのリンク / ジャンクションを削除（script/win/clean.ps1）
 ```
 
-リンクだけ張り直すなら `dot; mise dotfiles apply -y`。
-
-親ディレクトリは mise が自動で作るので、事前準備は要らない。
-
-リポジトリを最新にする（`git pull --no-ff origin main`）:
-
-```
-mise run update
-```
-
-宣言の一覧と状態:
-
-```
-mise dotfiles status
-```
-
-symlink を削除するには（[`script/win/clean.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/clean.ps1) がリポジトリを指すリンク/ジャンクションだけを掃く）。`mise dotfiles apply` は宣言から消したエントリのリンクを残すので、エントリを消したあとはこれを実行してから apply し直す:
-
-```
-mise run clean
-```
+- リンクだけ張り直すなら `dot; mise dotfiles apply -y`（親ディレクトリは自動作成）
+- `mise dotfiles apply` は宣言から消したリンクを残すため、エントリ削除後は `mise run clean` してから apply し直す
 
 ## Install applications
 
-GUI などのアプリは [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml) の `[bootstrap.packages]` に `winget:<id>` 形式で列挙している:
+GUI アプリ等は [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml) の `[bootstrap.packages]` に `winget:<id>` で宣言している。
+
+`mise bootstrap` からは分離した opt-in 扱い。
 
 ```
 mise run install-apps
 ```
 
-これは `mise bootstrap packages apply -y` のあと、[Cursor CLI](https://cursor.com/docs/cli/overview)・[herdr](https://herdr.dev/docs/install/)・[Cua Driver](/gui-automation#windows) の公式 Windows インストーラを冪等に実行する（[`script/win/install-apps.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/install-apps.ps1)）。Linux の Brewfile と同じく **opt-in**（`mise bootstrap` 本体からは切り離してある）。単体だけ入れる場合:
+[`script/win/install-apps.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/install-apps.ps1) が順に実行する内容:
+
+- `mise bootstrap packages apply -y`
+- ShareX の設定（アップロード無効化とホットキー設定）
+- [Cursor CLI](https://cursor.com/docs/cli/overview)・[herdr](https://herdr.dev/docs/install/)・[Cua Driver](/gui-automation#windows) の公式インストーラ
+
+個別実行も可能:
 
 ```
 mise run install-cursor-cli
@@ -120,157 +101,180 @@ mise run install-herdr
 mise run install-cua-driver
 ```
 
-追加・状態確認・削除:
+パッケージ操作（`winget:` バックエンドは mise 2026.9.3 以降が必要）:
 
 ```
-mise bootstrap packages use winget:Publisher.App   # 追加してインストール
-mise bootstrap packages status                     # 未インストールの確認
-mise bootstrap packages prune                      # 宣言から消したものを削除
+mise bootstrap packages use winget:Publisher.App   # 追加して入れる
+mise bootstrap packages status                     # 入っていないものを確認
+mise bootstrap packages prune                      # 宣言にないものを削除
 ```
 
-winget を `[bootstrap.packages]` のマネージャーとして扱えるのは **mise 2026.9.3** 以降。それ以前は `win/apps.winget`（winget DSC 設定）を使っていた。
+LazyVim 周辺:
 
-LazyVim（`home/.config/nvim`）は `%LOCALAPPDATA%\nvim` に symlink され、`winget:Neovim.Neovim` / ripgrep / fd / lazygit / WinLibs（treesitter 用 C コンパイラ）は `install-apps` で入る。初回は `nvim` を起動して Lazy sync（または `nvim --headless "+Lazy! sync" +qa`）。ショートカットは PowerShell プロファイルの `n` / `lg` / `hr`。herdr 設定は `%APPDATA%\herdr\config.toml`。
+- `home/.config/nvim` が `%LOCALAPPDATA%\nvim` へリンクされる
+- Neovim・ripgrep・fd・lazygit・WinLibs（treesitter 用 C コンパイラ）は `install-apps` で入る
+- 初回は `nvim` 起動か `nvim --headless "+Lazy! sync" +qa` で同期
+- シェル関数は `n` / `lg` / `hr`。herdr 設定は `%APPDATA%\herdr\config.toml`
 
 ## Terminal theme (cendre)
 
-macOS の Ghostty / Terminal.app と同じ [cendre](https://github.com/Aejkatappaja/cendre)（hard）を Windows Terminal に入れる（opt-in）。フォントも Ghostty と同じ **Moralerspace Neon**（サイズは WT 向けに 12pt、liga/dlig/clig）:
+Windows Terminal に [cendre](https://github.com/Aejkatappaja/cendre)（hard）と **Moralerspace Neon**（12pt, liga/dlig/clig）を適用する。
+
+フォントは Windows Terminal 用の Moralerspace Neon と、Rex 用の **UDEV Gothic** をまとめて入れる。
 
 ```
-mise run install-fonts   # Moralerspace Neon → %LOCALAPPDATA%\Microsoft\Windows\Fonts
-mise run theme           # cendre scheme + profiles.defaults.font
+mise run install-fonts   # Moralerspace Neon / UDEV Gothic → %LOCALAPPDATA%\Microsoft\Windows\Fonts
+mise run theme           # cendre scheme + profiles.defaults.font + bat cache --build
 ```
 
-1. `extras/windows-terminal/cendre.json` を `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\cendre\` にコピー（Preview があればそちらにも）
-2. Store / unpackaged の `settings.json` に `profiles.defaults.colorScheme = "cendre"` と `font.face = "Moralerspace Neon"` をパッチ（ファイル丸ごと symlink はしない）
+`mise run theme` の処理:
 
-Windows Terminal を再起動すれば反映される（OS 再起動は不要）。
+1. `extras/windows-terminal/cendre.json` を `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\cendre\` へコピー（Preview があればそちらにも）
+2. `settings.json` の `profiles.defaults.colorScheme` と `font.face` をパッチ（ファイル丸ごとの symlink はしない）
+3. `bat` が入っていれば `bat cache --build` で delta 用のテーマキャッシュを再構築
 
-Rex の `config.ini` はリンクなので、編集しても Rex は気づかない。再起動するか、リンクを消して `mise dotfiles apply` で張り直す。
+Windows Terminal の再起動で反映される。
 
-nvim のアイコンは全 OS 共通で、`file-icons.toml` の分類ごとの2文字幅の記号（Nerd Font もアイコン用フォントも不要）。
+- Rex は symlink 先の変更を検知しない
+  - `config.ini` を編集したら Rex を再起動するか、リンクを消して `mise dotfiles apply` で張り直す
+- nvim のファイルアイコンは全 OS 共通で `file-icons.toml` の 2 文字記号を使う（Nerd Font 不要）
 
 ## Kanata (keyboard remapper)
 
-macOS の Karabiner と揃えた IME 切り替えの全体像は [IME Switching](/setup-hard/ime-switching/) を参照。
+IME 切り替えの全体像は [IME Switching](/setup-hard/ime-switching/)。
 
-[Kanata](https://github.com/jtroo/kanata) は `mise run install-apps`（`winget:jtroo.kanata_gui`）でインストールする。ポータブル zip パッケージで、winget が GUI バイナリを `%LOCALAPPDATA%\Microsoft\WinGet\Links` 配下のコマンドエイリアス `kanata_windows_gui_winIOv2_x64` として登録するため、手動ダウンロードは不要。
+[Kanata](https://github.com/jtroo/kanata) は `install-apps` の `winget:jtroo.kanata_gui` で入る。
 
-設定は [`home-win/Documents/kanata/kanata.kbd`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/kanata/kanata.kbd) にあり、`[dotfiles]` が `~\Documents\kanata\kanata.kbd` に symlink する。HHKB（US 配列）+ **2 つの入力方式**（English (US) IME + 日本語 Microsoft IME）を前提にしている:
+設定 [`home-win/Documents/kanata/kanata.kbd`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/kanata/kanata.kbd) は `~\Documents\kanata\kanata.kbd` にリンクされる。
 
-- **左 Win タップ** → English (US) IME に切り替え
-- **右 Win タップ** → 日本語 IME に切り替えてかなを ON
-- 長押しや他キーとの組み合わせ → Win キーは通常どおり動作
+US 配列と 2 入力方式（English (US) + 日本語 Microsoft IME）前提:
+
+- **左 Win 単押し** → English (US) IME
+- **右 Win 単押し** → 日本語 IME + かな ON
+- 長押し / 他キー併用 → 通常の Win キー
 
 ### Input language hot keys (required)
 
-Kanata は特定の IME を直接選択できない — Windows が公開しているのは循環切り替えのショートカット（`Win+Space` / `Alt+Shift`）だけ。そこで設定では言語ごとの切り替えホットキーを送信しているため、一度だけ割り当てが必要:
+Windows には特定 IME を直接選ぶ標準ショートカットがないため、言語ごとの切り替えホットキーを一度だけ割り当てる。
 
 ```powershell
 Start-Process "ms-settings:typing"
 ```
 
-**キーボードの詳細設定 → 入力言語のホットキー**（クラシックな *テキスト サービスと入力言語 → キーの詳細設定* ダイアログが開く）で以下を設定する:
+**キーボードの詳細設定 → 入力言語のホットキー**（*キーの詳細設定* ダイアログ）で設定:
 
 | Action | Key sequence |
-|---|---|
+| --- | --- |
 | **日本語 - Microsoft IME** へ切り替え | `左Alt+Shift+1` |
 | **英語 (米国)** へ切り替え | `左Alt+Shift+2` |
 
 ![言語ごとの切り替えホットキーを割り当てたキーの詳細設定ダイアログ](/images/ime-language-hotkeys.png)
 
-これらは [`kanata.kbd`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/kanata/kanata.kbd) の `A-S-1` / `A-S-2` と一致させる必要がある。アプリのショートカットと衝突する場合は、両方で別の数字（例: `Ctrl+Shift+1/2` → `C-S-1` / `C-S-2`）に変える。
+[`kanata.kbd`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/kanata/kanata.kbd) の `A-S-1` / `A-S-2` と揃えること。アプリと衝突するなら両方変える（例: `C-S-1` / `C-S-2`）。
 
-Windows 11 24H2 では旧来の `rundll32 ... input.dll ... {HOTKEYS}` 呼び出しが効かないことが多いので、上記の `ms-settings:typing` 経由を使う。
+Windows 11 24H2 では旧来の `rundll32 ... input.dll ... {HOTKEYS}` が効かないため `ms-settings:typing` を使う。
 
 ### Autostart
 
-ログイン時に kanata を自動起動するには、（`install-apps` と `mise dotfiles apply` の後に）一度だけ実行する:
+`install-apps` と `mise dotfiles apply` のあと一度だけ実行:
 
 ```
 mise run setup-kanata
 ```
 
-管理者として自分を起動し直し（UAC が出る）、タスクスケジューラに `Kanata` タスクを登録する。ログオン時に winget で入れた exe を `--cfg ~\Documents\kanata\kanata.kbd` 付きで最上位特権で起動し、システムトレイに常駐する。古いスタートアップの `Kanata.lnk` があれば消し、その場で起動し直す。
+UAC で管理者権限に昇格し、タスクスケジューラに `Kanata` タスクを登録する。
 
-`winIOv2` バリアントは Windows の LLHOOK + SendInput を使う。管理者権限なしで動かすと、管理者権限（UAC）のウィンドウが前面にある間はキーが届かない。Win を押したまま管理者ウィンドウに移ると離したことが伝わらず、Win が押しっぱなしになる（p を打つと Win+P になる）。そのため最上位特権で起動している。手で起動し直すには `Start-ScheduledTask Kanata`。
+- ログオン時に最上位特権で `--cfg ~\Documents\kanata\kanata.kbd` を起動してトレイ常駐
+- 古い `Kanata.lnk` があれば消して即再起動（手動再起動は `Start-ScheduledTask Kanata`）
+- 最上位特権にする理由: `winIOv2`（LLHOOK + SendInput）は通常権限だと管理者ウィンドウ前面時にキーを拾えず、Win キーが押しっぱなしになるため
 
 ## Screenshots (ShareX)
 
-macOS の macshot に合わせて、ShareX のホットキーを 3 つだけにしている。
+macOS の macshot に合わせてホットキーを 3 つに絞っている。
 
 | キー | 動作 |
 | --- | --- |
-| Win+Shift+3 | 全画面を保存してクリップボードにコピー（エディタ・通知なし） |
-| Win+Shift+4 | 範囲を撮って注釈エディタを開き、保存してコピー |
-| Win+Shift+5 | 範囲を録画 |
+| Win+Shift+3 | 全画面を保存してコピー（エディタ・通知なし） |
+| Win+Shift+4 | 範囲キャプチャ → 注釈エディタ → 保存してコピー |
+| Win+Shift+5 | 範囲録画 |
 
-`mise run install-apps` が次を行う。
+`mise run install-apps` の処理:
 
-- [`home-win/Documents/ShareX/HotkeysConfig.json`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/ShareX/HotkeysConfig.json) を `~\Documents\ShareX` にコピーする。ShareX は保存のたびにファイルを置き換えるので、symlink にはしない。終了時にも書き戻すので、ShareX を終了してから実行する
-- Win+Shift+3/4/5 はエクスプローラーがタスクバーの 3〜5 番目のアプリに使っているので、`DisabledHotkeys = "345"` で外す。エクスプローラーの再起動か次のサインインで効く。Win+3/4/5 でのアプリ起動は使えなくなる
-- `HKCU\SOFTWARE\ShareX` の `DisableUpload` でアップロード機能を切る
+- [`home-win/Documents/ShareX/HotkeysConfig.json`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/ShareX/HotkeysConfig.json) を `~\Documents\ShareX` にコピー
+  - ShareX は保存・終了時にファイルを置換するため symlink 不可。終了してから実行する
+- `DisabledHotkeys = "345"` でエクスプローラーの既定ショートカットと衝突しないようにする
+  - 再サインインかエクスプローラー再起動で反映。`Win+3/4/5` のタスクバー起動は無効になる
+- `HKCU\SOFTWARE\ShareX` の `DisableUpload` でアップロードを無効化
 
 ## Remote screen (VNC)
 
-Mac の画面共有（`vnc://yama:5900`、Finder の「サーバへ接続」でも可）で、Tailscale 越しにこの PC の画面を見て操作する。TightVNC をサービスとして動かすので、ログイン前（起動直後・ロック中）のサインイン画面にもつながる。Rex や Cua Driver はログイン後にしか動かないので、再起動したら VNC からサインインする。
+Mac の画面共有（`vnc://yama:5900`）から Tailscale 越しに操作する。
+
+TightVNC をサービス実行するため、再起動直後やロック中のサインイン画面にも接続できる。
+
+Rex や Cua Driver はサインイン後に起動するので、再起動時は VNC からサインインする。
 
 ```
 mise run setup-vnc
 ```
 
-[`script/win/setup-vnc.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-vnc.ps1) は管理者として自分を起動し直し（UAC が出る）、次を行う。
+[`script/win/setup-vnc.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-vnc.ps1)（UAC 昇格）の処理:
 
-- TightVNC が無ければ winget で入れる（`[bootstrap.packages]` にもある）
-- サービスを起動時に自動で動かし、Web ビューア（ポート 5800）を切る
-- TightVNC への受信を Tailscale のアドレス（`100.64.0.0/10`）だけに絞る。VNC の通信は暗号化されないので、tailnet の外には出さない
-- Tailscale を無人モード（`tailscale set --unattended`）にする。トレイアプリを待たずに起動直後から tailnet につながり、サインイン画面にも届く。ログアウト中もつながったままになる
-- 最後に設定画面を開くので、**Primary password** を決めて Apply する。パスワードは repo に入れない
+- なければ TightVNC を winget で入れる
+- サービス自動起動、Web ビューア（ポート 5800）無効化
+- VNC は平文のため、受信を Tailscale 帯域 `100.64.0.0/10` だけに制限
+- `tailscale set --unattended` でログアウト中や起動直後から接続可能にする
+- 最後に設定画面が開くので **Primary password** を手動設定（repo には入れない）
 
-RDP（Windows App）は使わない。別のセッションに入り、切断するとコンソールがロックされて Cua Driver が画面を操作できなくなるため。
+RDP は切断時にコンソールがロックされて Cua Driver が操作できなくなるため使わない。
 
 ## Agent host
 
-grok bot などのエージェントが Rex と Cua Driver でこの PC を使えるように、電源につないでいる間は眠らせず、ロックもかけない。
+エージェント（Rex・Cua Driver）から常時使えるよう、電源接続中はスリープと画面ロックを切る。
 
 ```
 mise run setup-awake
 ```
 
-[`script/win/setup-awake.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-awake.ps1) は管理者として自分を起動し直し（UAC が出る）、次を行う。
+[`script/win/setup-awake.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-awake.ps1)（UAC 昇格）の処理:
 
-- スリープと休止状態をしない（電源接続時）。眠ると Tailscale も Rex も止まる
-- 画面は 15 分で消す。消えるだけならサインインしたままなので Cua Driver は動く
-- 画面が消えたあとにサインインを求めない（`CONSOLELOCK`）。スクリーンセーバーのロックと動的ロックも切る。ロック中は Cua Driver が入力できない
+- 電源接続時のスリープと休止を無効化（スリープすると Tailscale も Rex も止まる）
+- 画面消灯は 15 分（消えるだけならサインイン維持で Cua Driver は動く）
+- 消灯後のサインイン要求（`CONSOLELOCK`）・スクリーンセーバーロック・動的ロックを無効化（ロック中は Cua Driver が入力不可）
 
-起動時のサインインは残す。Windows Update などで再起動したら、[VNC](#remote-screen-vnc) からサインインする。Rex アプリの「Install Rex Server as a System Service」は使わない。サインイン前には動かず、サインイン後にアプリのサーバーとぶつかってエラー（1066）で止まる（Rex for Windows はアルファ）。自動サインインはパスワードを Windows に保存することになるので使わない。PC の前に座れば誰でも操作できる状態になるので、家に置いている PC に使う。
+起動時のサインインは残す。自動サインインはパスワード保存になるため使わず、再起動後は [VNC](#remote-screen-vnc) からサインインする。
+
+Rex の「Install Rex Server as a System Service」はサインイン後にアプリ側のサーバーと競合してエラー 1066 になるため使わない。
+
+ロックなしになるため自宅 PC 専用。
 
 ## Startup apps
 
-常駐させる必要のないアプリを、サインイン時に起動しないようにする。
+不要な常駐アプリ（Steam / Notion / Teams / Figma Agent / Microsoft 365）の自動起動を無効化する:
 
 ```
 mise run setup-startup
 ```
 
-[`script/win/setup-startup.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-startup.ps1) は Steam・Notion・Teams・Figma Agent を、タスクマネージャーの「スタートアップ アプリ」で無効にしたのと同じ状態にする（`StartupApproved\Run`）。MSIX のアプリはパッケージの StartupTask から起動するので、新しい Teams と Microsoft 365（Office Hub）はそちらを「ユーザーが無効化」にする。この状態はアプリ側から有効に戻せない。
-戻すときはタスクマネージャーで有効にする。アプリ側の「ログイン時に起動」をオンにすると、アプリが有効に書き戻すことがある。
+[`script/win/setup-startup.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-startup.ps1) が `StartupApproved\Run` と MSIX の `StartupTask` をタスクマネージャーの「無効」と同じ状態にする。
+
+戻すときはタスクマネージャーから有効化する。アプリ側設定でオンにすると上書きされる場合がある。
 
 ## PowerShell profile and mise
 
-[`home-win/Documents/PowerShell/Microsoft.PowerShell_profile.ps1`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/PowerShell/Microsoft.PowerShell_profile.ps1) で以下を設定している:
+[`home-win/Documents/PowerShell/Microsoft.PowerShell_profile.ps1`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/PowerShell/Microsoft.PowerShell_profile.ps1) で設定している内容:
 
-- `$env:DOTFILES`
-- `dot` でリポジトリに移動
-- シェル起動時に `mise activate pwsh`
+- `$env:DOTFILES`、`dot`、`mise activate pwsh`
+- Cursor CLI / herdr の PATH 補完
+- `git-wt`（`ga` / `gd`）、`n` / `c` / `lg` / `hr`、starship 初期化
 
-**PowerShell 7**（`pwsh`）を使うこと。Windows PowerShell 5.1 での mise activation はサポートされない。[mise PowerShell discussion](https://github.com/jdx/mise/discussions/6733) を参照。
+**PowerShell 7**（`pwsh`）必須。5.1 の mise activation は非対応（[discussion](https://github.com/jdx/mise/discussions/6733)）。
 
 ## Claude Code plugins
 
-プラグインも `~/.claude/settings.json` も追跡しない（全 OS 共通）。settings.json の中身は、Claude Code と、hook を足すツール（Orca、herdr など）やプラグインが書き込むものなので、マシンごとに任せる。
+プラグインと `~/.claude/settings.json` は全 OS で追跡しない（Claude Code や Orca / herdr 等のツールが都度書き換えるため）。
 
-macOS では、プラグインをツールのファイルの `my.claudePlugins` に書けば switch で入る（[Nix](/nix)）。Linux と Windows では、ツールのドキュメントどおりにマシンごとに入れる（`/plugin` スラッシュコマンドは対話ターミナルが必要なので、シェルコマンドを使う）:
+Windows / Linux ではマシンごとに CLI で入れる（`/plugin` は対話端末が必要）:
 
 ```
 claude plugin marketplace add <owner>/<repo>
@@ -278,43 +282,39 @@ claude plugin install <plugin>@<marketplace>
 claude plugin list
 ```
 
-`plugin list` が `Status: enabled` を返せば完了。起動中のセッションに反映するには `/reload-plugins`。
+`Status: enabled` で完了。起動中セッションへの反映は `/reload-plugins`。
 
 ### hooks を使うプラグインは node が必要
 
-SessionStart などの hook を持つプラグインは `node` を実行する。GUI アプリは**永続ユーザー PATH しか継承しない**ため、`mise activate pwsh` でシェル起動時にだけ通している状態では hook が毎回失敗する。スキルは使えるのに hook だけ効かない、という分かりにくい壊れ方をする。
+SessionStart 等の hook を持つプラグインは `node` を呼ぶが、GUI アプリはユーザー環境変数の永続 PATH しか継承しない。
 
-node のバージョンは [`home-win/.config/mise/config.toml`](https://github.com/umeruma/dotfiles/blob/main/home-win/.config/mise/config.toml) で宣言済みで、`mise dotfiles apply` が `~/.config/mise/config.toml` に symlink する。プロジェクトの `mise.toml` に `[tools]` を書くのでは届かない — それはそのディレクトリの中でしか解決しないため。
+`mise activate pwsh` だけだと、スキルは動くのに hook だけ失敗する。
 
-残る手作業は shims を永続 PATH に入れること。マシンごとに一度だけ:
+node バージョンは [`home-win/.config/mise/config.toml`](https://github.com/umeruma/dotfiles/blob/main/home-win/.config/mise/config.toml) でグローバル宣言し、`~/.config/mise/config.toml` にリンクしている。
+
+プロジェクトの `mise.toml` だとディレクトリ外から解決されないため。
+
+マシンごとに一度だけ shims を永続 PATH へ足す:
 
 ```powershell
 [Environment]::SetEnvironmentVariable('Path', "$env:LOCALAPPDATA\mise\shims;" + [Environment]::GetEnvironmentVariable('Path','User'), 'User')
 ```
 
-設定後は GUI アプリを再起動する。`~/.claude/.ponytail-active` のようなプラグイン側の状態ファイルができていれば hook が動いている。
+追加後に GUI アプリを再起動する。`~/.claude/.ponytail-active` 等の状態ファイルが作られていれば hook は動いている。
 
 ## Developer Mode (symlinks)
 
-**開発者モード** を有効にする:
+**設定 → システム → 開発者向け → 開発者モード** をオンにするか、管理者シェルで実行する。
 
-**設定 → システム → 開発者向け → 開発者モード**
+オフのままだと mise はエラーを出さずコピーにフォールバックし、`$HOME` 側の編集がリポジトリに反映されない。
 
-またはデプロイ用シェルを管理者として実行する。
-
-これは必須。開発者モードがないと mise は symlink を作れず、**エラーにならず copy にフォールバックする**。見た目は成功するが、`$HOME` 側で編集した内容がリポジトリに戻らず `git status` にも出ない。`mise run clean` は開発者モードが無効なら警告を出す。
-
-`$PROFILE` がすでに存在する場合は、最初のデプロイ前にバックアップする。適用内容の事前確認:
-
-```
-mise dotfiles status
-```
+`mise run clean` は無効時に警告を出す。既存 `$PROFILE` がある場合は初回適用前にバックアップする。
 
 ## `home/` vs `home-win/`
 
-| Directory   | Used on        | Tool        |
-|------------|----------------|-------------|
-| `home/`    | macOS, Linux（一部は Windows でも） | macOS は home-manager、Linux / Windows は mise `[dotfiles]` |
-| `home-win/`| Windows        | mise `[dotfiles]` |
+| Directory | 対象 OS | 管理ツール |
+| --- | --- | --- |
+| `home/` | macOS / Linux（一部は Windows も） | macOS: home-manager / Linux・Windows: mise `[dotfiles]` |
+| `home-win/` | Windows | mise `[dotfiles]` |
 
-Windows 専用のファイルは `home-win/` に置き、mac 専用ツール（Karabiner、Ghostty など）が Windows にデプロイされないようにする。
+macOS 専用設定（Karabiner・Ghostty 等）が Windows に入らないよう、Windows 固有ファイルは `home-win/` に分離している。

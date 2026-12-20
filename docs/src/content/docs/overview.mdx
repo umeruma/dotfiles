@@ -1,93 +1,104 @@
 ---
 title: dotfiles
-description: dotfiles for umeruma。macOS / Linux / Windows 対応
+description: dotfiles for umeruma（macOS / Linux / Windows）
 sidebar:
   order: 1
 ---
 
 ## install (macOS / Linux)
 
-実行前にスクリプトの中身を確認します: 
-
-> [https://dot.umeru.ma/install](https://dot.umeru.ma/install)
-
-Terminal.app を開いて実行:
+実行前に中身を確認: [https://dot.umeru.ma/install](https://dot.umeru.ma/install)
 
 ```
 bash -c "$(curl -fsSL https://dot.umeru.ma/install)"
 ```
 
-bash と curl のオプションのメモ:
+オプションメモ:
 
-bash:
-- `-c`: 渡した文字列を bash コマンドとして実行する（例: `bash -c "echo hello"` は `hello` を出力）
+- `bash -c`: 渡した文字列をコマンドとして実行
+- `curl -f` (`--fail`): 4xx/5xx でエラーページを出さず非ゼロ終了
+- `curl -s` (`--silent`): 進捗バーとエラーを非表示
+- `curl -S` (`--show-error`): `-s` 併用時にエラーだけ表示
+- `curl -L` (`--location`): リダイレクトを追従
 
-curl:
-- `-f` (`--fail`): HTTP エラー（4xx/5xx）のときはエラーページを出力せず、非ゼロで終了する
-- `-s` (`--silent`): 進捗バーやエラーメッセージを表示しない
-- `-S` (`--show-error`): `-s` と組み合わせると、エラーメッセージだけは表示する
-- `-L` (`--location`): リダイレクト先までたどってダウンロードする
+`~/Codes/dotfiles` に clone したあと、[`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) を実行する。すでにディレクトリがあれば `git pull origin main` で更新する。
 
-インストール実行後、dotfiles リポジトリは `~/Codes/dotfiles` にcloneされます。すでに存在する場合はHEADをpullしてインストール処理を実行します。
+- macOS: Xcode CLT・Nix・mise を入れ、defaults 適用後に `mise run switch` まで一括で走る
+- Linux: Homebrew・mise を入れ、必須パッケージと dotfiles のリンクまで完了する
+  - アプリは別途 `mise run install-apps`
 
-インストーラーは [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) を実行して、定義されているmacOS用のdefaultsの適用を行ったのち、`$HOME`へのdotfilesのデプロイを行います。詳細は、 [mise bootstrap](/mise-bootstrap)。
+詳細は [mise bootstrap](/mise-bootstrap)。
 
 ## install (Windows)
 
-PowerShell でのセットアップ（`install-win`、mise `[dotfiles]`、winget）は [Windows](/windows) を参照。
+PowerShell でのセットアップは [Windows](/windows)。
 
 ## jump to dotfiles (on all platform)
 
-.zshenv と .zshrc にこのような定義があり、
+`DOTFILES` と `dot` 関数の定義場所:
+
+- macOS: `nix/home-manager/tools/cli/zsh.nix`
+- Linux: `.zshenv` / `.zshrc`
+- Windows: PowerShell プロファイル
+
 ```
-# on .zshenv
+# env
 export DOTFILES="$HOME/Codes/dotfiles"
 
-# on .zshrc
+# zsh
 dot() { cd "$DOTFILES" || return; (( $# )) || return 0; mise run "$@"; }
 ```
 
-ターミナルで`dot`を実行することで、dotfiles ディレクトリにすぐ移動できます。`dot switch` のようにタスク名を付けると、移動したうえで `mise run <task>` を実行します。
+`dot` でリポジトリに移動する。
+
+`dot switch` のように引数を渡すと、移動後に `mise run <task>` を実行する。
 
 ## Link dotfiles
-
-dotfiles をホームディレクトリにリンクするには:
 
 ```
 dot switch
 ```
 
-どの OS でも「このマシンをリポジトリに合わせる」コマンドです。macOS は darwin-rebuild でパッケージ・アプリ・リンクをまとめて反映し、Linux と Windows は `mise dotfiles apply -y` のあと `install-apps` を実行します。リンクだけ張り直すなら `dot && mise dotfiles apply -y`。
+リポジトリの状態をマシンに反映する。
+
+- macOS: `darwin-rebuild` でパッケージ・アプリ・リンクをまとめて反映
+- Linux / Windows: `mise dotfiles apply -y` のあと `install-apps` を実行
+  - リンクだけ張り直すなら `dot && mise dotfiles apply -y`
 
 ### How it works
 
-macOS は home-manager、Linux と Windows は mise の `[dotfiles]` でリンクします。どちらもリポジトリへ直接リンクするので、ファイルを編集すればその場で反映されます。
+macOS は home-manager、Linux / Windows は mise `[dotfiles]` でリポジトリへ直接 symlink を張る。編集はそのまま反映される。
 
-- macOS: [`nix/home-manager/dotfiles.nix`](https://github.com/umeruma/dotfiles/blob/main/nix/home-manager/dotfiles.nix)（ツール固有のものは `nix/home-manager/tools/<tool>.nix`）
+- macOS: [`nix/home-manager/dotfiles.nix`](https://github.com/umeruma/dotfiles/blob/main/nix/home-manager/dotfiles.nix)、ツール固有は `nix/home-manager/tools/<tool>.nix`
 - Linux: [`mise.linux.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.linux.toml)
 - Windows: [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml)
 
-`~/.agents` や `~/.claude/*` など全 OS で同じファイルは、3か所に1回ずつ書いています。Mac は `[dotfiles]` を1件も読みません。読むと `mise bootstrap` が Nix と同じ場所にリンクを張り、home-manager とぶつかるためです。
+`~/.agents` や `~/.claude/*` など全 OS 共通のファイルは 3 か所にそれぞれ書く。
 
-macOS では `~/.config` をまるごと `home/.config` にリンクしています（[babarot/dotfiles](https://github.com/babarot/dotfiles) と同じ方式）。ツールが書き込む状態ファイルや認証情報は [`home/.config/.gitignore`](https://github.com/umeruma/dotfiles/blob/main/home/.config/.gitignore) で除外します。このファイルは各ツールの `my.configIgnore` から生成します（[Config ignore](/nix#config-ignore)）。新しいツールのファイルは untracked として出てくるので、そのつど追跡するか除外するかを決めます。
+macOS で `[dotfiles]` を読まないのは、`mise bootstrap` のリンクが home-manager と競合するため。
 
-Linux（Omarchy）は `~/.config` を Omarchy が管理しているので、まるごとリンクはしません。実行時に書き込みのあるディレクトリ（例: `~/.config/lazygit`）は**ファイル単位**でリンクします。
-
-`mise dotfiles apply` は、宣言から消したエントリのリンクを残します。Linux と Windows でエントリを消したら、`mise run clean` でリポジトリへのリンクを全部外してから、`mise dotfiles apply -y` で張り直します。macOS では switch が古いリンクを自動で消します。
+- macOS: `~/.config` ごと `home/.config` にリンクする
+  - 状態ファイルや認証情報は [`home/.config/.gitignore`](https://github.com/umeruma/dotfiles/blob/main/home/.config/.gitignore) で除外（各ツールの `my.configIgnore` から生成、[Config ignore](/nix#config-ignore)）
+  - 新しいツールのファイルは untracked で出るので、その都度追跡か除外を決める
+- Linux（Omarchy）: `~/.config` は Omarchy 管理のため全体リンクしない
+  - 実行時に書き込みがあるディレクトリは `~/.config/lazygit` のようにファイル単位でリンクする
+- リンク削除: `mise dotfiles apply` は宣言から消したリンクを残す
+  - Linux / Windows でエントリを消したら `mise run clean` → `mise dotfiles apply -y` で張り直す
+  - macOS は `switch` が自動で消す
 
 よく使うコマンド:
 
 ```
-mise run switch        # nix/ の宣言どおりにアプリとリンクを反映（macOS）
-mise dotfiles status   # 各設定の applied / differs / missing を表示（Linux / Windows）
-dottrack <path>        # 既存ファイルのリポジトリ管理の開始
+mise run switch        # nix/ どおりにアプリとリンクを反映（macOS）
+mise dotfiles status   # applied / differs / missing を確認（Linux / Windows）
+dottrack <path>        # 既存ファイルをリポジトリ管理に追加
 
-# cask を足すときは nix/home-manager/tools/ に my.casks = [ "<name>" ]; を書いて git add → switch
+# cask 追加: nix/home-manager/tools/ に my.casks = [ "<name>" ]; を書いて git add → switch
 ```
 
 ## macOS defaults
 
-macOS の設定と差分を確認するには:
+差分確認:
 
 ```
 dot && mise bootstrap macos defaults status
@@ -97,22 +108,33 @@ dot && mise bootstrap macos defaults status
 
 ## Terminal theme (cendre)
 
-Ghostty（macOS）のテーマは設定ファイル（`home/.config/ghostty`）で適用される。`theme = cendre`。Terminal.app / Windows Terminal は opt-in で、明示的にコマンドを実行する:
+Ghostty は `home/.config/ghostty` に `theme = cendre` を記載済み。
+
+Terminal.app と Windows Terminal は手動で適用する:
 
 ```
 dot theme
 ```
 
-- macOS: [cendre](https://github.com/Aejkatappaja/cendre) の `extras/macos-terminal/cendre.terminal` を開いてプロファイルを取り込む（切り替えは Terminal.app の設定で）
-- Windows: Fragments にスキームを置き、`settings.json` の `profiles.defaults.colorScheme` を `cendre` にパッチ（Terminal 再起動で反映）
+- macOS: [cendre](https://github.com/Aejkatappaja/cendre) の `extras/macos-terminal/cendre.terminal` を開いて取り込む（切り替えは Terminal.app 設定）
+- Windows: Fragments にスキームを配置し、`settings.json` の配色とフォントを更新（再起動で反映）
+- 共通: `bat cache --build` で delta 用のテーマキャッシュを再構築
 
-TUI ツールも cendre の `extras/` から hard を取り込んで揃えている: delta・bat（`home/.config/delta`、`bat/themes`）、hunk（`hunk/config.toml`）、btop（`btop/themes/cendre.theme`）、yazi（`yazi/flavors/cendre.yazi`。プレビューのコードは bat の tmTheme を使う。ファイルアイコンは Neovim と同じ 2 文字の記号で、`file-icons.toml` から `theme.toml` を生成する）。revdiff は公式テーマがないので自作した（`revdiff/themes/cendre`）。
+TUI も cendre（hard）で統一:
+
+- delta / bat: `home/.config/delta`、`bat/themes`（実体は `extras/` へのリンク）
+- hunk: `hunk/config.toml`
+- btop: `btop/themes/cendre.theme`
+- yazi: `yazi/flavors/cendre.yazi`
+  - プレビューは bat の tmTheme を使用
+  - アイコンは Neovim と同じ 2 文字記号で、`yazi.nix` が `switch` 時に `file-icons.toml` から `theme.toml` を生成
+- revdiff: 自作テーマ（`revdiff/themes/cendre`）
 
 ## tech stack
 
 - [mise](https://mise.jdx.dev/) — タスクランナー、マシンブートストラップ
-- [Nix](https://nixos.org/)（nix-darwin + home-manager）— macOS のパッケージ、アプリ、zsh、リンク（`mise run switch`）。詳細は [Nix (macOS)](/nix)
-- [sheldon](https://github.com/rossmacarthur/sheldon#readme) — zsh プラグインマネージャー（Linux）
+- [Nix](https://nixos.org/)（nix-darwin + home-manager）— macOS のパッケージ・アプリ・zsh・リンク（[Nix (macOS)](/nix)）
+- [sheldon](https://github.com/rossmacarthur/sheldon#readme) — Linux の zsh プラグインマネージャー
 - [Homebrew](https://docs.brew.sh/Manpage) — macOS の cask / App Store（Nix から宣言）、Linux の Brewfile（`install-apps`）
 
 ## website

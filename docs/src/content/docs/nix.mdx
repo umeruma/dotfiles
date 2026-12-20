@@ -1,24 +1,26 @@
 ---
 title: Nix (macOS)
-description: macOS のパッケージ・アプリ・リンクを nix-darwin + home-manager で宣言する
+description: nix-darwin + home-manager による macOS のパッケージ・アプリ・リンク管理
 sidebar:
   order: 5
 ---
 
 ## Overview
 
-macOS のパッケージ、GUI アプリ、zsh の設定、dotfiles のリンクは、すべて [`flake.nix`](https://github.com/umeruma/dotfiles/blob/main/flake.nix) に宣言しています。反映は `mise run switch` の1つだけです。
+macOS のパッケージ・GUI アプリ・zsh 設定・dotfiles リンクは [`flake.nix`](https://github.com/umeruma/dotfiles/blob/main/flake.nix) で管理し、`mise run switch` で反映する。
 
 | File | 役割 |
 | --- | --- |
-| `flake.nix` | 入力（nixpkgs、nix-darwin、home-manager、nix-homebrew など）と `darwinConfigurations.AME` |
-| `nix/darwin.nix` | システム側の設定 |
-| `nix/homebrew.nix` | Homebrew 本体（nix-homebrew）。各ツールの cask と App Store アプリを集めて入れる |
-| `nix/home-manager/default.nix` | `tools/` の全ファイルを読み込む。`my.casks` などのオプションを定義 |
-| `nix/home-manager/dotfiles.nix` | ツールに属さないリンクと、`~/.config` のまるごとリンク |
-| `nix/home-manager/tools/{apps,cli}/*.nix` | ツールごとに1ファイル。GUI アプリを入れるものは `apps/`、それ以外は `cli/`。どちらでもない `fonts.nix` は直下 |
+| `flake.nix` | inputs（nixpkgs, nix-darwin, home-manager, nix-homebrew 等）と `darwinConfigurations.AME` |
+| `nix/darwin.nix` | システム設定 |
+| `nix/homebrew.nix` | Homebrew 本体（nix-homebrew）。各ツールの cask と App Store アプリを集約 |
+| `nix/home-manager/default.nix` | `tools/` 配下の自動読み込みと `my.casks` 等のオプション定義 |
+| `nix/home-manager/dotfiles.nix` | ツール固有ではないリンクと `~/.config` 全体のリンク |
+| `nix/home-manager/tools/{apps,cli}/*.nix` | ツールごとに 1 ファイル。GUI ありは `apps/`、それ以外は `cli/`、`fonts.nix` は直下 |
 
-`tools/` の1ファイルには、一緒に足して一緒に消すもの（アプリ、CLI、zsh の alias や関数、設定ファイルのリンク）をまとめて書きます。ファイルを消せば、全部まとめて消えます。
+`tools/` はツールごとにアプリ・CLI・zsh 設定・リンクを 1 ファイルにまとめる。
+
+ファイルを消せば関連設定もまとめて外れる。
 
 ## Switch
 
@@ -26,22 +28,28 @@ macOS のパッケージ、GUI アプリ、zsh の設定、dotfiles のリンク
 dot switch
 ```
 
-nix-darwin、home-manager、Homebrew の順に反映し、宣言から消したリンクも外します。
+nix-darwin → home-manager → Homebrew の順に反映し、宣言から外したリンクも削除する。
 
-- `sudo` を使うので、自分のターミナルで実行します。Claude Code の `!` からはパスワードを入力できません。
-- `~/.config` が空でないディレクトリのままだと、switch は止まります。中身を `home/.config` に移してから実行します。
+- `sudo` が必要なため通常のターミナルで実行する（Claude Code の `!` ではパスワード入力不可）
+- `~/.config` が空でない実ディレクトリだと止まるので、中身を `home/.config` へ移してから実行する
 
 ## Add a tool
 
-入れ方は、上から順に探します。
+追加時の優先順:
 
-1. **nixpkgs**: CLI は `home.packages`、GUI アプリは `my.apps`（`/Applications/Nix Apps` に入る）。探すときは `nix search nixpkgs <name>`。
-2. **ほかの flake**: `flake.nix` の `inputs` に足す（例: `crit.nix`）。
-3. **Homebrew cask**: `my.casks`。formula は `my.brews`。nixpkgs にないもの、ドライバやシステム拡張を入れるもの、自己更新でデータを移行するもの（Raycast）。
-4. **App Store**: `my.masApps`。ID は `mas search <name>` か `mas list` で調べる。
-5. **GitHub Releases など**: `fetchurl` で取ってくる（例: `ghui.nix`）。
+1. **nixpkgs**: CLI は `home.packages`、GUI は `my.apps`（`/Applications/Nix Apps`）。検索は `nix search nixpkgs <name>`
+2. **外部 flake**: `flake.nix` の `inputs` に追加（例: `crit.nix`）
+3. **Homebrew**: cask は `my.casks`、formula は `my.brews`
+   - nixpkgs にないもの、ドライバやシステム拡張、Raycast のように自己更新でデータ移行するものに使う
+4. **App Store**: `my.masApps`（ID は `mas search <name>` か `mas list`）
+5. **GitHub Releases 等**: `fetchurl` で取得（例: `ghui.nix`）
 
-zsh の alias や関数は、同じファイルに書きます。ツールが `~/.config` に書き込む状態ファイルや認証情報は、`my.configIgnore` で除外します（[Config ignore](#config-ignore)）。Claude Code のプラグインは `my.claudePlugins` に `"plugin@marketplace" = "owner/repo"` の形で書くと、switch のときに入っていなければ入ります（例: `revdiff.nix`）。HTTP の MCP サーバーは `my.claudeMcpServers` に `name = "url"` の形で書くと、user スコープに追加されます（例: `rex.nix`）。
+同じファイルに併記できるもの:
+
+- zsh の alias・関数
+- `my.configIgnore`: `~/.config` 内の状態ファイルや認証情報を git 除外（[Config ignore](#config-ignore)）
+- `my.claudePlugins`: `"plugin@marketplace" = "owner/repo"` で入っていないプラグインを自動導入（例: `revdiff.nix`）
+- `my.claudeMcpServers`: `name = "url"` で HTTP MCP サーバーを user スコープに追加（例: `rex.nix`）
 
 ```nix
 # nix/home-manager/tools/apps/keka.nix
@@ -53,63 +61,69 @@ zsh の alias や関数は、同じファイルに書きます。ツールが `~
 }
 ```
 
-設定もエイリアスもないアプリも、1 アプリ 1 ファイルにします（例: `lens.nix`）。ファイルを消せば宣言から外れます。ただし cask と App Store のアプリは `cleanup = "none"` なので残ります。`brew uninstall` などで消します。
+設定や alias がないアプリも `lens.nix` のように 1 アプリ 1 ファイルにする。
 
-新しいファイルは、switch の前に `git add` します。flake は git が追跡していないファイルを読みません。
+新規ファイルは `switch` 前に `git add` すること。flake は git 管理外のファイルを読まない。
 
 ### Disable a tool
 
-一時的に外すときは、拡張子を `.nix` 以外に変えて switch します。`default.nix` は `tools/` のうち `.nix` で終わるファイルしか読みません。ファイル名の頭に何か付けても外れません。
+一時的に外すときは拡張子を `.nix` 以外に変えて `switch` する。
+
+`default.nix` は `*.nix` だけ読むので、ファイル名の先頭に文字を足しても外れない。
 
 ```
 git mv nix/home-manager/tools/cli/foo.nix nix/home-manager/tools/cli/foo.nix.off
 dot switch
 ```
 
-戻すときは名前を戻して switch します。外している間も、Homebrew で入れたものは残ります（次の節）。
+戻すときはファイル名を戻して `switch` する。Homebrew で入れたアプリは外している間も残る。
 
 ### Remove a tool
 
-ファイル（または行）を消して switch します。パッケージ、zsh の設定、`home.file` のリンクはこれで消えます。ツールの設定ファイルのリンクも、`dotfiles.nix` ではなくそのツールのファイルに書きます。
+ファイルまたは行を消して `switch` する。パッケージ・zsh 設定・`home.file` リンクはこれで消える。
 
-次のものは switch では消えないので、手で片付けます。
+以下は `switch` で消えないため手動で片付ける:
 
 | 残るもの | 理由 | 片付け方 |
 | --- | --- | --- |
-| Homebrew の cask・formula・App Store アプリ | 手で入れたアプリまで消さないよう、`cleanup = "none"` にしている | `brew uninstall --cask <name>` など |
-| Claude Code のプラグイン（`my.claudePlugins`） | `~/.claude/plugins` は Claude Code が管理している | `claude plugin uninstall <plugin>@<marketplace>` |
-| Claude Code の MCP サーバー（`my.claudeMcpServers`） | `~/.claude.json` は Claude Code が管理している | `claude mcp remove -s user <name>` |
-| `flake.nix` の `inputs`（crit、revdiff、leaf、k） | inputs は flake にしか書けない | 該当の input を消して `nix flake lock` |
-| `home/.config/<tool>/` | `~/.config` をまるごとリンクしているので、ツールのファイルとは別に repo にある | ディレクトリを消す |
-| `home/.agents/skills/<skill>` と `claude.nix` の `skills` | スキルは Cursor や Copilot と共有している | 使わなくなったら両方から消す |
+| Homebrew の cask・formula・App Store アプリ | 手で入れたアプリまで消さないよう `cleanup = "none"` にしているため | `brew uninstall --cask <name>` 等 |
+| Claude Code プラグイン（`my.claudePlugins`） | `~/.claude/plugins` は Claude Code 管理 | `claude plugin uninstall <plugin>@<marketplace>` |
+| Claude Code MCP サーバー（`my.claudeMcpServers`） | `~/.claude.json` は Claude Code 管理 | `claude mcp remove -s user <name>` |
+| `flake.nix` の `inputs` | inputs は flake 直書きのため（crit, revdiff, leaf, k, rex-pane-nav, rex-undo） | input を消して `nix flake lock` |
+| `home/.config/<tool>/` | `~/.config` 全体リンクで repo に実体があるため | ディレクトリ削除 |
+| `home/.agents/skills/<skill>` と `claude.nix` の `skills` | Cursor / Copilot と共有 | 不要なら両方削除 |
 
 ## Config ignore
 
-`home/.config/.gitignore` は生成物です。switch のたびに、各ツールのファイルの `my.configIgnore` を集めて書き出します。手で直しても上書きされるので、行はツールのファイルに書きます。
+`home/.config/.gitignore` は `switch` 時に各ツールの `my.configIgnore` を集約して生成する。
+
+手動編集は上書きされるため、行はツールのファイルに書く。
 
 ```nix
 # nix/home-manager/tools/cli/gh.nix
 my.configIgnore = [ "gh" ]; # ~/.config/gh（認証情報）
 ```
 
-- パスは `~/.config` からの相対で書きます。
-- `tools/` にファイルがないアプリの分は、`dotfiles.nix` にまとめます。
-- 生成したファイルも git で追跡します。clone した直後、まだ switch していない状態でも、認証情報が untracked として見えないようにするためです。
-- シンボリックリンクではなく実ファイルとして書き出します。git は、作業ツリー内でシンボリックリンクになっている `.gitignore` を読まないためです。
+- `~/.config` からの相対パスで書く
+- `tools/` にファイルがないアプリ分は `dotfiles.nix` にまとめる
+- clone 直後の未 switch 時でも認証情報が untracked にならないよう、生成ファイルも git 追跡する
+- git が作業ツリー内の symlink `.gitignore` を読まないため、実ファイルとして書き出す
 
 ## Update
 
-| What | How |
+| 対象 | 方法 |
 | --- | --- |
-| nixpkgs などの入力 | `mise run outdated` で入力を fzf で選んで（`ctrl-a` で全選択）上がるパッケージを確認し、`-u` で flake.lock を書き換えてから switch。名前で指定するなら `mise run outdated nixpkgs -u` |
-| タグで固定した入力（crit、revdiff、leaf） | `flake.nix` のタグを書き換え、`nix flake update <input>` のあと switch |
-| cask | switch では上げない（`upgrade = false`）。アプリの自己更新に任せるか、`brew upgrade --cask <name>` |
-| App Store | App Store に任せる |
-| `fetchurl` で固定したもの（ghui・suzuri） | `version` と `hash` を書き換えて switch |
+| nixpkgs 等の inputs | `mise run outdated` で fzf 選択（`ctrl-a` で全選択）して差分確認し、`-u` で `flake.lock` 更新後に `switch`。個別指定は `mise run outdated nixpkgs -u` |
+| タグ固定 inputs（crit, revdiff, leaf） | `flake.nix` のタグを書き換え、`nix flake update <input>` → `switch` |
+| cask | `switch` では更新しない（`upgrade = false`）。アプリ自己更新か `brew upgrade --cask <name>` |
+| App Store | App Store から更新 |
+| `fetchurl` 固定（ghui, suzuri） | `version` と `hash` を更新して `switch` |
 
-`mise run outdated` は更新後の flake.lock を一時ファイルに書き出してシステムをビルドし、`nix store diff-closures` で今のシステムとの差を表示します。ビルドに失敗したときは flake.lock を書き換えないので、壊れた更新を switch する前に気づけます。nixpkgs を選ぶと、nixpkgs に追従している nix-darwin と home-manager も一緒に上げます。cask は対象外です。
+`mise run outdated` は一時 `flake.lock` でビルドして `nix store diff-closures` を出す。ビルド失敗時は `flake.lock` を書き換えない。
 
-`hash` は次のコマンドで取れます。古いまま switch しても、エラーに正しい値が出ます。
+`nixpkgs` を選ぶと追従する `nix-darwin` と `home-manager` も同時に更新する。cask は対象外。
+
+`hash` の取得方法（古いまま `switch` してもエラーに正しい値が出る）:
 
 ```
 nix store prefetch-file <url>

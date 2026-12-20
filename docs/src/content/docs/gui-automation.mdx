@@ -1,73 +1,91 @@
 ---
 title: GUI Automation
-description: エージェントからの Mac / Windows の GUI 操作は Cua Driver に寄せる
+description: Mac / Windows のエージェント GUI 操作を Cua Driver に統一する構成
 sidebar:
   order: 5.5
 ---
 
-Claude Code・Cursor・agy（Antigravity CLI）から Mac や Windows のアプリやブラウザを操作するときは、[Cua Driver](https://cua.ai/cua-driver) を基本にします。外部の bot がこの Mac 上のエージェントを呼ぶ場合も同じです。
+Claude Code・Cursor・agy（Antigravity CLI）や外部 bot からの Mac / Windows GUI 操作は [Cua Driver](https://cua.ai/cua-driver) に統一している。
 
-各社のエージェントに内蔵された Computer Use は、そのベンダーの製品の中でしか使えません。ブラウザ拡張は、呼び出し元ごとにインストールと更新が必要です。Cua Driver は macOS のアクセシビリティ API でウィンドウ単位に操作するので、ユーザーの画面やポインタを奪わず、複数のエージェントが並行して使えます（参考: [u1 さんの記事](https://x.com/u1/status/2131374943254511991)）。
+ベンダー内蔵の Computer Use は製品ごとに分断され、ブラウザ拡張も呼び出し元ごとに管理が要る。
+
+Cua Driver はアクセシビリティ API でウィンドウ単位に操作するため、画面やポインタを奪わず複数エージェントで並行できる。
 
 ## 設定の場所
 
-| 何を | どこで |
+| 項目 | 場所 |
 | --- | --- |
 | cask `cuadriver` | [`nix/home-manager/tools/apps/cua-driver.nix`](https://github.com/umeruma/dotfiles/blob/main/nix/home-manager/tools/apps/cua-driver.nix) |
-| Claude Code・agy への MCP 登録 | 同上。switch のとき、未登録なら `claude mcp add` / `agy mcp add` で追加する |
-| Cursor の MCP 設定 | [`home/.cursor/mcp.json`](https://github.com/umeruma/dotfiles/blob/main/home/.cursor/mcp.json)（`~/.cursor/mcp.json` にリンク） |
-| テレメトリーのオフ | `cua-driver.nix`。switch のとき、オンなら `cua-driver telemetry disable` を実行する |
-| エージェントへの指示 | [`home/.agents/instructions/global.instructions.md`](https://github.com/umeruma/dotfiles/blob/main/home/.agents/instructions/global.instructions.md) |
+| Claude Code / agy の MCP 登録 | 同上。`switch` 時に未登録なら `claude mcp add` / `agy mcp add` |
+| Cursor の MCP 設定 | [`home/.cursor/mcp.json`](https://github.com/umeruma/dotfiles/blob/main/home/.cursor/mcp.json) を `~/.cursor/mcp.json` にリンク |
+| テレメトリー無効化 | `cua-driver.nix`。`switch` 時にオンなら `cua-driver telemetry disable` |
+| エージェント指示 | [`home/.agents/instructions/global.instructions.md`](https://github.com/umeruma/dotfiles/blob/main/home/.agents/instructions/global.instructions.md) |
 
-MCP のコマンドは `/Applications/CuaDriver.app/Contents/MacOS/cua-driver` の絶対パスで書いています。GUI から起動した Cursor などでは、PATH に `/opt/homebrew/bin` が入っていないことがあるためです。
-
-Cua Driver のスキルは入れていません。`cua-driver skills install` や `cua-driver connect` は `~/.agents/skills` に書き込みますが、`~/.agents` はこの repo へのリンクだからです。使い方は MCP サーバーの `get_guide` ツールから取れます。
+- MCP コマンドは `/Applications/CuaDriver.app/Contents/MacOS/cua-driver` の絶対パスで書く
+  - GUI 起動アプリは PATH に `/opt/homebrew/bin` が入らない場合があるため
+- Cua Driver のスキルは入れていない
+  - `cua-driver skills install` や `connect` が repo リンク先の `~/.agents/skills` に書き込むため
+  - 使い方は MCP の `get_guide` から取る
 
 ## 新しい Mac で使う
 
-1. `mise run switch` で cask を入れ、MCP の登録とテレメトリーのオフまで済ませる。cask を初めて入れる回は、アプリが入る前にテレメトリーの処理が走って何もしないことがある。その場合はもう一度 switch する
-2. `cua-driver permissions grant` でアクセシビリティと画面収録を許可する。許可は macOS がマシンごとに管理するので、Nix では書けない
+1. `mise run switch` を実行する
+   - 初回は cask が入る前にテレメトリー無効化が素通りする場合があるので、そのときはもう一度実行する
+2. `cua-driver permissions grant` でアクセシビリティと画面収録を許可する（OS 管理のため Nix 対象外）
 3. `cua-driver doctor` で確認し、各エージェントを再起動する
 
 ## Windows
 
-`mise run install-apps`（単体なら `mise run install-cua-driver`）が [`script/win/install-cua-driver.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/install-cua-driver.ps1) を実行する。
+`mise run install-apps`（単体は `mise run install-cua-driver`）が [`script/win/install-cua-driver.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/install-cua-driver.ps1) を実行する。
 
-- 公式インストーラ（`irm https://cua.ai/driver/install.ps1 | iex`）で `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin` に入れる。Windows では常駐（`cua-driver serve`）がないと MCP も CLI も動かないので、ログオン時に起動するタスクの登録はインストーラの初期設定のまま残す
-- `cua-driver connect` は `CUA_DRIVER_NO_CONNECT=1` で止める（macOS と同じく、スキルを repo にリンクした `~/.agents` に書かせないため）
-- テレメトリーをオフにし、Claude Code（`claude mcp add -s user`）と Cursor（`~/.cursor/mcp.json` に追記）に MCP を登録する。どれも未設定のときだけ
-- macOS と違って、アクセシビリティなどの許可はいらない
-- Cua が自分で起動するブラウザ（`browser_prepare` の `isolated_new` / `isolated_named`）は、Program Files に入った Chrome / Edge だけが対象。ユーザー単位で入れた Chrome（`Google.Chrome.EXE`）は選ばれず Edge になるので、Chrome は `winget:Google.Chrome`（MSI）でマシン全体に入れる。winget が MSI のハッシュ不一致で止まったら、dl.google.com の MSI を Google の署名を確かめてから管理者で入れる
-- ログインが要るサイト（Cloudflare Access の STG など）は `isolated_named` のプロファイルで開く。セッションが終わってもログイン状態が残る
-- Chrome がマシン全体に入っていると、Cua が起動するのは Chrome になる。Edge と Firefox は自分で専用の `--user-data-dir` / `-profile` を付けて起動し、`get_window_state` と `click` / `type_text` のアクセシビリティ経由で操作する。文字入力は裏では届かないことが多く、`delivery_mode:"foreground"` が要る。Firefox はブラウザ用ツール（`browser_*`）の対象外
-- CLI（`cua-driver call`）で読んで操作するときは、同じ `session` ラベルを付ける。付けないと呼び出しごとにセッションが変わり、前に読んだ要素の token が使えない
+- 導入: 公式インストーラ（`irm https://cua.ai/driver/install.ps1 | iex`）で `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin` に入れる
+  - 常駐の `cua-driver serve` が必須なので、ログオン時起動タスクは既定のまま残す
+  - `CUA_DRIVER_NO_CONNECT=1` で `cua-driver connect` を止め、`~/.agents` への書き込みを防ぐ
+- 初期設定: 未設定のときだけテレメトリー無効化、Claude Code・Cursor への MCP 登録を行う
+- 権限: macOS と異なりアクセシビリティ等の許可は不要
+- Chrome: `winget:Google.Chrome`（MSI）でマシン全体に入れる
+  - `browser_prepare` の `isolated_new` / `isolated_named` は Program Files 配下の Chrome / Edge のみ対象
+  - ユーザー単位で入れた `Google.Chrome.EXE` は選ばれず Edge になる
+  - MSI ハッシュ不一致で止まったら、`dl.google.com` の MSI を Google 署名確認のうえ管理者権限で入れる
+- ログイン維持: Cloudflare Access の STG 等は `isolated_named` プロファイルを使う
+- Edge / Firefox: Chrome 導入済みだと Cua は Chrome を起動する
+  - Edge と Firefox は専用の `--user-data-dir` / `-profile` 付きで起動し、`get_window_state`・`click`・`type_text` のアクセシビリティ経由で操作する
+  - 文字入力は裏で届かないことが多いため `delivery_mode:"foreground"` を指定する
+  - Firefox は `browser_*` 非対応
+- CLI（`cua-driver call`）: 連続操作するときは同じ `session` ラベルを付ける
+  - 付けないと毎回セッションが変わって前の要素の token が使えない
 
 ## エージェントに頼む（Grok Bot など）
 
-ブラウザやアプリがあるマシンでエージェントを動かし、頼む側は Rex でタスクを渡すだけにする。頼む側から Cua を 1 コマンドずつ遠隔で操作しない。
+対象マシン上のエージェントに Rex でタスクを渡す。外から Cua を 1 コマンドずつ叩かない。
 
 ```
 rex -S yama-rex run -- claude "https://stg.example.com を Chrome / Edge / Firefox でチェックして。browser-check スキルに従う"
 ```
 
-- `rex` は Tailscale の中のマシンから実行する。Rex は Tailscale の ID で入れる相手を決め、標準では持ち主（自分のアカウントの端末）だけを通す。Rex の接続には読み取り専用のような権限の区別がなく、つながればそのマシンで何でも実行できる
-- クラウドで動くボット（Grok Bot）のマシンも、タグを付けずに自分のアカウントの端末として tailnet に入れる。すべての Rex と端末に届くが、tailnet に触られて困るマシンはないので受け入れる。tailnet は Tailnet Lock が有効なので、入れ直すたびに署名できる端末（nami など）で `tailscale lock sign` が要る
-- yama の Claude Code は、Cua Driver・Notion・Craft の MCP と `browser-check` スキル（[`home/.agents/skills/browser-check`](https://github.com/umeruma/dotfiles/blob/main/home/.agents/skills/browser-check/SKILL.md)）で、操作・起票・メモまで進める
-- 承認待ちとログインコードの問い合わせは、そのペーンに出る。終わったらペーンを閉じる（`rex -S yama-rex window close <window>`）
-- yama は画面をロックしない。ロック中は Cua が入力を送れない
-- Craft の MCP は URL に個人用の鍵が入るので、リポジトリに書かずにマシンごとに `claude mcp add -s user --transport http craft <URL>` で登録し、Claude Code の `/mcp` で認証する
+- `rex` は tailnet 内から実行する
+  - Rex は Tailscale ID で接続可否を判定し、既定では所有アカウントの端末だけを通す
+  - つながれば制限なくコマンドを実行できる
+- Grok Bot などのクラウド端末もタグなしで所有アカウント端末として tailnet に入れる
+  - Tailnet Lock 有効のため、入れ直したら nami 等の署名端末で `tailscale lock sign` が必要
+- yama 上の Claude Code は Cua Driver・Notion・Craft の MCP と [`browser-check`](https://github.com/umeruma/dotfiles/blob/main/home/.agents/skills/browser-check/SKILL.md) スキルで操作・起票・メモまで完結させる
+- 承認待ちやログインコード入力はそのペインに出る
+  - 終わったら `rex -S yama-rex window close <window>` で閉じる
+- yama は画面ロックを無効にしておく（ロック中は Cua の入力が通らない）
+- Craft MCP は URL に個人キーを含むため repo に置かない
+  - マシンごとに `claude mcp add -s user --transport http craft <URL>` を実行し、`/mcp` で認証する
 
 ## 運用
 
-- 更新は `brew upgrade --cask cuadriver` で行う。`cua-driver update` は使わない（Homebrew が把握しているバージョンとずれる）
-- 更新のあとで操作が効かなくなったら、`cua-driver permissions status` で許可が外れていないか確認する
-- 権限モードはデフォルト（すべてのアプリへの入力を許可）のまま。絞るときは `cua-driver config` で設定する
+- 更新は `brew upgrade --cask cuadriver` で行う（`cua-driver update` は Homebrew 管理とずれるため使わない）
+- 更新後に操作が効かなければ `cua-driver permissions status` で権限を確認する
+- 権限モードは全アプリ許可の既定のまま。絞る場合は `cua-driver config` を使う
 
 ## 外すとき
 
-`cua-driver.nix` と `home/.cursor/mcp.json` を消して switch します。次のものは残るので、手で片付けます。
+`cua-driver.nix` と `home/.cursor/mcp.json` を消して `switch` したあと、残りを手動削除する。
 
 - `brew uninstall --cask cuadriver`
 - `claude mcp remove -s user cua-driver`
 - `agy mcp remove cua-driver`
-- `global.instructions.md` の Cua Driver の 2 行
+- `global.instructions.md` の Cua Driver 記述（2 行）

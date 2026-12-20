@@ -1,87 +1,69 @@
 ---
 title: mise bootstrap
-description: 新規マシンセットアップを mise bootstrap で行う
+description: mise bootstrap による新規マシンセットアップ
 sidebar:
   order: 3
 ---
 
 ## Overview
 
-基本的なマシンセットアップは [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) が担当。
+マシンセットアップは [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) が担当する。
 
-curl インストーラー（`install`）は、mise が存在する前に必要なステップを担当する:
+`install` スクリプトは mise を入れる前の準備だけ行う:
 
-1. このリポジトリを `~/Codes/dotfiles` に clone（または pull）
-2. macOS では Xcode Command Line Tools をインストール（`script/macos/init.sh`）
-3. Linux では Homebrew をインストール（`script/linux/Brewfile` を使う `install-apps` 用）、macOS では Nix をインストール（`mise run switch` 用。Homebrew は nix-homebrew が入れる）
-4. mise 自体をインストール（`curl https://mise.run | sh`）
-5. `mise trust` + `mise bootstrap --yes --update` を実行
+1. `~/Codes/dotfiles` に clone（すでにあれば `git pull origin main`）
+2. macOS は `script/macos/init.sh` で Xcode Command Line Tools を入れる
+3. Linux は `install-apps` 用に Homebrew を入れる。macOS は Nix を入れ、Homebrew は nix-homebrew に任せる
+4. `curl https://mise.run | sh` で mise を入れる
+5. `mise trust` と `mise bootstrap --yes --update` を実行
 
-宣言的なマシン状態は以下に置く:
+設定ファイル:
 
-- [`.miserc.toml`](https://github.com/umeruma/dotfiles/blob/main/.miserc.toml) — early-init（`auto_env = true` で OS 別設定を読み込む）
-- [`mise.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.toml) — 共通の bootstrap user/task と mise タスク
-- [`mise.linux.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.linux.toml) / [`mise.macos.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.macos.toml) / [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml) — OS ごとの設定
+- [`.miserc.toml`](https://github.com/umeruma/dotfiles/blob/main/.miserc.toml) — `auto_env = true` で OS 別設定を読み込み
+- [`mise.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.toml) — 共通の bootstrap 設定とタスク
+- [`mise.linux.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.linux.toml) / [`mise.macos.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.macos.toml) / [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml) — OS 別設定
 - [`flake.nix`](https://github.com/umeruma/dotfiles/blob/main/flake.nix) — macOS のパッケージ・アプリ・リンク（[Nix (macOS)](/nix)）
 
 ## macOS
 
-macOS では、パッケージもアプリもリンクも `mise bootstrap` では入れず、Nix に任せる。流れは次のとおり:
+macOS のパッケージ・アプリ・リンクは Nix に任せる。
 
-1. `install` が Xcode Command Line Tools と Nix（Determinate インストーラー）、mise を入れる
-2. `mise bootstrap` が macOS defaults とログインシェルを適用する
-3. `post-defaults` フックが `mise run switch` を実行し、nix-darwin・home-manager・Homebrew を反映する（`sudo` のパスワードを聞かれる）
+1. `install` が Xcode CLT・Nix（Determinate）・mise を入れる
+2. `mise bootstrap` が macOS defaults とログインシェルを適用
+3. `post-defaults` フックが `mise run switch` を実行（nix-darwin / home-manager / Homebrew を反映、`sudo` パスワード入力あり）
 
-2回目以降は `mise run switch` だけでよい。
+2 回目以降は `mise run switch` だけでよい。
 
 ## What `mise bootstrap` does here
 
-| Phase | Config | This repo |
+| Phase | Config | 内容 |
 | --- | --- | --- |
-| packages | `mise.linux.toml` の `[bootstrap.packages]` | Linux: `apt:build-essential`、`apt:zsh`（Debian 系）／`pacman:base-devel`、`pacman:zsh`（Arch 系）。使えない manager の行は mise が skip する。macOS は Nix が入れる |
-| dotfiles | `mise.linux.toml` / `mise.windows.toml` の `[dotfiles]` | `home/`・`home-win/` の宣言的 symlink allowlist（実行時書き込みのある dir はファイル単位）。macOS は `[dotfiles]` を持たず、home-manager がリンクする（`mise run switch`） |
-| macOS defaults | `mise.macos.toml` の `[bootstrap.macos.*]` / `[bootstrap.macos.defaults]` | Dock・Finder・キーボードなどスカラー値の設定（配列 / PlistBuddy は未移行） |
-| hooks | `mise.macos.toml` の `[bootstrap.hooks.post-defaults]` | Dock・Finder を再起動し、`mise run switch` を実行する |
-| user | `[bootstrap.user]` | `login_shell = "/bin/zsh"`（`install` 内の旧 `chsh` ブロックを置き換え） |
+| packages | `mise.linux.toml` の `[bootstrap.packages]` | Linux 必須パッケージ（Debian 系: `apt:build-essential`, `apt:zsh` / Arch 系: `pacman:base-devel`, `pacman:zsh`）。非対応マネージャは自動 skip。macOS は Nix 管理 |
+| dotfiles | `mise.linux.toml` / `mise.windows.toml` の `[dotfiles]` | `home/`・`home-win/` の symlink allowlist。書き込みがある dir はファイル単位。macOS は home-manager 管理 |
+| macOS defaults | `mise.macos.toml` の `[bootstrap.macos.*]` / `[bootstrap.macos.defaults]` | Dock・Finder・キーボード等のスカラー設定。配列や PlistBuddy は未移行 |
+| hooks | `mise.macos.toml` の `[bootstrap.hooks.post-defaults]` | Dock・Finder・SystemUIServer 再起動と `mise run switch` |
+| user | `[bootstrap.user]` | `login_shell = "/bin/zsh"` |
 
-再実行しても安全: 宣言的なフェーズは収束する。
-
-マシンを変更せずにプレビュー:
+再実行しても冪等に収束する。確認用コマンド:
 
 ```
-dot && mise bootstrap --dry-run --yes
-```
-
-不足しているものの確認:
-
-```
-dot && mise bootstrap status --missing
-```
-
-macOS defaults の差分（macOS のみ）:
-
-```
-dot && mise bootstrap macos defaults status
+dot && mise bootstrap --dry-run --yes                 # 変更せずプレビュー
+dot && mise bootstrap status --missing                # 不足確認
+dot && mise bootstrap macos defaults status           # defaults 差分（macOS）
 dot && mise bootstrap macos defaults apply --dry-run --yes
 ```
 
 ## What stays outside bootstrap (for now)
 
-以下は意図的に bootstrap の外で管理:
-
-| Piece | Why |
+| 対象 | 理由 |
 | --- | --- |
-| `install-win` + `script/win/bootstrap.winget` | PowerShell 7 / Git / mise 自体を入れるステップ。mise が存在する前なので bootstrap では扱えない |
-| `script/linux/Brewfile`（`mise run install-apps` 経由） | 意図的: `brew bundle add` / `brew bundle cleanup` の追加・追跡ワークフローが便利なため。bootstrap にはデプロイに必須のパッケージだけ残す |
-| Windows GUI アプリ（`mise.windows.toml` の `[bootstrap.packages]`） | `[bootstrap.packages]` に**宣言はする**が、`mise run install-apps`（`mise bootstrap packages apply` と Cursor CLI / herdr のインストーラ）でのみ適用する opt-in 扱い。Brewfile と対称 |
-| Xcode CLT | 対話的な `xcode-select --install` |
+| `install-win` + `script/win/bootstrap.winget` | PowerShell 7 / Git / mise 自体を入れる段階なので bootstrap では扱えない |
+| `script/linux/Brewfile` | `brew bundle add` / `cleanup` の運用を残すため `mise run install-apps` で実行。Debian 系なら `hugo` も入れる |
+| Windows GUI アプリ | `mise.windows.toml` の `[bootstrap.packages]` に宣言するが、適用は `mise run install-apps` 経由の opt-in。ShareX 設定や Cursor CLI / herdr / Cua Driver も同時実行 |
+| Xcode CLT | `xcode-select --install` が対話式のため |
 
 ## Gradual migration ideas
 
-experimental な bootstrap に慣れてきたら:
+- **Shell activation**: `mise.nix`（macOS）や `.zshrc`（Linux）の `eval "$(mise activate zsh)"` を mise 管理に移すなら `[bootstrap.mise_shell_activate]` を使う
 
-1. **Shell activation** — `.zshrc` に書いている `eval "$(mise activate zsh)"` を mise 管理にしたければ、オプションの `[bootstrap.mise_shell_activate]` を使う
-
-（完了済み: macOS defaults → `[bootstrap.macos.defaults]`、stow → `[dotfiles]`、PSDotFiles → `[dotfiles]`、`win/apps.winget` → `[bootstrap.packages]`、macOS の Brewfile とリンク → Nix。予定なし: `script/linux/Brewfile` → `[bootstrap.packages]` — `brew bundle` ワークフローは欠点ではなく機能なので）
-
-`mise bootstrap` はまだ experimental 扱いのため、このリポジトリの `mise.toml` では `settings.experimental = true` を設定している。
+`mise bootstrap` は experimental のため、`mise.toml` で `settings.experimental = true` を有効にしている。
