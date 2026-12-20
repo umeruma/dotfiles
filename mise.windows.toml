@@ -25,7 +25,7 @@
 "winget:dandavison.delta" = "latest" # lazygit diff renderer (syntax highlighting)
 "winget:sharkdp.bat" = "latest" # delta syntax-theme = cendre (bat theme cache)
 "winget:Starship.Starship" = "latest" # prompt (home/.config/starship.toml)
-# LazyVim deps (see nix/home-manager/tools/neovim.nix). tree-sitter-cli is not on winget;
+# LazyVim deps (see nix/home-manager/tools/cli/neovim.nix). tree-sitter-cli is not on winget;
 # nvim-treesitter uses prebuilt parsers / needs a C toolchain if compiling.
 "winget:Neovim.Neovim" = "latest"
 "winget:BurntSushi.ripgrep.MSVC" = "latest"

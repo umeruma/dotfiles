@@ -3,8 +3,8 @@
 # all of it.
 { config, lib, ... }:
 {
-  imports = [ ./dotfiles.nix ] ++ map (f: ./tools + "/${f}") (
-    builtins.filter (lib.hasSuffix ".nix") (builtins.attrNames (builtins.readDir ./tools))
+  imports = [ ./dotfiles.nix ] ++ builtins.filter (lib.hasSuffix ".nix") (
+    lib.filesystem.listFilesRecursive ./tools
   );
 
   # Gathered into homebrew.casks / brews / masApps by nix/homebrew.nix

@@ -16,7 +16,7 @@ macOS のパッケージ、GUI アプリ、zsh の設定、dotfiles のリンク
 | `nix/homebrew.nix` | Homebrew 本体（nix-homebrew）。各ツールの cask と App Store アプリを集めて入れる |
 | `nix/home-manager/default.nix` | `tools/` の全ファイルを読み込む。`my.casks` などのオプションを定義 |
 | `nix/home-manager/dotfiles.nix` | ツールに属さないリンクと、`~/.config` のまるごとリンク |
-| `nix/home-manager/tools/*.nix` | ツールごとに1ファイル |
+| `nix/home-manager/tools/{apps,cli}/*.nix` | ツールごとに1ファイル。GUI アプリを入れるものは `apps/`、それ以外は `cli/`。どちらでもない `fonts.nix` は直下 |
 
 `tools/` の1ファイルには、一緒に足して一緒に消すもの（アプリ、CLI、zsh の alias や関数、設定ファイルのリンク）をまとめて書きます。ファイルを消せば、全部まとめて消えます。
 
@@ -38,13 +38,13 @@ nix-darwin、home-manager、Homebrew の順に反映し、宣言から消した�
 1. **nixpkgs**: CLI は `home.packages`、GUI アプリは `my.apps`（`/Applications/Nix Apps` に入る）。探すときは `nix search nixpkgs <name>`。
 2. **ほかの flake**: `flake.nix` の `inputs` に足す（例: `crit.nix`）。
 3. **Homebrew cask**: `my.casks`。formula は `my.brews`。nixpkgs にないもの、ドライバやシステム拡張を入れるもの、自己更新でデータを移行するもの（Raycast）。
-4. **App Store**: `my.masApps`。ID は `mas list` で調べる（`app-store.nix`）。
+4. **App Store**: `my.masApps`。ID は `mas search <name>` か `mas list` で調べる。
 5. **GitHub Releases など**: `fetchurl` で取ってくる（例: `ghui.nix`）。
 
 zsh の alias や関数は、同じファイルに書きます。ツールが `~/.config` に書き込む状態ファイルや認証情報は、`my.configIgnore` で除外します（[Config ignore](#config-ignore)）。Claude Code のプラグインは `my.claudePlugins` に `"plugin@marketplace" = "owner/repo"` の形で書くと、switch のときに入っていなければ入ります（例: `revdiff.nix`）。HTTP の MCP サーバーは `my.claudeMcpServers` に `name = "url"` の形で書くと、user スコープに追加されます（例: `rex.nix`）。
 
 ```nix
-# nix/home-manager/tools/keka.nix
+# nix/home-manager/tools/apps/keka.nix
 { pkgs, ... }:
 {
   my.apps = [ pkgs.keka ];
@@ -53,7 +53,7 @@ zsh の alias や関数は、同じファイルに書きます。ツールが `~
 }
 ```
 
-設定もエイリアスもない GUI アプリは、`apps.nix` にまとめます。
+設定もエイリアスもないアプリも、1 アプリ 1 ファイルにします（例: `lens.nix`）。ファイルを消せば宣言から外れます。ただし cask と App Store のアプリは `cleanup = "none"` なので残ります。`brew uninstall` などで消します。
 
 新しいファイルは、switch の前に `git add` します。flake は git が追跡していないファイルを読みません。
 
@@ -62,7 +62,7 @@ zsh の alias や関数は、同じファイルに書きます。ツールが `~
 一時的に外すときは、拡張子を `.nix` 以外に変えて switch します。`default.nix` は `tools/` のうち `.nix` で終わるファイルしか読みません。ファイル名の頭に何か付けても外れません。
 
 ```
-git mv nix/home-manager/tools/foo.nix nix/home-manager/tools/foo.nix.off
+git mv nix/home-manager/tools/cli/foo.nix nix/home-manager/tools/cli/foo.nix.off
 dot switch
 ```
 
@@ -88,7 +88,7 @@ dot switch
 `home/.config/.gitignore` は生成物です。switch のたびに、各ツールのファイルの `my.configIgnore` を集めて書き出します。手で直しても上書きされるので、行はツールのファイルに書きます。
 
 ```nix
-# nix/home-manager/tools/gh.nix
+# nix/home-manager/tools/cli/gh.nix
 my.configIgnore = [ "gh" ]; # ~/.config/gh（認証情報）
 ```
 

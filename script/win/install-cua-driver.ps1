@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 # Install Cua Driver via the official Windows installer and register its MCP
-# server with Claude Code and Cursor (macOS: nix/home-manager/tools/cua-driver.nix):
+# server with Claude Code and Cursor (macOS: nix/home-manager/tools/apps/cua-driver.nix):
 #   https://cua.ai/cua-driver
 #   irm https://cua.ai/driver/install.ps1 | iex
 #

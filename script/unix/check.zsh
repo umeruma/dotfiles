@@ -23,8 +23,8 @@ done
 
 # Rex does not exist on Windows, so its skills are not linked there.
 local -a skills windows_skip=(leaf-open rex wtt-close)
-skills=(${(f)"$(sed -n '/^  skills = \[/,/^  \];/p' nix/home-manager/tools/claude.nix | grep -o '"[^"]*"' | tr -d '"')"})
-(( ${#skills} )) || fail "nix/home-manager/tools/claude.nix: skills list not found"
+skills=(${(f)"$(sed -n '/^  skills = \[/,/^  \];/p' nix/home-manager/tools/apps/claude.nix | grep -o '"[^"]*"' | tr -d '"')"})
+(( ${#skills} )) || fail "nix/home-manager/tools/apps/claude.nix: skills list not found"
 for s in $skills; do
   [[ -d home/.agents/skills/$s ]] || fail "claude.nix: skill dir not found: home/.agents/skills/$s"
   grep -qF "\"~/.claude/skills/$s\"" mise.linux.toml || fail "mise.linux.toml: missing entry ~/.claude/skills/$s"

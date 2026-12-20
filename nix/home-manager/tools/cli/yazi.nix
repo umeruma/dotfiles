@@ -3,7 +3,7 @@
 # here so file icons reuse Neovim's two-cell glyphs (nvim/file-icons.toml).
 { config, lib, pkgs, ... }:
 let
-  icons = builtins.fromTOML (builtins.readFile ../../../home/.config/nvim/file-icons.toml);
+  icons = builtins.fromTOML (builtins.readFile ../../../../home/.config/nvim/file-icons.toml);
   glyph = cat: icons.glyphs.${cat};
   # cendre muted. nvim's #3c3531 vanishes on the hovered row (#201b19), and
   # yazi has no hovered condition for name/extension rules.

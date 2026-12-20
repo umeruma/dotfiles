@@ -14,7 +14,7 @@
 # Dirs that receive runtime writes (logs, state) get per-file entries
 # so app state stays out of the repo.
 [dotfiles]
-# zsh: on macOS home-manager generates these (nix/home-manager/tools/zsh.nix).
+# zsh: on macOS home-manager generates these (nix/home-manager/tools/cli/zsh.nix).
 "~/.zshenv" = { source = "home/.zshenv", mode = "symlink" }
 "~/.zprofile" = { source = "home/.zprofile", mode = "symlink" }
 "~/.zshrc" = { source = "home/.zshrc", mode = "symlink" }
