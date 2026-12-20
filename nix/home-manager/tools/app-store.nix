@@ -3,6 +3,7 @@
 { ... }:
 {
   my.masApps = {
+    "Affinity by Canva" = 6751323445;
     "Apple Configurator" = 1037126344;
     "CotEditor" = 1024640650;
     "Craft" = 1487937127;
