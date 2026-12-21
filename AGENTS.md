@@ -48,7 +48,7 @@ This document is a guide for safe and productive collaboration between AI agents
 - `.miserc.toml` sets `auto_env = true` so `mise.linux.toml` / `mise.macos.toml` / `mise.windows.toml` load
 - Documentation is managed as Markdown / MDX in `docs/src/content/docs` and published on the site
 - Sidebar order comes from each page's frontmatter (`sidebar.order`); usually just add a page
-- Record removed or rejected tools/approaches and why in `docs/src/content/docs/decisions.md`; check it before proposing one back
+- Put the reason for a non-obvious choice in a comment next to the setting; removed tools need no record (git log has them)
 - `.githooks/pre-commit` runs gitleaks (from `[tools]` in `mise.toml`) on staged changes; `core.hooksPath` and the git filters live in `repo.gitconfig`, included by `~/.gitconfig` via `includeIf`
 
 ## References

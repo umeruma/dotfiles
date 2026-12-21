@@ -31,6 +31,7 @@
     password   required       pam_deny.so
     session    required       pam_permit.so
   '';
+  # No NOPASSWD for darwin-rebuild: the flake is user-writable, so it would grant root.
   security.sudo.extraConfig = ''
     Defaults!/usr/bin/true pam_service=sudo_password
   '';

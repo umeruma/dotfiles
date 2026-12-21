@@ -50,7 +50,7 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED（理由を 1 行で） | REJ
 
 - 公開中のインストーラが古い疑い: `https://dot.umeru.ma/install` と `/install-win` を取得してリポジトリと比べ、一致した。問題なし。
 - `dottrack` が macOS に無いという指摘: `nix/home-manager/tools/mise.nix:11` に定義がある。誤検知。
-- `rex` と `wtt-close` のスキルが Windows に無い: Windows には Rex が無いので正しい（`decisions.md`）。001 のチェックは、この 2 つを Windows では除外する。
+- `rex` と `wtt-close` のスキルが Windows に無い: Windows には Rex が無いので正しい。001 のチェックは、この 2 つを Windows では除外する。
 - `irm ... | iex` や `curl ... | sh` でインストーラを実行する方式: このリポジトリの決まった導入方法。指摘にしない。
 - `docs/public/_headers` にハードニング用のヘッダが無い: 静的なドキュメントサイトで、効果が小さい。
 - `docs/package.json` の `canvaskit-wasm` が直接は使われていない: `astro-og-canvas` の依存で、意図的に固定している可能性がある。効果が小さい。

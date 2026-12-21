@@ -25,7 +25,7 @@ in
       upgrade = false;
       # Not every app on this Mac belongs in dotfiles, so keep what was
       # installed by hand. Removing a line leaves the app; uninstall it with
-      # `brew uninstall` (see decisions.md).
+      # `brew uninstall`.
       cleanup = "none";
     };
     casks = hm.my.casks;

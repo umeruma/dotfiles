@@ -24,7 +24,7 @@
 
 Nix（nix-darwin + home-manager）移行の残り作業。
 
-- [ ] 気が向いたら仕分け（宣言する / 消す / 手で入れたまま）。`cleanup` は `"none"` のまま（decisions.md）
+- [ ] 気が向いたら仕分け（宣言する / 消す / 手で入れたまま）。`cleanup` は `"none"` のまま
   - cask → `my.casks`、formula → nixpkgs か `my.brews`、App Store → `my.masApps`
   - 2026-10-19 に2回仕分け済み。2026-11-11 時点の残り:
     - cask: aerospace, dropshare, firefox, google-chrome, hex, kero, pairpods, postman, teamviewer
