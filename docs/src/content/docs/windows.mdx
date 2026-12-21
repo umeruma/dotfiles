@@ -136,8 +136,9 @@ mise run theme           # cendre scheme + profiles.defaults.font + bat cache --
 
 Windows Terminal の再起動で反映される。
 
-- Rex は symlink 先の変更を検知しない
-  - `config.ini` を編集したら Rex を再起動するか、リンクを消して `mise dotfiles apply` で張り直す
+- Rex の `config.ini` はリンクせずコピーで配る。Rex は保存時にファイルを置き換えるので、symlink が普通のファイルに戻ってしまう
+  - Rex で設定を変えたら `mise dot add --changed` でリポジトリに戻す。戻さないと `mise dotfiles apply` が上書きを拒んで止まる
+  - リポジトリ側を変えたら `mise dotfiles apply -y --force` で配り直し、Rex を再起動する
 - nvim のファイルアイコンは全 OS 共通で `file-icons.toml` の 2 文字記号を使う（Nerd Font 不要）
 
 ## Kanata (keyboard remapper)
