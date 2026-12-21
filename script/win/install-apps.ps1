@@ -2,7 +2,7 @@
 # Windows counterpart of install-apps.zsh:
 # 1) mise [bootstrap.packages] via winget, and ShareX with uploads disabled
 #    and macshot-like hotkeys (Win+Shift+3/4/5)
-# 2) Cursor CLI + herdr + Cua Driver via official installers (not on winget)
+# 2) Cursor CLI + herdr + Cua Driver + Suzuri via official installers (not on winget)
 $ErrorActionPreference = 'Stop'
 
 . "$PSScriptRoot/_lib.ps1"
@@ -39,4 +39,9 @@ if ($LASTEXITCODE -ne 0) {
 & "$PSScriptRoot/install-cua-driver.ps1"
 if ($LASTEXITCODE -ne 0) {
   throw "install-cua-driver.ps1 failed (exit $LASTEXITCODE)"
+}
+
+& "$PSScriptRoot/install-suzuri.ps1"
+if ($LASTEXITCODE -ne 0) {
+  throw "install-suzuri.ps1 failed (exit $LASTEXITCODE)"
 }

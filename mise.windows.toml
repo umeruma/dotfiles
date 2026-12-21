@@ -60,6 +60,7 @@
 # herdr defaults to %APPDATA%\herdr on Windows (not ~/.config).
 "~/AppData/Roaming/herdr/config.toml" = { source = "home-win/.config/herdr/config.toml", mode = "symlink" }
 "~/AppData/Local/Superlogical/Rex/config.ini" = { source = "home-win/.config/rex/config.ini", mode = "symlink" }
+"~/AppData/Roaming/Suzuri/settings.json" = { source = "home/.config/suzuri/settings.json", mode = "symlink" }
 
 # Shared with mise.linux.toml
 # AI agents — single source of truth: home/.agents.
@@ -114,7 +115,7 @@ description = "Download Moralerspace Neon (Windows Terminal) and UDEV Gothic (Re
 run = "pwsh -NoProfile -File script/win/install-fonts.ps1"
 
 [tasks.install-apps]
-description = "Install apps (winget + Cursor CLI + herdr + Cua Driver)"
+description = "Install apps (winget + Cursor CLI + herdr + Cua Driver + Suzuri)"
 run = "pwsh -NoProfile -File script/win/install-apps.ps1"
 
 [tasks.install-cursor-cli]
@@ -124,6 +125,10 @@ run = "pwsh -NoProfile -File script/win/install-cursor-cli.ps1"
 [tasks.install-herdr]
 description = "Install herdr (official installer)"
 run = "pwsh -NoProfile -File script/win/install-herdr.ps1"
+
+[tasks.install-suzuri]
+description = "Install Suzuri (GitHub release installer)"
+run = "pwsh -NoProfile -File script/win/install-suzuri.ps1"
 
 [tasks.install-cua-driver]
 description = "Install Cua Driver and register its MCP server (official installer)"
