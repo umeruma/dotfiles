@@ -50,9 +50,8 @@ curl -s -o /dev/null -w '%{http_code}\n' 'http://localhost:3333/sessions'
      Astro なら `astro.config.mjs` の `vite.plugins` に serve 限定 middleware を足し、
      内部 middleware の後ろではなく `server.middlewares.stack.unshift()` で先頭に差し込む。
      単に `use()` すると Astro のリクエストハンドラの後ろに並び 404 を書き換えられない）
-  2. プロジェクト設定を触らないなら **origin ルートを渡して**（`http://localhost:3333/?stab=true`）
-     アプリ内リンクで目的ページへ遷移してもらう。Swup サイトでは `#swup` 外のストアが保持されるので
-     `?stab=true` などのクエリは初回ロードで効かせれば遷移後も維持される
+  2. プロジェクト設定を触らないなら **origin ルートを渡して**（`http://localhost:3333/`）
+     アプリ内リンクで目的ページへ遷移してもらう
 
 ## Procedure
 
@@ -98,9 +97,9 @@ crit <resolved-url>
 ```
 
 - **必ず URL を渡す**（裸の `crit` にしない）
-- background で起動し、stdout の daemon URL をユーザーに伝える:
+- background で起動し、stdout の daemon URL をユーザーに伝える（URL は `magicdns-url` スキルに従って書く）:
 
-> **Crit is open at http://localhost:\<port\>. Leave inline comments, then click Finish Review.**
+> **Crit is open at \<url\>. Leave inline comments, then click Finish Review.**
 
 - Finish Review まで待つ。先走ってコメントを読まない。
 

@@ -8,7 +8,7 @@ argument-hint: "[optional: worktree path or branch; defaults to the session's wo
 
 git-wt の worktree での作業を終えるときに、後始末をしてから **worktree の削除と Rex タブのクローズ** を行う。
 
-最後の削除とクローズは、シェル関数 `wtt close`（dotfiles `nix/home-manager/tools/git-wt.nix`）に任せる。
+最後の削除とクローズは、シェル関数 `wtt close`（dotfiles `nix/home-manager/tools/cli/git-wt.nix`）に任せる。
 `wtt close` は `[Y/n]` で確認し（Enter = Yes）、`gd`（安全な `git wt -d`）が成功したときだけタブを閉じる。
 
 ## 前提
@@ -16,6 +16,7 @@ git-wt の worktree での作業を終えるときに、後始末をしてから
 - 対象はリンクされた worktree。メインチェックアウトでは使わない
 - プロジェクトの種類（Web / CLI / ライブラリなど）は問わない
 - Rex 上で動いていること（`$REX_BLOCK` がある）。ない場合は手順 4 の代わりに、ユーザーに `wtt close` か `gd` を手で実行してもらう
+- `wtt` は macOS の zsh だけにある。Linux では手順 4 の代わりに、ユーザーに `gd` を実行してからタブを閉じてもらう
 
 ## Procedure
 

@@ -11,7 +11,7 @@ worktree 環境で `mise run dev` を正しく起動するワークフロー。
 ## 目的
 
 毎回 worktree のパスを手で指定しなくてよいようにする。
-また、同じ worktree ですでに VS Code terminal 上の dev server が起動しているなら、
+また、同じ worktree ですでに dev server が起動しているなら、
 新しい terminal を増やさず **既存 terminal を再利用する**。
 基本方針は以下。
 
@@ -32,7 +32,7 @@ worktree 環境で `mise run dev` を正しく起動するワークフロー。
 
 `isBackground=false` で起動するとエージェントはブロックされるが、ユーザーが確認後に Ctrl+C で停止すれば再開する。
 
-また、worktree には node_modules がコピーされない（`wt.nocopy`）。worktree はリポジトリの外（`../<repo>-wt/`）にあり親の node_modules も見えないので、起動前にその worktree で `bun install` を実行する。
+また、worktree には node_modules がコピーされない（`wt.nocopy`）。worktree はリポジトリの外（`../<repo>-wt/`）にあり親の node_modules も見えないので、新規起動の前に依存をインストールする（手順 3）。
 
 ## Procedure
 
@@ -60,14 +60,14 @@ git wt --json
 
 ### 2. 既存 terminal の再利用を優先する
 
-対象 worktree path が決まったら、**新しく起動する前に** VS Code 上の既存 terminal を確認する。
+対象 worktree path が決まったら、**新しく起動する前に** 既存の terminal とバックグラウンドタスクを確認する。
 
 優先順位は次のとおり。
 
 1. **同じ worktree path で起動済みの persistent terminal**
 	- 直前に `cd <same-worktree> && mise run dev` を実行している terminal があればそれを使う
 	- その terminal の出力を確認し、サーバーが待受中なら **新規起動しない**
-2. **VS Code 上で見えている terminal の作業ディレクトリ / 最終コマンド**
+2. **見えている terminal の作業ディレクトリ / 最終コマンド**
 	- cwd が同じ worktree、かつ `mise run dev` や `astro dev` が動いていれば再利用する
 3. **上記に一致しない場合のみ、新規 terminal で起動する**
 
@@ -79,19 +79,10 @@ git wt --json
 
 ### 3. 必要な場合だけサーバーを起動する
 
+`node_modules` がなければ、先に `bun install` を実行する。
+
 ```sh
 cd <worktree-path> && mise run dev
 ```
 
 起動済み・新規起動のどちらでも、URL をユーザーに伝えるときは `magicdns-url` スキルに従う（`localhost` ではなく `<host>:<port>`）。
-
-## 実行テンプレート
-
-最終的にやることはこれだけ。
-
-```sh
-cd <active-or-resolved-worktree-path> && mise run dev
-```
-
-ただし、同じ worktree の既存 terminal がすでに生きているなら、
-**起動ではなく既存 terminal の参照を優先する**。

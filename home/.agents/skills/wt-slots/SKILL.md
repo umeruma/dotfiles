@@ -76,7 +76,7 @@ node_modules は worktree ごとに持たせる（`node_modules/.vite` を共有
 1. 作成    git wt -b feat/<slug> slot-N
 2. 実装    Agent に委譲（background）。完了通知を待つ
 3. 起動    preview_start {name: "slot-N"}
-4. 自己確認 read_console_messages / preview_logs / javascript_tool で計測
+4. 自己確認 Cua Driver で URL を開いて表示を計測。サーバーのログは preview_logs
 5. ユーザー確認  URL と見どころを提示して待つ
 6a. OK  → preview_stop → git merge --no-ff feat/<slug> → git wt -d feat/<slug> → 次へ
 6b. NG  → 自分で直すか、Agent に追加指示 → HMR で反映 → 4 へ

@@ -11,7 +11,7 @@ description: "Use whenever you are about to tell the user a URL of a server runn
 
 ### 1. MagicDNS 名を取る
 
-App Store 版なので CLI はアプリバンドル内にある（`tailscale` はインタラクティブシェルのエイリアス）。
+macOS は App Store 版なので CLI はアプリバンドル内にある（`tailscale` はインタラクティブシェルのエイリアス）。Linux / Windows では、下のパスを `tailscale` に読み替える。
 
 ```sh
 /Applications/Tailscale.app/Contents/MacOS/Tailscale status --json \
@@ -36,9 +36,9 @@ lsof -iTCP:<port> -sTCP:LISTEN -P -n
 
 ## Tailscale が Running でないとき
 
-`BackendState` が `Stopped` などなら URL は開けない。URL は短い名前で書いたうえで、止まっていることを必ず添える。勝手に起動はせず、`open -a Tailscale` を提案する。
+`BackendState` が `Stopped` などなら URL は開けない。URL は短い名前で書いたうえで、止まっていることを必ず添える。勝手に起動はせず、`open -a Tailscale`（macOS）を提案する。
 
-App Store 版は Always On が無効だと、**アプリを終了（⌘Q）しただけで VPN も止まる**。「止めた覚えがない」ときはまずこれを疑う。確認はシステムログで行う（zsh では `log` が組み込みなので `/usr/bin/log` と書く）。
+macOS の App Store 版は Always On が無効だと、**アプリを終了（⌘Q）しただけで VPN も止まる**。「止めた覚えがない」ときはまずこれを疑う。確認はシステムログで行う（zsh では `log` が組み込みなので `/usr/bin/log` と書く）。
 
 ```sh
 /usr/bin/log show --last 2d --style compact \
