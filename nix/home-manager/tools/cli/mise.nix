@@ -24,7 +24,7 @@
       fi
       mkdir -p "$DOTFILES_HOME/''${1:h}"
       mv "$target" "$DOTFILES_HOME/$1"
-      echo "✓ Moved to home/$1. Link it from nix/home-manager/tools/<tool>.nix (or dotfiles.nix), git add, then: mise run switch"
+      echo "✓ Moved to home/$1. Link it from nix/home-manager/tools/{apps,cli}/<tool>.nix (or dotfiles.nix), git add, then: mise run switch"
     }
   '';
 

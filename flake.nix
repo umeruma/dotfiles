@@ -32,12 +32,12 @@
       url = "github:supercrabtree/k";
       flake = false;
     };
-    # Rex / Neovim pane navigation, linked as-is (tools/rex.nix)
+    # Rex / Neovim pane navigation, linked as-is (tools/cli/rex.nix)
     rex-pane-nav = {
       url = "github:fillin-c/rex-pane-nav";
       flake = false;
     };
-    # Rex extensions, linked as-is (tools/rex.nix)
+    # Rex extensions, linked as-is (tools/cli/rex.nix)
     rex-undo = {
       url = "github:lakshaybhushan/rex-undo-extension";
       flake = false;

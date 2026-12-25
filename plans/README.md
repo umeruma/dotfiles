@@ -42,20 +42,19 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED（理由を 1 行で） | REJ
 
 ## 方向性の提案（未着手）
 
-- Claude Code 用スキルの一覧を自動で作る: `nix/home-manager/tools/claude.nix` の手書きリストを、`builtins.readDir` で `home/.agents/skills` から作る。`find-skills` のように除外したいものの扱いを決める必要がある。
-- Linux の zsh をツール単位の定義に寄せる: `home/.zshrc` は `nix/home-manager/tools/*.nix` の手書きの写しで、すでにずれている（`wtt` が無い、など）。Linux でも home-manager を単体で使えば一本化できるが、Omarchy が `~/.config` を管理している点とぶつかる。設計の検討から始める規模。
+- Claude Code 用スキルの一覧を自動で作る: `nix/home-manager/tools/apps/claude.nix` の手書きリストを、`builtins.readDir` で `home/.agents/skills` から作る。`find-skills` のように除外したいものの扱いを決める必要がある。
+- Linux の zsh をツール単位の定義に寄せる: `home/.zshrc` は `nix/home-manager/tools/{apps,cli}/*.nix` の手書きの写しで、すでにずれている（`wtt` が無い、など）。Linux でも home-manager を単体で使えば一本化できるが、Omarchy が `~/.config` を管理している点とぶつかる。設計の検討から始める規模。
 - GitHub Actions で `mise run check` を回す: 001 の後続。Nix の評価が Linux のランナーで足りるかは要確認。
 
 ## Findings considered and rejected
 
 - 公開中のインストーラが古い疑い: `https://dot.umeru.ma/install` と `/install-win` を取得してリポジトリと比べ、一致した。問題なし。
-- `dottrack` が macOS に無いという指摘: `nix/home-manager/tools/mise.nix:11` に定義がある。誤検知。
+- `dottrack` が macOS に無いという指摘: `nix/home-manager/tools/cli/mise.nix` に定義がある。誤検知。
 - `rex` と `wtt-close` のスキルが Windows に無い: Windows には Rex が無いので正しい。001 のチェックは、この 2 つを Windows では除外する。
 - `irm ... | iex` や `curl ... | sh` でインストーラを実行する方式: このリポジトリの決まった導入方法。指摘にしない。
 - `docs/public/_headers` にハードニング用のヘッダが無い: 静的なドキュメントサイトで、効果が小さい。
 - `docs/package.json` の `canvaskit-wasm` が直接は使われていない: `astro-og-canvas` の依存で、意図的に固定している可能性がある。効果が小さい。
 - `docs/nimbus.json` が記録するテンプレートの版（0.6.3）と、入っているパッケージ（0.8.x）の差: 実害が確認できない。Nimbus を上げるときに見る。
-- `AGENTS.md` 末尾の openskills のブロック: 別ツールが管理している。Copilot など、スキルを自前で読めないエージェント向けの可能性がある。
 - `home/.config/nvim/lua/plugins/example.lua`: LazyVim のひな形で、冒頭で空を返すので読み込まれない。害が無い。
 
 ## 監査していない範囲

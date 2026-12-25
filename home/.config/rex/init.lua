@@ -24,14 +24,14 @@ rex.action{
 
 rex.bind("shift+cmd+w", "wt_tab")
 
--- rex-undo is linked by Nix (nix/home-manager/tools/rex.nix).
+-- rex-undo is linked by Nix (nix/home-manager/tools/cli/rex.nix).
 pcall(require, "rex_undo")
 
--- lg and n report these through osc7577_exec (nix/home-manager/tools/rex.nix)
+-- lg and n report these through osc7577_exec (nix/home-manager/tools/cli/rex.nix)
 rex.set("resume.trust.lazygit", { command = { "lazygit" } })
 rex.set("resume.trust.nvim", { command = { "nvim", rex.match.under("~") } })
 
--- rex-pane-nav is linked by Nix (nix/home-manager/tools/rex.nix); tabs matches Workspace.tabStyle there
+-- rex-pane-nav is linked by Nix (nix/home-manager/tools/cli/rex.nix); tabs matches Workspace.tabStyle there
 local ok, err = pcall(function()
   dofile(os.getenv("HOME") .. "/.local/share/rex-pane-nav/rex/pane_nav.lua").setup{
     tabs = "vertical", split = true,
