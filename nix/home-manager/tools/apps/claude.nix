@@ -13,7 +13,6 @@ let
     "improve"
     "leaf-open"
     "magicdns-url"
-    "natural-japanese"
     "orca-cli"
     "orchestration"
     "rex"

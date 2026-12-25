@@ -10,15 +10,6 @@
       "installedAt": "2026-06-27T14:47:14.761Z",
       "updatedAt": "2026-06-27T14:47:14.761Z"
     },
-    "natural-japanese": {
-      "source": "coji/natural-japanese",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/coji/natural-japanese.git",
-      "skillPath": "skills/natural-japanese/SKILL.md",
-      "skillFolderHash": "77fce8fc457a41321ac4963065590fb91c14f781",
-      "installedAt": "2026-10-03T00:30:03.428Z",
-      "updatedAt": "2026-10-03T00:30:03.428Z"
-    },
     "orca-cli": {
       "source": "stablyai/orca",
       "sourceType": "github",
