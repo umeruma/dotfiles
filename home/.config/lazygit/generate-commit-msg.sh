@@ -18,16 +18,15 @@ fail() {
 # Generator: the prompt is appended as `-- "$PROMPT"`. Override with LAZYGIT_AI_CMD, e.g.
 #   LAZYGIT_AI_CMD='cursor-agent -p --mode ask --output-format text --trust --model composer-2.5-fast'
 # The default skips settings, MCP and session files: ~3s instead of cursor-agent's ~10s.
+# Rules come from the commit template (~/.gitmessage), with its "# " stripped.
+template=$(git config --path commit.template 2>/dev/null || true)
+[ -r "$template" ] || fail "commit.template not readable (link home/.gitmessage)"
+RULES=$(sed -e 's/^# \{0,1\}//' "$template")
 if [ -n "${LAZYGIT_AI_CMD:-}" ]; then
   read -r -a AGENT <<<"$LAZYGIT_AI_CMD"
 else
-  # Rules come from the commit template (~/.gitmessage), with its "# " stripped.
-  template=$(git config --path commit.template 2>/dev/null || true)
-  [ -r "$template" ] || fail "commit.template not readable (link home/.gitmessage)"
-  SYSTEM="You write git commit messages and output nothing else. Follow these rules exactly:
-$(sed -e 's/^# \{0,1\}//' "$template")"
   AGENT=(claude -p --model haiku --tools "" --strict-mcp-config --setting-sources "" --no-session-persistence
-    --system-prompt "$SYSTEM")
+    --system-prompt "You write git commit messages and output nothing else.")
 fi
 command -v "${AGENT[0]}" >/dev/null 2>&1 || fail "${AGENT[0]} not found (set LAZYGIT_AI_CMD to another generator)"
 
@@ -51,13 +50,9 @@ PROMPT=$(
 Write a git commit message for the STAGED changes only.
 Ignore anything not in this staged diff.
 
-Output format (exact):
-Line 1: Conventional Commits subject only
-  type(optional-scope): description
-  English, imperative ("add" not "added"), max 72 characters
-  Types: feat, fix, docs, style, refactor, perf, test, chore, ci
-Then a blank line.
-Then a short description body (1-3 sentences) explaining what and why.
+Follow these rules exactly:
+$RULES
+
 No markdown, no bullets, no code fences, no surrounding quotes.
 
 staged --stat:
