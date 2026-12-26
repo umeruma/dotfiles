@@ -16,6 +16,7 @@ applyTo: "**"
 - 置き場所は git config の `wt.basedir`（`../<repo>-wt/<branch>`）に任せる
 - Mac / Windows の GUI アプリやブラウザの操作は Cua Driver（MCP `cua-driver`、なければ `cua-driver call <tool>`）を基本使い、ベンダー内蔵の Computer Use やブラウザ拡張は使わない
 - Cua Driver では操作対象のウィンドウを必ず明示し、Chrome はセッションごとにバックグラウンドのウィンドウを 1 つ開いて終わったら閉じる
+- コミットメッセージは、会話や直近のログが日本語でも、英語の Conventional Commits（`<type>(<scope>): <description>`）で書く
 
 ## コード設計
 
