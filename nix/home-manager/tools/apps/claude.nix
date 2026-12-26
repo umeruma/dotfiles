@@ -75,6 +75,11 @@ in
           $jq --arg e "$event" --arg c "$hook" '.hooks[$e] += [{hooks: [{type: "command", command: $c, timeout: 5}]}]' "$settings" >"$tmp" && run mv "$tmp" "$settings"
         fi
       done
+      # The fullscreen renderer captures the mouse, which breaks native text selection.
+      if ! $jq -e 'has("tui")' "$settings" >/dev/null; then
+        tmp=$(mktemp)
+        $jq '.tui = "default"' "$settings" >"$tmp" && run mv "$tmp" "$settings"
+      fi
     ''
   );
 
