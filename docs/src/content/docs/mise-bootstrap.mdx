@@ -53,6 +53,8 @@ dot && mise bootstrap macos defaults status           # defaults 差分（macOS�
 dot && mise bootstrap macos defaults apply --dry-run --yes
 ```
 
+`mise bootstrap` は experimental のため、`mise.toml` で `settings.experimental = true` を有効にしている。
+
 ## What stays outside bootstrap (for now)
 
 | 対象 | 理由 |
@@ -61,9 +63,3 @@ dot && mise bootstrap macos defaults apply --dry-run --yes
 | `script/linux/Brewfile` | `brew bundle add` / `cleanup` の運用を残すため `mise run install-apps` で実行。Debian 系なら `hugo` も入れる |
 | Windows GUI アプリ | `mise.windows.toml` の `[bootstrap.packages]` に宣言するが、適用は `mise run install-apps` 経由の opt-in。ShareX 設定や Cursor CLI / herdr / Cua Driver も同時実行 |
 | Xcode CLT | `xcode-select --install` が対話式のため |
-
-## Gradual migration ideas
-
-- **Shell activation**: `mise.nix`（macOS）や `.zshrc`（Linux）の `eval "$(mise activate zsh)"` を mise 管理に移すなら `[bootstrap.mise_shell_activate]` を使う
-
-`mise bootstrap` は experimental のため、`mise.toml` で `settings.experimental = true` を有効にしている。
