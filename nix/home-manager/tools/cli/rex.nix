@@ -24,6 +24,7 @@
     "Workspace.appIcon" = "default";
     "Workspace.inactivePaneFadeMode" = "both";
     "Workspace.interfaceStyle" = "useTheme";
+    "Workspace.lastTabCloseBehavior" = "keepSession";
     "Workspace.lightThemeID" = "merino-light";
     "Workspace.paneDensity" = "comfortable";
     "Workspace.showsActivePaneBorder" = true;

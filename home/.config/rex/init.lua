@@ -1,6 +1,8 @@
 -- https://www.superlogical.com/rex/docs/customize/config
 -- Apply changes with `rex config reload`.
 
+local rex_bin = os.getenv("HOME") .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+
 -- New tab in the focused terminal's directory with `git wt ` pre-typed:
 -- type a branch name and Enter to create (or switch to) its worktree there.
 rex.action{
@@ -35,7 +37,14 @@ rex.set("resume.trust.nvim", { command = { "nvim", rex.match.under("~") } })
 local ok, err = pcall(function()
   dofile(os.getenv("HOME") .. "/.local/share/rex-pane-nav/rex/pane_nav.lua").setup{
     tabs = "vertical", split = true,
-    rex  = os.getenv("HOME") .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex",
+    rex  = rex_bin,
   }
 end)
 if not ok then rex.log("rex-pane-nav: not loaded: " .. tostring(err)) end
+
+-- rex.on does not work in this file, so keep_tab.lua runs as its own process.
+-- lockf lets one copy run; it waits because the previous server's copy may still be exiting.
+rex.exec.start(
+  { "lockf", "-s", "-t", "5", os.getenv("HOME") .. "/.local/state/rex-keep-tab.lock",
+    rex_bin, "--autostart=false", "do", os.getenv("HOME") .. "/.config/rex/keep_tab.lua", "--all" },
+  { detach = true, stdout = false, stderr = false })
