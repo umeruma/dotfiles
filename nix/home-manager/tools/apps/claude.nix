@@ -78,7 +78,7 @@ in
       # The fullscreen renderer captures the mouse, which breaks native text selection.
       if ! $jq -e 'has("tui")' "$settings" >/dev/null; then
         tmp=$(mktemp)
-        $jq '.tui = "default"' "$settings" >"$tmp" && run mv "$tmp" "$settings"
+        $jq '.tui = "fulllscreen"' "$settings" >"$tmp" && run mv "$tmp" "$settings"
       fi
     ''
   );
