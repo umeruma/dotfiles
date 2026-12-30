@@ -28,7 +28,7 @@ In **PowerShell**:
 irm https://dot.umeru.ma/install-win | iex
 ```
 
-This will clone the repository to `~/Codes/dotfiles` and set up your dotfiles.
+This will clone the repository to `~/Codes/dotfiles` and run `mise run switch` (links and apps). Use the same command for later updates.
 
 ## docs
 

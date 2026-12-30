@@ -1,250 +1,37 @@
 #Requires -Version 5.1
-<#
-.SYNOPSIS
-  Bootstrap dotfiles on Windows (PowerShell 7, mise, dotfiles deploy).
-
-.DESCRIPTION
-  Clone to ~/Codes/dotfiles, apply script/win/bootstrap.winget, then run
-  mise dotfiles apply. Install GUI apps separately with: mise run switch
-
-  Review this script before running:
-    irm https://dot.umeru.ma/install-win | iex
-#>
+# Set up dotfiles on Windows: PowerShell 7, Git and mise via winget, then clone and `mise run switch`.
+#   irm https://dot.umeru.ma/install-win | iex
 $ErrorActionPreference = 'Stop'
 
-$DotDirectory = Join-Path $HOME 'Codes/dotfiles'
-$RemoteUrl = 'https://github.com/umeruma/dotfiles.git'
-$script:Relaunched = $false
+$repo = Join-Path $HOME 'Codes\dotfiles'
 
-function Test-CommandExists {
-  param([string]$Name)
-  return $null -ne (Get-Command $Name -ErrorAction SilentlyContinue)
+if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+  Start-Process 'ms-windows-store://pdp/?ProductId=9NBLGGH4NNS1'
+  throw 'winget is required. Install "App Installer" from the Microsoft Store, then re-run this script.'
 }
 
-function Assert-WingetAvailable {
-  if (Test-CommandExists winget) {
-    return
-  }
-
-  Write-Host ''
-  Write-Host 'winget (App Installer) was not found.' -ForegroundColor Yellow
-  Write-Host 'winget is the prerequisite for this setup: Git, PowerShell 7 and mise' -ForegroundColor Yellow
-  Write-Host 'are installed automatically through winget once it is available.' -ForegroundColor Yellow
-  Write-Host ''
-  Write-Host 'Install "App Installer" from the Microsoft Store, then re-run this script.'
-  Write-Host 'Opening the Microsoft Store page...'
-
-  try {
-    Start-Process 'ms-windows-store://pdp/?ProductId=9NBLGGH4NNS1' | Out-Null
-  } catch {
-    Write-Host 'Could not open the Store automatically. Search for "App Installer" in the Microsoft Store.'
-  }
-
-  throw 'winget is required. Install App Installer from the Microsoft Store, then re-run: irm https://dot.umeru.ma/install-win | iex'
-}
-
-function Resolve-PwshPath {
-  $command = Get-Command pwsh -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($command) {
-    return $command.Source
-  }
-
-  $programFilesRoot = if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }
-  $fallbackPath = Join-Path $programFilesRoot 'PowerShell\7\pwsh.exe'
-  if (Test-Path $fallbackPath) {
-    return $fallbackPath
-  }
-
-  return $null
-}
-
-function Invoke-ScriptInPwsh {
-  param([Parameter(Mandatory)][string]$PwshPath)
-
-  $escapedDotDirectory = $DotDirectory.Replace("'", "''")
-  $escapedRemoteUrl = $RemoteUrl.Replace("'", "''")
-  $scriptText = @(
-    '$ErrorActionPreference = ''Stop'''
-    ('$DotDirectory = ''' + $escapedDotDirectory + '''')
-    ('$RemoteUrl = ''' + $escapedRemoteUrl + '''')
-    '$script:Relaunched = $false'
-    "function Test-CommandExists {`n$(${function:Test-CommandExists}.ToString())`n}"
-    "function Assert-WingetAvailable {`n$(${function:Assert-WingetAvailable}.ToString())`n}"
-    "function Resolve-PwshPath {`n$(${function:Resolve-PwshPath}.ToString())`n}"
-    "function Invoke-ScriptInPwsh {`n$(${function:Invoke-ScriptInPwsh}.ToString())`n}"
-    "function Ensure-PowerShell7 {`n$(${function:Ensure-PowerShell7}.ToString())`n}"
-    "function Ensure-Repository {`n$(${function:Ensure-Repository}.ToString())`n}"
-    "function Invoke-BootstrapWinget {`n$(${function:Invoke-BootstrapWinget}.ToString())`n}"
-    "function Write-DeveloperModeWarningIfNeeded {`n$(${function:Write-DeveloperModeWarningIfNeeded}.ToString())`n}"
-    "function Invoke-Deploy {`n$(${function:Invoke-Deploy}.ToString())`n}"
-    "function Invoke-Main {`n$(${function:Invoke-Main}.ToString())`n}"
-    'Invoke-Main'
-  ) -join "`n`n"
-
-  $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($scriptText))
-  & $PwshPath -NoProfile -EncodedCommand $encoded
-  if ($LASTEXITCODE -ne 0) {
-    throw "dotfiles bootstrap (PowerShell 7) failed with exit code $LASTEXITCODE"
+$tools = [ordered]@{ pwsh = 'Microsoft.PowerShell'; git = 'Git.Git'; mise = 'jdx.mise' }
+foreach ($command in $tools.Keys) {
+  if (Get-Command $command -ErrorAction SilentlyContinue) { continue }
+  winget install --id $tools[$command] --exact --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity
+  $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+  if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
+    throw "$command was not found after installing $($tools[$command]). Open a new terminal and re-run this script."
   }
 }
 
-function Ensure-PowerShell7 {
-  if ($PSVersionTable.PSVersion.Major -ge 7) {
-    return
-  }
+if (Test-Path $repo) {
+  git -C $repo pull origin main
+} else {
+  git clone --filter=blob:none --depth 1 https://github.com/umeruma/dotfiles.git $repo
+}
+if ($LASTEXITCODE -ne 0) { throw 'git failed' }
 
-  $pwshPath = Resolve-PwshPath
-  if (-not $pwshPath) {
-    if (-not (Test-CommandExists winget)) {
-      throw 'PowerShell 7 is required. Install winget and Microsoft.PowerShell, then re-run this script.'
-    }
-
-    Write-Host 'Installing PowerShell 7...'
-    & winget install --id Microsoft.PowerShell --exact --accept-package-agreements --accept-source-agreements --disable-interactivity
-    if ($LASTEXITCODE -ne 0) {
-      throw "winget install Microsoft.PowerShell failed (exit $LASTEXITCODE)"
-    }
-
-    $pwshPath = Resolve-PwshPath
-  }
-
-  if (-not $pwshPath) {
-    throw 'PowerShell 7 was installed but pwsh was not found on PATH or in the default install location.'
-  }
-
-  Write-Host 'Re-launching with pwsh...'
-  Invoke-ScriptInPwsh -PwshPath $pwshPath
-  $script:Relaunched = $true
+$devMode = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -ErrorAction SilentlyContinue
+if ($devMode.AllowDevelopmentWithoutDevLicense -ne 1) {
+  Write-Warning 'Developer Mode is off, so mise copies files instead of linking them. Turn it on: Settings -> System -> For developers'
 }
 
-function Ensure-Repository {
-  $parent = Split-Path -Parent $DotDirectory
-  if (-not (Test-Path $parent)) {
-    New-Item -ItemType Directory -Force -Path $parent | Out-Null
-  }
-
-  if (Test-Path $DotDirectory) {
-    Write-Host "DOTFILES already installed at $DotDirectory"
-    if (-not (Test-CommandExists git)) {
-      throw 'git is required to update dotfiles'
-    }
-    Set-Location $DotDirectory
-    Write-Host 'Pulling latest changes...'
-    & git pull origin main
-    if ($LASTEXITCODE -ne 0) {
-      throw 'git pull failed'
-    }
-    return
-  }
-
-  if (-not (Test-CommandExists git)) {
-    if (Test-CommandExists winget) {
-      Write-Host 'Installing Git for Windows...'
-      & winget install --id Git.Git --exact --accept-package-agreements --accept-source-agreements --disable-interactivity
-      if ($LASTEXITCODE -ne 0) {
-        throw "winget install Git.Git failed (exit $LASTEXITCODE)"
-      }
-      $env:Path = [System.Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [System.Environment]::GetEnvironmentVariable('Path', 'User')
-    } else {
-      throw 'git is required to clone dotfiles'
-    }
-  }
-
-  Write-Host "Cloning dotfiles to $DotDirectory..."
-  & git clone --filter=blob:none --depth 1 $RemoteUrl $DotDirectory
-  if ($LASTEXITCODE -ne 0) {
-    throw 'git clone failed'
-  }
-}
-
-function Invoke-BootstrapWinget {
-  param([string]$RepoRoot)
-
-  $config = Join-Path $RepoRoot 'script/win/bootstrap.winget'
-  if (-not (Test-Path $config)) {
-    throw "Bootstrap configuration not found: $config"
-  }
-
-  if (-not (Test-CommandExists winget)) {
-    throw 'winget is required. Install App Installer from the Microsoft Store.'
-  }
-
-  Write-Host "Applying bootstrap packages ($config)..."
-  & winget configure -f $config --accept-configuration-agreements --disable-interactivity
-  if ($LASTEXITCODE -ne 0) {
-    throw "winget configure failed (exit $LASTEXITCODE)"
-  }
-
-  $machinePath = [System.Environment]::GetEnvironmentVariable('Path', 'Machine')
-  $userPath = [System.Environment]::GetEnvironmentVariable('Path', 'User')
-  $env:Path = "$machinePath;$userPath"
-}
-
-function Write-DeveloperModeWarningIfNeeded {
-  try {
-    $key = Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -Name 'AllowDevelopmentWithoutDevLicense' -ErrorAction Stop
-    if ($key.AllowDevelopmentWithoutDevLicense -eq 1) {
-      return
-    }
-  } catch {
-    # ignore
-  }
-
-  Write-Warning @"
-Developer Mode may not be enabled. Without it, mise dotfiles apply silently
-copies instead of creating symlinks, so edits made in your home directory will
-not flow back into the repo. Enable it:
-  Settings -> System -> For developers -> Developer Mode
-"@
-}
-
-function Invoke-Deploy {
-  param([string]$RepoRoot)
-
-  Set-Location $RepoRoot
-  $env:DOTFILES = $RepoRoot
-
-  if (-not (Test-CommandExists mise)) {
-    throw 'mise not found on PATH after bootstrap. Open a new terminal or log out/in, then run: mise dotfiles apply'
-  }
-
-  Write-Host 'Running mise dotfiles apply...'
-  & mise dotfiles apply -y
-  if ($LASTEXITCODE -ne 0) {
-    throw "mise dotfiles apply failed (exit $LASTEXITCODE)"
-  }
-}
-
-function Invoke-Main {
-  Assert-WingetAvailable
-  Ensure-PowerShell7
-  if ($script:Relaunched) {
-    return
-  }
-
-  Write-Host ''
-  Write-Host 'Start to setup DOTFILES (Windows)'
-  Write-Host ''
-
-  Ensure-Repository
-  Set-Location $DotDirectory
-
-  Invoke-BootstrapWinget -RepoRoot $DotDirectory
-  Write-DeveloperModeWarningIfNeeded
-  Invoke-Deploy -RepoRoot $DotDirectory
-
-  Write-Host ''
-  Write-Host '============================================================' -ForegroundColor Green
-  Write-Host '  DOTFILES setup complete!' -ForegroundColor Green
-  Write-Host '============================================================' -ForegroundColor Green
-  Write-Host ''
-  Write-Host '  NEXT STEP - install your GUI apps:' -ForegroundColor Cyan
-  Write-Host ''
-  Write-Host '      cd $env:DOTFILES; mise run switch' -ForegroundColor White
-  Write-Host ''
-  Write-Host '  (Open a new PowerShell 7 window and run "mise doctor" to verify.)'
-  Write-Host '============================================================' -ForegroundColor Green
-  Write-Host ''
-}
-
-Invoke-Main
+Set-Location $repo
+mise run switch
+if ($LASTEXITCODE -ne 0) { throw "Setup did not finish. Retry with: cd $repo; mise run switch" }
