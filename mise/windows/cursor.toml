@@ -4,4 +4,5 @@
 [tasks."install:cursor-cli"]
 hide = true
 description = "Install Cursor CLI (official installer)"
+dir = "~/Codes/dotfiles"
 run = "pwsh -NoProfile -File script/win/install-cursor-cli.ps1"

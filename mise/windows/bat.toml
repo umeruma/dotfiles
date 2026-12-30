@@ -3,7 +3,7 @@
 
 [dotfiles]
 # bat on Windows uses %APPDATA%\bat (not ~/.config/bat).
-"~/AppData/Roaming/bat/themes/cendre.tmTheme" = { source = "../../extras/bat/cendre.tmTheme", mode = "symlink" }
+"~/AppData/Roaming/bat/themes/cendre.tmTheme" = { source = "~/Codes/dotfiles/extras/bat/cendre.tmTheme", mode = "symlink" }
 
 [tasks."install:bat-theme"]
 hide = true

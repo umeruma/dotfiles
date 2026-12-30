@@ -1,2 +1,2 @@
 [dotfiles]
-"~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1" = { source = "../../home-win/Documents/PowerShell/Microsoft.PowerShell_profile.ps1", mode = "symlink" }
+"~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1" = { source = "~/Codes/dotfiles/home-win/Documents/PowerShell/Microsoft.PowerShell_profile.ps1", mode = "symlink" }

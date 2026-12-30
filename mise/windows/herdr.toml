@@ -1,8 +1,9 @@
 [dotfiles]
 # herdr defaults to %APPDATA%\herdr on Windows (not ~/.config).
-"~/AppData/Roaming/herdr/config.toml" = { source = "../../home-win/.config/herdr/config.toml", mode = "symlink" }
+"~/AppData/Roaming/herdr/config.toml" = { source = "~/Codes/dotfiles/home-win/.config/herdr/config.toml", mode = "symlink" }
 
 [tasks."install:herdr"]
 hide = true
 description = "Install herdr (official installer)"
+dir = "~/Codes/dotfiles"
 run = "pwsh -NoProfile -File script/win/install-herdr.ps1"

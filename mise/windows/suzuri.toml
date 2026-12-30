@@ -1,7 +1,8 @@
 [dotfiles]
-"~/AppData/Roaming/Suzuri/settings.json" = { source = "../../home/.config/suzuri/settings.json", mode = "symlink" }
+"~/AppData/Roaming/Suzuri/settings.json" = { source = "~/Codes/dotfiles/home/.config/suzuri/settings.json", mode = "symlink" }
 
 [tasks."install:suzuri"]
 hide = true
 description = "Install Suzuri (GitHub release installer)"
+dir = "~/Codes/dotfiles"
 run = "pwsh -NoProfile -File script/win/install-suzuri.ps1"

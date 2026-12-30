@@ -1,6 +1,8 @@
 # Loaded on Windows only (merged with mise.toml).
-# Apps, with their own links and tasks, are one file each in mise/windows/<tool>.toml, read through
-# the mise/conf.d link. Rename one to .<tool>.toml to turn it off. Link sources there are relative to that folder.
+# Apps, with their own links and tasks, are one file each in mise/windows/<tool>.toml. mise reads them
+# as global config through ~/.config/mise/conf.d, a link to that folder ([dotfiles] below). Rename one to
+# .<tool>.toml to turn it off. Link sources there start with ~/Codes/dotfiles/, and tasks that run a script
+# of this repo set dir to it: Windows resolves ../ before following the link, and a global task starts in ~.
 # Needs mise >= 2026.9.3, which added winget as a bootstrap package manager.
 
 # Windows-side [dotfiles]. The shared block at the end lists the same files as
@@ -12,6 +14,7 @@
 
 [dotfiles]
 "~/.config/mise/config.toml" = { source = "home-win/.config/mise/config.toml", mode = "symlink" }
+"~/.config/mise/conf.d" = { source = "mise/windows", mode = "symlink" }
 
 # Shared with mise.linux.toml
 # AI agents — single source of truth: home/.agents.
@@ -51,7 +54,6 @@
 [tasks.apply]
 description = "Link dotfiles and install apps declared in mise/windows"
 run = [
-  'if not exist mise\conf.d mklink /J mise\conf.d mise\windows',
   "mise dotfiles apply -y",
   "mise bootstrap packages apply -y",
   # Hidden install:<tool> tasks in mise/windows, for what is not on winget

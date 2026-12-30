@@ -9,4 +9,4 @@
 
 [dotfiles]
 # Windows config dir is %LOCALAPPDATA%\nvim (same tree as Unix).
-"~/AppData/Local/nvim" = { source = "../../home/.config/nvim", mode = "symlink" }
+"~/AppData/Local/nvim" = { source = "~/Codes/dotfiles/home/.config/nvim", mode = "symlink" }

@@ -87,9 +87,9 @@ mise run clean         # リポジトリ向きのリンク / ジャンクショ�
 
 ## Install applications
 
-macOS の `tools/` と同じく、1 ツール 1 ファイルで [`mise/windows/<tool>.toml`](https://github.com/umeruma/dotfiles/tree/main/mise/windows) にアプリ・固有のリンク・タスクをまとめている。
+macOS の `mise/macos/` と同じく、1 ツール 1 ファイルで [`mise/windows/<tool>.toml`](https://github.com/umeruma/dotfiles/tree/main/mise/windows) にアプリ・固有のリンク・タスクをまとめている。
 
-mise が読むのは `mise/conf.d` だけなので、`mise/windows` へのジャンクション（git 管理外）を `mise run apply` が作る。リンクがないと、ツールの宣言はエラーなしで読み飛ばされる。
+mise はこのフォルダを `~/.config/mise/conf.d` 経由のグローバル設定として読む。リンクは `mise.windows.toml` の `[dotfiles]` にあり、`mise run apply` が張る。リンクがないと、ツールの宣言はエラーなしで読み飛ばされる。
 
 アプリは `mise run apply` で入る。winget にない次のツールは公式インストーラを使う:
 
@@ -103,7 +103,9 @@ mise が読むのは `mise/conf.d` だけなので、`mise/windows` へのジャ
 - 外してもアプリとリンクは PC に残る
   - アプリは `winget uninstall --id <id>` で消す（`mise bootstrap packages prune` は winget 非対応）
   - リンクは `mise run clean` のあと `mise dotfiles apply -y`
-- `[dotfiles]` の `source` は `mise/windows` からの相対パス（`../../home-win/...`）で書く
+- `[dotfiles]` の `source` は `~/Codes/dotfiles/home-win/...` のように `~/Codes/dotfiles/` から書く
+  - Windows は `../` をリンクをたどる前に解決するので、`conf.d` 越しの相対パスは届かない
+- リポジトリのスクリプトを呼ぶタスクには `dir = "~/Codes/dotfiles"` を付ける（グローバル設定のタスクは `~` で始まるため）
 - winget にないものは `[tasks."install:<tool>"]`（`hide = true`）を書けば `apply` が拾う
 
 LazyVim 周辺:

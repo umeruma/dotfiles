@@ -2,7 +2,7 @@
 "winget:jtroo.kanata_gui" = "latest"
 
 [dotfiles]
-"~/Documents/kanata/kanata.kbd" = { source = "../../home-win/Documents/kanata/kanata.kbd", mode = "symlink" }
+"~/Documents/kanata/kanata.kbd" = { source = "~/Codes/dotfiles/home-win/Documents/kanata/kanata.kbd", mode = "symlink" }
 
 # Elevated so it also sees keys in admin (UAC) windows and a Win key held there is never left stuck
 [tasks."setup:kanata"]

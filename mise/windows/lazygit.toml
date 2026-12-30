@@ -3,5 +3,5 @@
 
 [dotfiles]
 # lazygit defaults to %LOCALAPPDATA%\lazygit on Windows (not ~/.config).
-"~/AppData/Local/lazygit/config.yml" = { source = "../../home-win/.config/lazygit/config.yml", mode = "symlink" }
-"~/AppData/Local/lazygit/generate-commit-msg.ps1" = { source = "../../home-win/.config/lazygit/generate-commit-msg.ps1", mode = "symlink" }
+"~/AppData/Local/lazygit/config.yml" = { source = "~/Codes/dotfiles/home-win/.config/lazygit/config.yml", mode = "symlink" }
+"~/AppData/Local/lazygit/generate-commit-msg.ps1" = { source = "~/Codes/dotfiles/home-win/.config/lazygit/generate-commit-msg.ps1", mode = "symlink" }
