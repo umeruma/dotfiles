@@ -82,6 +82,10 @@
 description = "Link dotfiles and install apps (mise dotfiles apply + install-apps)"
 run = ["mise dotfiles apply -y", "mise run install-apps"]
 
+[tasks.check]
+description = "Check dotfiles consistency (link sources, skill lists, shell syntax, flake)"
+run = "zsh script/unix/check.zsh"
+
 [tasks.list]
 description = "Show dotfiles to link"
 run = "mise dotfiles status"

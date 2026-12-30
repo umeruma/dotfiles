@@ -21,6 +21,10 @@ flag "-u --upgrade" help="Write the updated flake.lock"
 '''
 run = "zsh script/macos/outdated.zsh"
 
+[tasks.check]
+description = "Check dotfiles consistency (link sources, skill lists, shell syntax, flake)"
+run = "zsh script/unix/check.zsh"
+
 [bootstrap.macos.dock]
 autohide = true
 show_recents = false
