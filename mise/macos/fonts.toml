@@ -1,0 +1,7 @@
+# Fonts for Ghostty and Rex.
+# Moralerspace (SIL OFL): Ghostty uses Neon.
+# UDEV Gothic (SIL OFL): Rex uses it because Moralerspace draws ⌘ two cells
+# wide while Claude Code lays it out in one; avoid its JPDOC variant.
+[bootstrap.packages]
+"brew-cask:font-moralerspace" = "latest"
+"brew-cask:font-udev-gothic" = "latest"

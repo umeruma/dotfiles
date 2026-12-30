@@ -1,0 +1,4 @@
+# https://github.com/k1LoW/git-wt
+[bootstrap.packages]
+"brew:k1low/tap/git-wt" = "latest"
+"brew:fzy" = "latest" # wt / wr pick with it

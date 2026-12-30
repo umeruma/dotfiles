@@ -1,32 +1,65 @@
 # Loaded on macOS only (merged with mise.toml).
 
-# Apply flake.nix (nix-darwin + home-manager + Homebrew casks / App Store).
-# nix-darwin comes from flake.lock, so this also works before darwin-rebuild
-# is installed. Root: nix-darwin activates system files.
+# Apps and tools, with their own links, settings and tasks, are one file each
+# in mise/macos/<tool>.toml. One that also needs zsh functions or init is a
+# folder: mise/macos/<tool>/mise.toml and <tool>.zsh.
+# mise reads them as global config through home/.config/mise/conf.d, a link to
+# that folder, so their [shell_alias] and [tools] apply in every directory.
+# Rename one to .<tool>.toml (.<tool> for a folder) to turn it off. Link
+# sources are relative to the toml's own folder.
+
+[dotfiles]
+# ~/.config links to home/.config as a whole, so tools keep writing their
+# config there; their state and credentials are ignored by
+# home/.config/.gitignore. Declared here, not in mise/macos: that folder is
+# only read through this link.
+"~/.config" = { source = "home/.config", mode = "symlink" }
+
+# Each step skips what is already done. Separate commands, so the ones after
+# the first read mise/macos through the ~/.config link it makes.
 [tasks.apply]
-description = "Apply flake.nix (packages, apps, zsh) with darwin-rebuild"
-# Nobody at the Mac (no keyboard / mouse input for 15s) means a remote
-# terminal: authenticate by password first, as Touch ID would block there.
+description = "Link dotfiles, install apps and tools, apply settings declared in mise/macos"
+env = { DOTFILES = "{{config_root}}" }
 run = [
-  "if [ \"$(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print int($NF/1e9); exit}')\" -gt 15 ]; then sudo /usr/bin/true; fi",
-  "sudo -H env NIX_CONFIG='warn-dirty = false' /nix/var/nix/profiles/default/bin/nix run --inputs-from . nix-darwin#darwin-rebuild -- switch --flake .#AME",
+  "mise dotfiles apply -y",
+  "mise bootstrap packages apply -y",
+  "mise bootstrap files apply -y",
+  "mise bootstrap repos apply",
+  "mise bootstrap macos defaults apply -y",
+  "mise install",
+  # Hidden install:<tool> tasks in mise/macos
+  "mise run -j 1 install:*",
 ]
 
-# Like `ncu`: list what a flake.lock bump would change; -u writes flake.lock.
+# Hidden setup:<tool> tasks in mise/macos; one can be run alone (mise run setup:power)
+[tasks.setup]
+description = "One-time machine setup after the first apply (power settings, password-only sudo rule)"
+run = "mise run -j 1 -c setup:*"
+
+[tasks.list]
+description = "Show dotfiles to link"
+run = "mise dotfiles status"
+
+# brew and cask packages are not pinned; [tools] are, by their version in mise/macos.
 [tasks.outdated]
-description = "Show Nix packages a flake.lock update would change (-u to write it)"
+description = "Show packages with a newer version (-u to upgrade them)"
 usage = '''
-arg "[inputs]" var=#true help="Flake inputs to update (default: pick with fzf, or all without a TTY)"
-flag "-u --upgrade" help="Write the updated flake.lock"
+flag "-u --upgrade" help="Upgrade Homebrew, App Store and unpinned mise packages"
 '''
-run = "zsh script/macos/outdated.zsh"
+run = '''
+if [ "${usage_upgrade:-false}" = true ]; then
+  mise bootstrap packages upgrade -y && mise upgrade
+else
+  brew update --quiet && brew outdated; mas outdated; mise outdated
+fi
+'''
 
 [tasks.theme]
 description = "Install cendre theme (Terminal.app + bat cache for delta)"
 run = "zsh script/unix/theme.zsh"
 
 [tasks.check]
-description = "Check dotfiles consistency (link sources, skill lists, shell syntax, flake)"
+description = "Check dotfiles consistency (link sources, skill lists, shell syntax)"
 run = "zsh script/unix/check.zsh"
 
 [bootstrap.macos.dock]

@@ -1,0 +1,8 @@
+# Stay reachable for Sill over Tailscale while on AC
+[tasks."setup:power"]
+hide = true
+description = "Never sleep on AC, and restart after a power failure where the Mac supports it (sudo)"
+run = '''
+sudo pmset -c sleep 0
+if pmset -g cap | grep -q autorestart; then sudo pmset -a autorestart 1; fi
+'''

@@ -1,0 +1,16 @@
+# https://opencode.ai
+[tools]
+opencode = "latest"
+
+[shell_alias]
+o = "opencode"
+
+[dotfiles]
+# ~/.config/opencode is runtime state (plugins, node_modules), except tui.json
+# and the TUI plugin it loads, which lets Rex bring the shown session back
+# after a restart.
+"~/.config/.gitignore/opencode" = { block = """
+opencode/*
+!opencode/tui.json
+!opencode/tui-plugins
+""" }

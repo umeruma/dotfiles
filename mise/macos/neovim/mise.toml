@@ -1,0 +1,8 @@
+# LazyVim (config: ~/.config/nvim, via the ~/.config link).
+# ripgrep / fd / tree-sitter are LazyVim requirements.
+# EDITOR / VISUAL are set in home/.zshenv.
+[bootstrap.packages]
+"brew:neovim" = "latest"
+"brew:ripgrep" = "latest"
+"brew:fd" = "latest"
+"brew:tree-sitter-cli" = "latest"

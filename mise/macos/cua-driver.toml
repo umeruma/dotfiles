@@ -1,0 +1,24 @@
+# Cua Driver (https://cua.ai/cua-driver): background GUI control for agents
+# through the macOS Accessibility API, shared by every agent on this Mac.
+# Its skill is not installed: the MCP server serves it as resources and get_guide.
+[bootstrap.packages]
+"brew-cask:cuadriver" = "latest"
+
+[dotfiles]
+"~/.cursor/mcp.json" = { source = "../../home/.cursor/mcp.json", mode = "symlink" }
+
+# ~/.claude.json and agy's mcp_config.json are the tools' own, so this only adds what is missing.
+# The cask's app binary is registered, so GUI-launched agents need no Homebrew PATH.
+[tasks."install:cua-driver"]
+hide = true
+description = "Register Cua Driver's MCP server with Claude Code and agy, and turn its telemetry off"
+run = '''
+bin=/Applications/CuaDriver.app/Contents/MacOS/cua-driver
+"$DOTFILES/script/macos/claude-add.zsh" mcp cua-driver -- "$bin" mcp
+if command -v agy >/dev/null && ! jq -e '.mcpServers // {} | has("cua-driver")' ~/.gemini/config/mcp_config.json >/dev/null 2>&1; then
+  agy mcp add cua-driver "$bin" mcp || echo "agy: mcp add cua-driver failed" >&2
+fi
+if [ -x "$bin" ] && ! "$bin" telemetry status 2>/dev/null | grep -q '^Telemetry: disabled'; then
+  "$bin" telemetry disable >/dev/null || echo "cua-driver: telemetry disable failed" >&2
+fi
+'''

@@ -14,6 +14,7 @@ export LANG=en_US.UTF-8
 export EDITOR=nvim
 export VISUAL="$EDITOR"
 export READNULLCMD="less"
+export XDG_CONFIG_HOME="$HOME/.config"
 
 # bat: use the terminal's 16 colours (cendre); colour man pages (omarchy envs)
 export BAT_THEME=ansi
@@ -34,6 +35,8 @@ dotfiles_path=(
   /opt/homebrew/sbin(N-/)
   "$HOME/.local/bin"
   "$DOTFILES/bin"(N-/)
+  # mise [tools] for shells without `mise activate` (agents, GUI apps)
+  "$HOME/.local/share/mise/shims"(N-/)
 )
 path=($dotfiles_path $path)
 

@@ -1,0 +1,3 @@
+# App Store: the direct build (cask too) installs an auto-update daemon
+[bootstrap.packages]
+"mas:803453959" = "latest"

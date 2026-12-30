@@ -23,10 +23,10 @@ macOS / Windows とも `mise run apply` で入れる:
 
 - `neovim` / `ripgrep` / `fd` / `lazygit`
 - `herdr`: Windows のみ
-- `git-delta`: macOS は Nix、Windows は `winget:dandavison.delta`
+- `git-delta`: macOS は Homebrew、Windows は `winget:dandavison.delta`
   - テーマは [cendre](https://cendretheme.com/) hard（`~/.config/delta/cendre.gitconfig` + bat）
 - `bat`: delta の `syntax-theme = cendre` 用（キャッシュは Windows では `mise run apply`、ほかは `mise run theme` が作り直す）
-- `tree-sitter`: macOS は Nix の `pkgs.tree-sitter`
+- `tree-sitter`: macOS は Homebrew の `tree-sitter-cli`
   - Windows は winget にないため、ビルド済みパーサーか `winget:BrechtSanders.WinLibs.POSIX.UCRT` でコンパイル
 - `crit` / `revdiff` / `leaf`
 
@@ -38,13 +38,13 @@ Web ページレビュー（`dev-crit`）に使う。revdiff は Web 非対応�
 
 - Claude Code の `/crit` スキルはプラグインではなく `crit install --force claude-code` で `~/.claude/skills/` に入れる
 - プラグインのプラン表示フックが leaf 方針と競合するため
-- `crit.nix` の activation が `apply` ごとに更新する
+- `crit.toml` の `install:crit` タスクが `apply` ごとに更新する
 
 ### revdiff
 
 プラグインで入れる（`/revdiff main` 等）。プラン表示用の `revdiff-planning` は入れない。
 
-- `revdiff.nix` の `my.claudePlugins` で入っていなければ `apply` 時に自動で入る（消すときは `claude plugin uninstall`）
+- `revdiff.toml` の `install:revdiff` タスクで、入っていなければ `apply` 時に自動で入る（消すときは `claude plugin uninstall`）
 - プラグイン本体は Rex 未対応のため、自作ランチャー（`home/.claude/revdiff/launch-revdiff.sh`）を `~/.claude/plugins/data/revdiff-revdiff/scripts/launch-revdiff.sh` にリンクしている
 - Rex 内ではフロートペイン（不可ならズーム）で開き、終了時にエージェントペインへフォーカスを戻す
 
@@ -52,11 +52,11 @@ Web ページレビュー（`dev-crit`）に使う。revdiff は Web 非対応�
 
 `leaf diff` で行コメントを Rex のエージェントペインへ送り、`leaf open <file>` で Markdown や PDF を読む。
 
-- Rex 内では `leaf.nix` の zsh 関数がフロートペインで開く（出力だけのサブコマンドは今のペインで動く）
+- Rex 内では `leaf/leaf.zsh` の zsh 関数がフロートペインで開く（出力だけのサブコマンドは今のペインで動く）
 - エージェントが書いた md は `leaf-open` スキルで開く
   - Claude Code 以外でも同じように動かすためフックではなくスキルにした
   - コメント保存機能はないので、修正点は返信で指示する
-- `leaf rex install` は `home/.config/rex/init.lua` に Nix store パスを直書きするため使っていない
+- `leaf rex install` は `home/.config/rex/init.lua` にバイナリのパスを直書きするため使っていない
 
 ## Rex Program Resume (OSC 7577)
 
@@ -64,18 +64,18 @@ Rex 再起動時に開いていたセッションを復元するための仕組�
 
 - **Claude Code**
   - 未対応のため `home/.claude/hooks/osc7577-resume.sh` が `SessionStart` ごとに `claude --resume <session_id>` を送り、`/exit` 時だけクリアする
-  - `claude.nix` が `apply` 時に `~/.claude/settings.json` へ hook を追記する（外すときは手動削除）
+  - `claude.toml` の `install:claude` タスクが `apply` 時に `~/.claude/settings.json` へ hook を追記する（外すときは手動削除）
 - **opencode**
   - 1.19 時点で未対応のため、`home/.config/opencode/tui.json` の TUI プラグイン `tui-plugins/osc7577-resume.ts` が 1 秒ごとにセッションを確認して `opencode --session <id>` を送る
 - **lazygit (`lg`) / nvim (`n`)**
-  - `rex.nix` の `osc7577_exec` 経由で起動する（`n` は絶対パスに変換）
+  - `rex/rex.zsh` の `osc7577_exec` 経由で起動する（`n` は絶対パスに変換）
   - `home/.config/rex/init.lua` の `resume.trust.lazygit` / `resume.trust.nvim`（`~` 配下のみ許可）で信頼ルールを定義（[Resume rules](https://www.superlogical.com/rex/docs/customize/resume-rules)）
 
 本体対応の確認と撤去:
 
 - バイナリ内の `OSC7577` 文字列で確認する
   - `strings "$(dirname "$(readlink -f "$(which claude)")")/.claude-wrapped" | grep -c OSC7577`（opencode は `.opencode-wrapped`）
-- 対応後は Claude Code の hook・`claude.nix`・`settings.json`、opencode の `tui-plugins/`・`tui.json` の `plugin` を消す
+- 対応後は Claude Code の hook・`claude.toml`・`settings.json`、opencode の `tui-plugins/`・`tui.json` の `plugin` を消す
 - 両方送っても後勝ちなので、消し忘れても壊れない
 
 ## Setup
@@ -114,7 +114,7 @@ lazygit / lg # Git TUI（Files で A = AI コミットメッセージ）
 - diff は [delta](https://github.com/dandavison/delta) + [cendre](https://cendretheme.com/) hard（`.gitconfig` から `~/.config/delta/cendre.gitconfig` を include）
   - 行番号クリックでエディタへジャンプ、`|` で renderer 切替
 - `n` / `lg` の定義元
-  - macOS: `nix/home-manager/tools/cli/{neovim,lazygit}.nix`
+  - macOS: `mise/macos/neovim/mise.toml` と `mise/macos/lazygit.toml`
   - Linux: `home/.zshrc`
   - Windows: PowerShell プロファイル（`hr` は Windows のみ）
 - LazyVim プラグイン追加は `home/.config/nvim/lua/plugins/` に `.lua` を置き（雛形は `example.lua`）、`lazy-lock.json` ごとコミットする

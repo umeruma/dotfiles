@@ -1,0 +1,8 @@
+# Terminal reader for PDFs, markdown and articles, and a diff reviewer that
+# sends line comments to the agent pane in Rex
+# (https://github.com/DeepanshuMishraa/leaf); the release binary.
+# `leaf rex install` is not run: it writes this binary's path into
+# home/.config/rex/init.lua.
+[tools]
+# Later releases also ship leaf-core-*, which the asset autodetection could pick
+"github:DeepanshuMishraa/leaf" = { version = "0.15.2", asset_pattern = "leaf-aarch64-apple-darwin.tar.gz" }

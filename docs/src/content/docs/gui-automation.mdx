@@ -15,10 +15,10 @@ Cua Driver はアクセシビリティ API でウィンドウ単位に操作す�
 
 | 項目 | 場所 |
 | --- | --- |
-| cask `cuadriver` | [`nix/home-manager/tools/apps/cua-driver.nix`](https://github.com/umeruma/dotfiles/blob/main/nix/home-manager/tools/apps/cua-driver.nix) |
+| cask `cuadriver` | [`mise/macos/cua-driver.toml`](https://github.com/umeruma/dotfiles/blob/main/mise/macos/cua-driver.toml) |
 | Claude Code / agy の MCP 登録 | 同上。`apply` 時に未登録なら `claude mcp add` / `agy mcp add` |
 | Cursor の MCP 設定 | [`home/.cursor/mcp.json`](https://github.com/umeruma/dotfiles/blob/main/home/.cursor/mcp.json) を `~/.cursor/mcp.json` にリンク |
-| テレメトリー無効化 | `cua-driver.nix`。`apply` 時にオンなら `cua-driver telemetry disable` |
+| テレメトリー無効化 | `cua-driver.toml` の `install:cua-driver` タスク。`apply` 時にオンなら `cua-driver telemetry disable` |
 | エージェント指示 | [`home/.agents/instructions/global.instructions.md`](https://github.com/umeruma/dotfiles/blob/main/home/.agents/instructions/global.instructions.md) |
 
 - MCP コマンドは `/Applications/CuaDriver.app/Contents/MacOS/cua-driver` の絶対パスで書く
@@ -31,7 +31,7 @@ Cua Driver はアクセシビリティ API でウィンドウ単位に操作す�
 
 1. `mise run apply` を実行する
    - 初回は cask が入る前にテレメトリー無効化が素通りする場合があるので、そのときはもう一度実行する
-2. `cua-driver permissions grant` でアクセシビリティと画面収録を許可する（OS 管理のため Nix 対象外）
+2. `cua-driver permissions grant` でアクセシビリティと画面収録を許可する（OS 管理のため dotfiles 対象外）
 3. `cua-driver doctor` で確認し、各エージェントを再起動する
 
 ## Windows
@@ -83,7 +83,7 @@ rex -S yama-rex run -- claude "https://stg.example.com を Chrome / Edge / Firef
 
 ## 外すとき
 
-`cua-driver.nix` と `home/.cursor/mcp.json` を消して `apply` したあと、残りを手動削除する。
+`cua-driver.toml` と `home/.cursor/mcp.json` を消したあと、残りを手動削除する。
 
 - `brew uninstall --cask cuadriver`
 - `claude mcp remove -s user cua-driver`

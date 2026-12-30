@@ -1,0 +1,11 @@
+# Suzuri (https://suzuri.ai): a Zed fork for writing. Not in Homebrew, so
+# this installs the release DMG. Bump version and sha256 together.
+# Config: home/.config/suzuri (via the ~/.config link)
+[bootstrap.packages."macos-app:suzuri"]
+version = "0.8.2"
+url = "https://github.com/harrywang/suzuri/releases/download/suzuri-v{{version}}/suzuri-aarch64.dmg"
+sha256 = "6c8fa0e28bca840ad698afc43f87f23034fa898f26eb98e2edb4572dfabdab21"
+artifact = "Suzuri.app"
+
+[dotfiles]
+"~/.config/.gitignore/suzuri" = { block = "suzuri/prompts\n" }

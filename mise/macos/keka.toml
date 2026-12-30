@@ -1,0 +1,5 @@
+[bootstrap.packages]
+"brew-cask:keka" = "latest"
+
+[shell_alias]
+keka = "/Applications/Keka.app/Contents/MacOS/Keka --cli"

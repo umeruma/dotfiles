@@ -13,7 +13,7 @@ sidebar:
 
 1. `~/Codes/dotfiles` に clone（すでにあれば `git pull origin main`）
 2. macOS は `script/macos/init.sh` で Xcode Command Line Tools を入れる
-3. Linux は `install-apps` 用に Homebrew を入れる。macOS は Nix を入れ、Homebrew は nix-homebrew に任せる
+3. Homebrew を入れる（macOS は `mise/macos` のパッケージ用、Linux は `install-apps` 用）
 4. `curl https://mise.run | sh` で mise を入れる
 5. `mise trust` と `mise bootstrap --yes --update` を実行
 
@@ -22,15 +22,15 @@ sidebar:
 - [`.miserc.toml`](https://github.com/umeruma/dotfiles/blob/main/.miserc.toml) — `auto_env = true` で OS 別設定を読み込み
 - [`mise.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.toml) — 共通の bootstrap 設定とタスク
 - [`mise.linux.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.linux.toml) / [`mise.macos.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.macos.toml) / [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml) — OS 別設定
-- [`flake.nix`](https://github.com/umeruma/dotfiles/blob/main/flake.nix) — macOS のパッケージ・アプリ・リンク（[Nix (macOS)](/nix)）
+- [`mise/macos/`](https://github.com/umeruma/dotfiles/tree/main/mise/macos) — macOS のパッケージ・アプリ・リンク（[macOS](/macos)）
 
 ## macOS
 
-macOS のパッケージ・アプリ・リンクは Nix に任せる。
+macOS のパッケージ・アプリ・リンクは `mise/macos/<tool>.toml` に宣言する。mise は `~/.config/mise/conf.d` 経由で読むので、`~/.config` のリンクができるまでは見えない。
 
-1. `install` が Xcode CLT・Nix（Determinate）・mise を入れる
-2. `mise bootstrap` が macOS defaults とログインシェルを適用
-3. `post-defaults` フックが `mise run apply` を実行（nix-darwin / home-manager / Homebrew を反映、`sudo` パスワード入力あり）
+1. `install` が Xcode CLT・Homebrew・mise を入れる
+2. `mise bootstrap` が `~/.config` をリンクし、macOS defaults とログインシェルを適用
+3. `post-defaults` フックが `mise run apply` を実行（ここで `mise/macos` を読み、パッケージ・リンク・設定を反映。`/etc` のファイルで `sudo` パスワード入力あり）
 
 2 回目以降は `mise run apply` だけでよい。
 
@@ -38,9 +38,9 @@ macOS のパッケージ・アプリ・リンクは Nix に任せる。
 
 | Phase | Config | 内容 |
 | --- | --- | --- |
-| packages | `mise.linux.toml` の `[bootstrap.packages]` | Linux 必須パッケージ（Debian 系: `apt:build-essential`, `apt:zsh` / Arch 系: `pacman:base-devel`, `pacman:zsh`）。非対応マネージャは自動 skip。macOS は Nix 管理 |
-| dotfiles | `mise.linux.toml` / `mise.windows.toml` / `mise/windows/` の `[dotfiles]` | `home/`・`home-win/` の symlink allowlist。書き込みがある dir はファイル単位。macOS は home-manager 管理 |
-| macOS defaults | `mise.macos.toml` の `[bootstrap.macos.*]` / `[bootstrap.macos.defaults]` | Dock・Finder・キーボード等のスカラー設定。配列や PlistBuddy は未移行 |
+| packages | `mise.linux.toml` の `[bootstrap.packages]` | Linux 必須パッケージ（Debian 系: `apt:build-essential`, `apt:zsh` / Arch 系: `pacman:base-devel`, `pacman:zsh`）。非対応マネージャは自動 skip。macOS は `mise/macos/` の `brew:` / `brew-cask:` / `mas:` / `macos-app:` |
+| dotfiles | `mise.linux.toml` / `mise.windows.toml` / `mise/{macos,windows}/` の `[dotfiles]` | `home/`・`home-win/` の symlink allowlist。書き込みがある dir はファイル単位。macOS は `~/.config` を丸ごとリンク |
+| macOS defaults | `mise.macos.toml` と `mise/macos/` の `[bootstrap.macos.*]` / `[bootstrap.macos.defaults]` | Dock・Finder・キーボード等とアプリ別（Rex, macshot）のスカラー設定。配列や PlistBuddy は未移行 |
 | hooks | `mise.macos.toml` の `[bootstrap.hooks.post-defaults]` | Dock・Finder・SystemUIServer 再起動と `mise run apply` |
 | user | `[bootstrap.user]` | `login_shell = "/bin/zsh"` |
 

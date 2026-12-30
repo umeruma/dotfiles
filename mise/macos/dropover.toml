@@ -1,0 +1,8 @@
+# Dropover (App Store) with custom upload scripts
+[bootstrap.packages]
+"mas:1355679052" = "latest"
+
+[dotfiles]
+# Copied: Dropover greys out symlinks in its file picker
+"~/Library/Application Scripts/me.damir.dropover-mac/upload-r2.sh" = { source = "../../home/Library/Application Scripts/me.damir.dropover-mac/upload-r2.sh", mode = "copy" }
+"~/Library/Application Scripts/me.damir.dropover-mac/upload-drive.sh" = { source = "../../home/Library/Application Scripts/me.damir.dropover-mac/upload-drive.sh", mode = "copy" }

@@ -1,0 +1,9 @@
+# Config: home/.config/lazygit (via the ~/.config link); delta renders its diffs
+# (theme: cendre, see bat.toml).
+[bootstrap.packages]
+"brew:lazygit" = "latest"
+"brew:git-delta" = "latest"
+
+[shell_alias]
+# osc7577_exec (rex/rex.zsh) lets Rex bring it back after a restart
+lg = "osc7577_exec lazygit"

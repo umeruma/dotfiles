@@ -1,0 +1,85 @@
+# ~/.zshrc on macOS (mise/macos/zsh.toml); Linux uses home/.zshrc.
+# zsh itself only: each tool's functions and init are
+# mise/macos/<tool>/<tool>.zsh, its aliases [shell_alias] in the mise.toml beside it.
+
+typeset -U path fpath
+# Completions of Homebrew formulae; .zprofile's brew shellenv only reaches login shells
+fpath=(/opt/homebrew/share/zsh/site-functions(N-/) $fpath)
+autoload -Uz compinit && compinit
+
+bindkey -e
+
+HISTFILE="$HOME/.histfile"
+HISTSIZE=10000
+SAVEHIST=10000
+# History (based on prezto's history module)
+setopt EXTENDED_HISTORY SHARE_HISTORY HIST_FCNTL_LOCK
+setopt HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_DUPS HIST_IGNORE_ALL_DUPS HIST_FIND_NO_DUPS
+setopt HIST_IGNORE_SPACE HIST_SAVE_NO_DUPS
+setopt BANG_HIST HIST_VERIFY HIST_BEEP
+
+# Directory (based on prezto's directory module)
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT PUSHD_TO_HOME CDABLE_VARS
+setopt MULTIOS EXTENDED_GLOB
+unsetopt CLOBBER
+
+# Arrow keys: walk history filtered by what is already typed (omarchy inputrc)
+bindkey '^[[A' history-beginning-search-backward
+bindkey '^[[B' history-beginning-search-forward
+bindkey '^[OA' history-beginning-search-backward
+bindkey '^[OB' history-beginning-search-forward
+
+# Completion: case-insensitive, Tab / Shift+Tab cycle candidates (omarchy inputrc)
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+setopt MENU_COMPLETE
+bindkey '^[[Z' reverse-menu-complete
+
+autoload -Uz zmv
+alias zmv='noglob zmv -W'
+
+# a: pick an installed coding agent with fzy and launch it with the given args
+a() {
+  local x; x="$(for x in claude cursor-agent opencode agy; do (( $+commands[$x] )) && print ${x/#agy/antigravity}; done | fzy)" || return
+  [[ $x == antigravity ]] && x=agy
+  print -r -- "❯ $x${*:+ $*}"
+  "$x" "$@"
+}
+
+# dot: cd to the repo. dot <task> also runs `mise run <task>` there
+dot() { cd "$DOTFILES" || return; (( $# )) || return 0; mise run "$@"; }
+
+# dottrack <path>: move ~/<path> into home/, to be linked by its tool's file
+dottrack() {
+  if [[ -z "$1" ]]; then
+    echo "Usage: dottrack <file_or_directory>"
+    return 1
+  fi
+  local target="$HOME/$1"
+  if [[ ! -e "$target" ]]; then
+    echo "Error: $target does not exist"
+    return 1
+  fi
+  if [[ "$1" == .config/* ]]; then
+    echo "~/.config already links to home/.config: drop it from its .gitignore block (mise/macos/<tool>.toml, or home/.config/.gitignore) and git add it"
+    return 0
+  fi
+  mkdir -p "$DOTFILES_HOME/${1:h}"
+  mv "$target" "$DOTFILES_HOME/$1"
+  echo "✓ Moved to home/$1. Link it with [dotfiles] in mise/macos/<tool>.toml, git add, then: mise run apply"
+}
+
+eval "$(mise activate zsh)"
+export MISE_STATUS_MESSAGE_SHOW_ENV=true
+export MISE_STATUS_MESSAGE_SHOW_TOOLS=true
+
+# ~/.config/mise/conf.d links to mise/macos
+for f in ~/.config/mise/conf.d/*/*.zsh(N); do
+  source "$f"
+done
+unset f
+
+# Last: it wraps the widgets defined above
+if [[ -r /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+  source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+  ZSH_HIGHLIGHT_HIGHLIGHTERS=(main)
+fi

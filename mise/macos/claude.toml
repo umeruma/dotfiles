@@ -1,0 +1,51 @@
+# Claude desktop and Claude Code
+[bootstrap.packages]
+"brew-cask:claude" = "latest"
+"brew-cask:claude-code" = "latest"
+
+[shell_alias]
+c = "claude"
+
+[dotfiles]
+"~/.config/.gitignore/claude" = { block = "ponytail\n" }
+"~/.claude/CLAUDE.md" = { source = "../../home/.claude/CLAUDE.md", mode = "symlink" }
+"~/.claude/hooks/osc7577-resume.sh" = { source = "../../home/.claude/hooks/osc7577-resume.sh", mode = "symlink" }
+# Claude Code only reads ~/.claude/skills; Cursor and Copilot read ~/.agents.
+"~/.claude/skills/browser-check" = { source = "../../home/.agents/skills/browser-check", mode = "symlink" }
+"~/.claude/skills/commit" = { source = "../../home/.agents/skills/commit", mode = "symlink" }
+"~/.claude/skills/dev-crit" = { source = "../../home/.agents/skills/dev-crit", mode = "symlink" }
+"~/.claude/skills/dev-server" = { source = "../../home/.agents/skills/dev-server", mode = "symlink" }
+"~/.claude/skills/git-wt" = { source = "../../home/.agents/skills/git-wt", mode = "symlink" }
+"~/.claude/skills/improve" = { source = "../../home/.agents/skills/improve", mode = "symlink" }
+"~/.claude/skills/leaf-open" = { source = "../../home/.agents/skills/leaf-open", mode = "symlink" }
+"~/.claude/skills/magicdns-url" = { source = "../../home/.agents/skills/magicdns-url", mode = "symlink" }
+"~/.claude/skills/orca-cli" = { source = "../../home/.agents/skills/orca-cli", mode = "symlink" }
+"~/.claude/skills/orchestration" = { source = "../../home/.agents/skills/orchestration", mode = "symlink" }
+"~/.claude/skills/rex" = { source = "../../home/.agents/skills/rex", mode = "symlink" }
+"~/.claude/skills/sdev-init" = { source = "../../home/.agents/skills/sdev-init", mode = "symlink" }
+"~/.claude/skills/security-audit" = { source = "../../home/.agents/skills/security-audit", mode = "symlink" }
+"~/.claude/skills/wtt-close" = { source = "../../home/.agents/skills/wtt-close", mode = "symlink" }
+"~/.claude/skills/wt-slots" = { source = "../../home/.agents/skills/wt-slots", mode = "symlink" }
+
+# ~/.claude/plugins and settings.json are Claude Code's, so this only adds
+# what is missing; removing a line here does not uninstall it.
+[tasks."install:claude"]
+hide = true
+description = "Install the ponytail plugin and add the Rex resume hooks to Claude Code's settings"
+run = '''
+"$DOTFILES/script/macos/claude-add.zsh" plugin ponytail@ponytail DietrichGebert/ponytail
+settings=~/.claude/settings.json
+hook="$HOME/.claude/hooks/osc7577-resume.sh"
+[ -f "$settings" ] || echo '{}' >"$settings"
+for event in SessionStart SessionEnd; do
+  if ! jq -e --arg e "$event" --arg c "$hook" '.hooks[$e] // [] | any(.[].hooks[]?; .command == $c)' "$settings" >/dev/null; then
+    tmp=$(mktemp)
+    jq --arg e "$event" --arg c "$hook" '.hooks[$e] += [{hooks: [{type: "command", command: $c, timeout: 5}]}]' "$settings" >"$tmp" && mv "$tmp" "$settings"
+  fi
+done
+# The fullscreen renderer captures the mouse, which breaks native text selection.
+if ! jq -e 'has("tui")' "$settings" >/dev/null; then
+  tmp=$(mktemp)
+  jq '.tui = "fulllscreen"' "$settings" >"$tmp" && mv "$tmp" "$settings"
+fi
+'''

@@ -38,7 +38,7 @@
 [credential]
   helper = osxkeychain
 
-# osxkeychain prompts again whenever the Nix git store path changes
+# osxkeychain prompts again whenever the path of the git binary changes
 [credential "https://github.com"]
   helper =
   helper = !gh auth git-credential

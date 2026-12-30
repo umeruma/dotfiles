@@ -23,7 +23,7 @@ bash -c "$(curl -fsSL https://dot.umeru.ma/install)"
 
 `~/Codes/dotfiles` に clone したあと、[`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) を実行する。すでにディレクトリがあれば `git pull origin main` で更新する。
 
-- macOS: Xcode CLT・Nix・mise を入れ、defaults 適用後に `mise run apply` まで一括で走る
+- macOS: Xcode CLT・Homebrew・mise を入れ、defaults 適用後に `mise run apply` まで一括で走る
 - Linux: Homebrew・mise を入れ、必須パッケージと dotfiles のリンクまで完了する
   - アプリは別途 `mise run install-apps`
 
@@ -37,7 +37,7 @@ PowerShell でのセットアップは [Windows](/windows)。
 
 `DOTFILES` と `dot` 関数の定義場所:
 
-- macOS: `nix/home-manager/tools/cli/zsh.nix`
+- macOS: `.zshenv` / `.zshrc.macos`
 - Linux: `.zshenv` / `.zshrc`
 - Windows: PowerShell プロファイル
 
@@ -61,40 +61,38 @@ dot apply
 
 リポジトリの状態をマシンに反映する。
 
-- macOS: `darwin-rebuild` でパッケージ・アプリ・リンクをまとめて反映
+- macOS: リンクを張り、Homebrew・App Store・mise ツールを入れ、defaults を適用する
 - Linux: `mise dotfiles apply -y` のあと `install-apps` を実行
 - Windows: リンクを張り、winget と公式インストーラでアプリを入れる
   - リンクだけ張り直すなら `dot && mise dotfiles apply -y`
 
 ### How it works
 
-macOS は home-manager、Linux / Windows は mise `[dotfiles]` でリポジトリへ直接 symlink を張る。編集はそのまま反映される。
+どの OS も mise `[dotfiles]` でリポジトリへ直接 symlink を張る。編集はそのまま反映される。
 
-- macOS: [`nix/home-manager/dotfiles.nix`](https://github.com/umeruma/dotfiles/blob/main/nix/home-manager/dotfiles.nix)、ツール固有は `nix/home-manager/tools/{apps,cli}/<tool>.nix`
+- macOS: `mise/macos/<tool>.toml` か `mise/macos/<tool>/mise.toml`（[macOS](/macos)）
 - Linux: [`mise.linux.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.linux.toml)
 - Windows: [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml)、ツール固有は `mise/windows/<tool>.toml`
 
 `~/.agents` や `~/.claude/*` など全 OS 共通のファイルは 3 か所にそれぞれ書く。
 
-macOS で `[dotfiles]` を読まないのは、`mise bootstrap` のリンクが home-manager と競合するため。
-
 - macOS: `~/.config` ごと `home/.config` にリンクする
-  - 状態ファイルや認証情報は [`home/.config/.gitignore`](https://github.com/umeruma/dotfiles/blob/main/home/.config/.gitignore) で除外（各ツールの `my.configIgnore` から生成、[Config ignore](/nix#config-ignore)）
+  - 状態ファイルや認証情報は [`home/.config/.gitignore`](https://github.com/umeruma/dotfiles/blob/main/home/.config/.gitignore) で除外（[Config ignore](/macos#config-ignore)）
   - 新しいツールのファイルは untracked で出るので、その都度追跡か除外を決める
 - Linux（Omarchy）: `~/.config` は Omarchy 管理のため全体リンクしない
   - 実行時に書き込みがあるディレクトリは `~/.config/lazygit` のようにファイル単位でリンクする
 - リンク削除: `mise dotfiles apply` は宣言から消したリンクを残す
   - Linux / Windows でエントリを消したら `mise run clean` → `mise dotfiles apply -y` で張り直す
-  - macOS は `apply` が自動で消す
+  - macOS は残ったリンクを手で消す
 
 よく使うコマンド:
 
 ```
-mise run apply        # nix/ どおりにアプリとリンクを反映（macOS）
-mise dotfiles status   # applied / differs / missing を確認（Linux / Windows）
+mise run apply        # リポジトリどおりにアプリとリンクを反映
+mise dotfiles status   # applied / differs / missing を確認
 dottrack <path>        # 既存ファイルをリポジトリ管理に追加
 
-# cask 追加: nix/home-manager/tools/ に my.casks = [ "<name>" ]; を書いて git add → apply
+# cask 追加（macOS）: mise/macos/<tool>.toml に "brew-cask:<name>" = "latest" を書いて apply
 ```
 
 ## macOS defaults
@@ -128,15 +126,14 @@ TUI も cendre（hard）で統一:
 - btop: `btop/themes/cendre.theme`
 - yazi: `yazi/flavors/cendre.yazi`
   - プレビューは bat の tmTheme を使用
-  - アイコンは Neovim と同じ 2 文字記号で、`yazi.nix` が `apply` 時に `file-icons.toml` から `theme.toml` を生成
+  - アイコンは Neovim と同じ 2 文字記号で、`theme.toml` に `file-icons.toml` と同じ記号を書いている（変えるときは両方）
 - revdiff: 自作テーマ（`revdiff/themes/cendre`）
 
 ## tech stack
 
 - [mise](https://mise.jdx.dev/) — タスクランナー、マシンブートストラップ
-- [Nix](https://nixos.org/)（nix-darwin + home-manager）— macOS のパッケージ・アプリ・zsh・リンク（[Nix (macOS)](/nix)）
 - [sheldon](https://github.com/rossmacarthur/sheldon#readme) — Linux の zsh プラグインマネージャー
-- [Homebrew](https://docs.brew.sh/Manpage) — macOS の cask / App Store（Nix から宣言）、Linux の Brewfile（`install-apps`）
+- [Homebrew](https://docs.brew.sh/Manpage) — macOS の formula / cask（`mise/macos` で宣言、[macOS](/macos)）、Linux の Brewfile（`install-apps`）
 
 ## website
 

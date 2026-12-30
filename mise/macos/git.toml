@@ -1,0 +1,11 @@
+[bootstrap.packages]
+"brew:git" = "latest"
+"brew:git-lfs" = "latest"
+"brew:git-sizer" = "latest"
+"brew:diffr" = "latest"
+
+[dotfiles]
+"~/.gitconfig" = { source = "../../home/.gitconfig", mode = "symlink" }
+"~/.gitignore" = { source = "../../home/.gitignore", mode = "symlink" } # core.excludesfile
+"~/.gitmessage" = { source = "../../home/.gitmessage", mode = "symlink" } # commit.template
+"~/Codes_DL/.gitconfig" = { source = "../../home/Codes_DL/.gitconfig", mode = "symlink" } # work identity

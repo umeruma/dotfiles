@@ -1,0 +1,5 @@
+# Terminal file manager (https://yazi-rs.github.io).
+# Colours: home/.config/yazi/flavors/cendre.yazi. theme.toml repeats the
+# two-cell glyphs of nvim/file-icons.toml so file icons match Neovim's.
+[bootstrap.packages]
+"brew:yazi" = "latest"

@@ -1,0 +1,6 @@
+# Mounty: mounts NTFS drives read-write, through ntfs-3g-mac on macFUSE
+# (macfuse installs a file system extension).
+[bootstrap.packages]
+"brew-cask:macfuse" = "latest"
+"brew-cask:mounty" = "latest"
+"brew:gromgit/fuse/ntfs-3g-mac" = "latest"

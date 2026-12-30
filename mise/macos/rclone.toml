@@ -1,0 +1,6 @@
+[bootstrap.packages]
+"brew:rclone" = "latest"
+
+[dotfiles]
+# credentials
+"~/.config/.gitignore/rclone" = { block = "rclone\n" }

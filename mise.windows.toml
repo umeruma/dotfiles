@@ -4,7 +4,7 @@
 # Needs mise >= 2026.9.3, which added winget as a bootstrap package manager.
 
 # Windows-side [dotfiles]. The shared block at the end lists the same files as
-# mise.linux.toml; macOS links them with home-manager (nix/home-manager/dotfiles.nix).
+# mise.linux.toml; macOS links them from mise/macos/<tool>.toml.
 # `mise dotfiles apply` creates missing parent dirs, so no prepare-subdirs step.
 # NOTE: `mode = "symlink"` needs Developer Mode (Settings -> System ->
 # For developers). Without it mise silently copies instead, and edits made in

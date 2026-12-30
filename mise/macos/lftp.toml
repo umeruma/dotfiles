@@ -1,0 +1,5 @@
+[bootstrap.packages]
+"brew:lftp" = "latest"
+
+[dotfiles]
+"~/.config/.gitignore/lftp" = { block = "lftp\n" }

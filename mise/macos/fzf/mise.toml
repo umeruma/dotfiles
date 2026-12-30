@@ -1,0 +1,3 @@
+[bootstrap.packages]
+"brew:fzf" = "latest"
+"brew:bat" = "latest" # ff's preview

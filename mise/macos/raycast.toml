@@ -1,0 +1,6 @@
+[bootstrap.packages]
+"brew-cask:raycast" = "latest"
+
+[dotfiles]
+# extensions and caches Raycast writes at runtime
+"~/.config/.gitignore/raycast" = { block = "raycast\n" }

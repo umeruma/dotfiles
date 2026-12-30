@@ -1,0 +1,6 @@
+# Installs a virtual HID driver. Config: home/.config/karabiner (via the ~/.config link)
+[bootstrap.packages]
+"brew-cask:karabiner-elements" = "latest"
+
+[dotfiles]
+"~/.config/.gitignore/karabiner" = { block = "karabiner/automatic_backups\n" }

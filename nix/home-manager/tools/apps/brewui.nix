@@ -1,3 +1,0 @@
-{
-  my.casks = [ "homebrew-app" ];
-}

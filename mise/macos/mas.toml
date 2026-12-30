@@ -1,0 +1,3 @@
+# Installs the mas: packages of the other files; also for looking up IDs (`mas list` / `mas search`)
+[bootstrap.packages]
+"brew:mas" = "latest"

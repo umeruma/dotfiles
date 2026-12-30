@@ -9,19 +9,19 @@
 "pacman:base-devel" = "latest"
 "pacman:zsh" = "latest"
 
-# Linux [dotfiles]. macOS links its files with home-manager
-# (nix/home-manager/dotfiles.nix); Windows has its own list in mise.windows.toml.
+# Linux [dotfiles]. macOS links its files from mise/macos/<tool>.toml;
+# Windows has its own list in mise.windows.toml.
 # Dirs that receive runtime writes (logs, state) get per-file entries
 # so app state stays out of the repo.
 [dotfiles]
-# zsh: on macOS home-manager generates these (nix/home-manager/tools/cli/zsh.nix).
+# zsh: macOS shares .zshenv and .zprofile, with its own .zshrc (mise/macos/zsh.toml).
 "~/.zshenv" = { source = "home/.zshenv", mode = "symlink" }
 "~/.zprofile" = { source = "home/.zprofile", mode = "symlink" }
 "~/.zshrc" = { source = "home/.zshrc", mode = "symlink" }
 "~/.config/sheldon" = { source = "home/.config/sheldon", mode = "symlink" }
 
-# Same files as mise.windows.toml's shared block; macOS links them with
-# home-manager (nix/home-manager/dotfiles.nix).
+# Same files as mise.windows.toml's shared block; macOS links them from
+# mise/macos/<tool>.toml.
 # AI agents — single source of truth: home/.agents.
 # ~/.agents is linked whole-dir on purpose: Cursor and Copilot read
 # ~/.agents/skills natively, and skill installers (npx skills) write
@@ -87,7 +87,7 @@ description = "Rebuild the bat theme cache (cendre for delta)"
 run = "zsh script/unix/theme.zsh"
 
 [tasks.check]
-description = "Check dotfiles consistency (link sources, skill lists, shell syntax, flake)"
+description = "Check dotfiles consistency (link sources, skill lists, shell syntax)"
 run = "zsh script/unix/check.zsh"
 
 [tasks.list]
@@ -98,7 +98,7 @@ run = "mise dotfiles status"
 description = "Remove symlinks into the repo from $HOME (then: mise dotfiles apply)"
 run = "zsh script/linux/clean.zsh"
 
-# macOS: `mise run apply` installs apps (flake.nix).
+# macOS: `mise run apply` installs apps (mise/macos).
 [tasks.install-apps]
 description = "Install apps (script/linux/Brewfile + hugo)"
 run = "zsh script/linux/install-apps.zsh"

@@ -1,0 +1,4 @@
+# Also delta's syntax highlighter (cendre theme cache, `mise run theme`).
+# BAT_THEME and MANPAGER are set in home/.zshenv.
+[bootstrap.packages]
+"brew:bat" = "latest"

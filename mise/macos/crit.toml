@@ -1,0 +1,11 @@
+# Inline code review for AI agent workflows (https://crit.md); the release binary.
+# Claude Code's /crit skills come from `crit install`, not the plugin: the
+# plugin's ExitPlanMode hook would open crit on every plan; plans open in
+# leaf through the leaf-open skill instead.
+[tools]
+"github:tomasz-tomczyk/crit" = { version = "0.23.0", bin = "crit" }
+
+[tasks."install:crit"]
+hide = true
+description = "Install crit's Claude Code skills"
+run = 'cd "$HOME" && crit install --force claude-code >/dev/null'

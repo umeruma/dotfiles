@@ -1,0 +1,6 @@
+# AI agents, single source of truth: home/.agents. Cursor and Copilot read
+# ~/.agents/skills natively; Claude Code's links are in claude.toml.
+[dotfiles]
+# Whole dir: skill installers (npx skills) write through it into the repo
+"~/.agents" = { source = "../../home/.agents", mode = "symlink" }
+"~/.copilot/instructions/global.instructions.md" = { source = "../../home/.agents/instructions/global.instructions.md", mode = "symlink" }

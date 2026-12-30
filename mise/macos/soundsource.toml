@@ -1,0 +1,3 @@
+# Installs an audio driver
+[bootstrap.packages]
+"brew-cask:soundsource" = "latest"

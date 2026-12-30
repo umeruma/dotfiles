@@ -1,0 +1,6 @@
+[bootstrap.packages]
+"brew:gh" = "latest"
+
+[dotfiles]
+# credentials
+"~/.config/.gitignore/gh" = { block = "gh\n" }

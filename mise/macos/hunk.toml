@@ -1,0 +1,14 @@
+# Review-first terminal diff viewer, for reading agent changes beside the
+# agent (https://hunk.dev). Config: home/.config/hunk/config.toml.
+[bootstrap.packages]
+"brew:hunk" = "latest"
+
+# The skill ships inside the package, so it follows hunk upgrades.
+[tasks."install:hunk"]
+hide = true
+description = "Link hunk's bundled Claude Code skill"
+# The opt path, not `hunk skill path`: that one names the version and breaks on upgrade
+run = 'mkdir -p ~/.claude/skills && ln -sfn /opt/homebrew/opt/hunk/libexec/skills/hunk-review ~/.claude/skills/hunk-review'
+
+[dotfiles]
+"~/.config/.gitignore/hunk" = { block = "hunk/state.json\n" }

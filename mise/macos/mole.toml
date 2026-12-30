@@ -1,0 +1,8 @@
+# Mole (https://mole.fit): the native app is a cask, its CLI companion
+# (mo clean, mo purge, ...) a formula.
+[bootstrap.packages]
+"brew-cask:mole-app" = "latest"
+"brew:mole" = "latest"
+
+[dotfiles]
+"~/.config/.gitignore/mole" = { block = "mole\n" }

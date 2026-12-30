@@ -1,0 +1,33 @@
+# Touch ID for sudo; reattach makes it work inside tmux
+[bootstrap.packages]
+"brew:pam-reattach" = "latest"
+
+[bootstrap.files."/etc/pam.d/sudo_local"]
+content = """
+auth       optional       /opt/homebrew/lib/pam/pam_reattach.so
+auth       sufficient     pam_tid.so
+"""
+
+# A remote terminal (Rex on iOS) cannot answer or cancel the Touch ID
+# prompt, and sudo ignores Ctrl-C while it waits. `sudo /usr/bin/true`
+# authenticates by password only and caches the credentials for the pane.
+[bootstrap.files."/etc/pam.d/sudo_password"]
+content = """
+auth       sufficient     pam_smartcard.so
+auth       required       pam_opendirectory.so
+account    required       pam_permit.so
+password   required       pam_deny.so
+session    required       pam_permit.so
+"""
+
+# Not in [bootstrap.files]: only root can read a sudoers file, so mise would
+# ask for sudo on every apply just to compare it.
+[tasks."setup:sudo"]
+hide = true
+description = "Let `sudo /usr/bin/true` authenticate by password only (sudo)"
+run = '''
+f=$(mktemp)
+echo 'Defaults!/usr/bin/true pam_service=sudo_password' >"$f"
+visudo -cf "$f" && sudo install -m 0440 -o root -g wheel "$f" /etc/sudoers.d/sudo-password
+rm -f "$f"
+'''

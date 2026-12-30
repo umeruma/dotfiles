@@ -1,0 +1,12 @@
+[bootstrap.packages]
+"brew-cask:grok-build-app" = "latest" # Cursor; the app is "Grok Build.app", `cursor` is the cask's old name
+"brew-cask:cursor-cli" = "latest"
+
+[shell_alias]
+# Editor Window; skip Agents/Glass on launch
+cursor = "cursor --classic"
+
+[dotfiles]
+"~/.config/.gitignore/cursor" = { block = "cursor\n" }
+"~/.cursor/settings.json" = { source = "../../../home/.cursor/settings.json", mode = "symlink" }
+"~/.cursor/hooks.json" = { source = "../../../home/.cursor/hooks.json", mode = "symlink" }

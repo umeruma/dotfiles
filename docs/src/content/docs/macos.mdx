@@ -1,0 +1,135 @@
+---
+title: macOS
+description: mise bootstrap と Homebrew による macOS のパッケージ・アプリ・リンク管理
+sidebar:
+  order: 5
+---
+
+## Overview
+
+macOS のパッケージ・GUI アプリ・zsh 設定・dotfiles リンクは [`mise/macos/`](https://github.com/umeruma/dotfiles/tree/main/mise/macos) にツールごと 1 ファイルで宣言し、`mise run apply` で反映する。
+
+| File | 役割 |
+| --- | --- |
+| `mise/macos/<tool>.toml` | パッケージ・alias・リンク・defaults・タスク |
+| `mise/macos/<tool>/` | zsh の関数や初期化も要るツール。`mise.toml` と `<tool>.zsh` を入れる |
+| `home/.config/mise/conf.d` | `mise/macos` へのリンク。mise がグローバル設定として読む |
+| `mise.macos.toml` | `apply` などのタスク、`~/.config` のリンク、Dock / Finder 等の defaults |
+| `home/.zshenv` / `home/.zprofile` / `home/.zshrc.macos` | zsh 本体（`.zshenv` と `.zprofile` は Linux と共有） |
+
+`~/.config/mise/conf.d` 経由のグローバル設定なので、`[shell_alias]` と `[tools]` はどのディレクトリでも有効になる。
+
+ファイルを消せば関連設定もまとめて外れる。
+
+## Apply
+
+```
+dot apply
+```
+
+リンク → Homebrew / App Store → `/etc` のファイル → git clone → defaults → mise ツール → `install:<tool>` タスクの順に反映する。済んでいるものは飛ばす。
+
+- `/etc` のファイルを書き換えるときだけ `sudo` を求める
+- `~/.config` が空でない実ディレクトリだと止まるので、中身を `home/.config` へ移してから実行する
+- 初回だけ `mise run setup` も実行する（`setup:<tool>` タスク。電源設定と sudoers のルールで、`sudo` を求める）
+
+## Add a tool
+
+追加時の優先順:
+
+1. **Homebrew formula**: `"brew:<name>" = "latest"`（tap のものは `brew:<user>/<tap>/<name>`）
+2. **Homebrew cask**: `"brew-cask:<name>" = "latest"`
+3. **App Store**: `"mas:<id>" = "latest"`（ID は `mas search <name>` か `mas list`）
+4. **GitHub Releases の CLI**: `[tools]` に `"github:<owner>/<repo>" = "<version>"`（例: `crit.toml`）
+5. **GitHub Releases 等の `.app`**: `macos-app:` に `version` / `url` / `sha256`（例: `suzuri.toml`）
+
+バージョンを固定できるのは 4 と 5 だけ。Homebrew と App Store は入れた時点の最新になる。
+
+同じファイルに併記できるもの:
+
+- `[shell_alias]`: alias
+- `[dotfiles]`: リンク（`source` は toml のあるフォルダからの相対パス）と `~/.config` の除外行（[Config ignore](#config-ignore)）
+- `[bootstrap.repos]`: git clone（例: `k/mise.toml`）
+- `[bootstrap.macos.defaults."<domain>"]`: アプリの defaults（例: `rex/mise.toml`）
+- `[bootstrap.files."<path>"]`: `/etc` 配下のファイル（例: `sudo.toml`）。root しか読めないファイルは比較のたびに `sudo` を求められるので `setup:<tool>` に書く
+- `[tasks."install:<tool>"]`: `apply` のたびに走る冪等な処理。`hide = true` を付ける
+- `[tasks."setup:<tool>"]`: 一度きりの設定。`mise run setup` で走る
+
+```toml
+# mise/macos/keka.toml
+[bootstrap.packages]
+"brew-cask:keka" = "latest"
+
+[shell_alias]
+keka = "/Applications/Keka.app/Contents/MacOS/Keka --cli"
+```
+
+zsh の関数・`eval "$(… init zsh)"`・グローバル alias は toml に書けない。そのツールはフォルダにして、`<tool>/mise.toml` と `<tool>/<tool>.zsh` を置く（例: `git-wt/`）。`.zshrc.macos` が `~/.config/mise/conf.d/*/*.zsh` を名前順に読む。
+
+Claude Code のプラグインと MCP サーバーは `install:<tool>` タスクから [`script/macos/claude-add.zsh`](https://github.com/umeruma/dotfiles/blob/main/script/macos/claude-add.zsh) を呼ぶ（例: `revdiff.toml`, `rex/mise.toml`）。入っていないものだけ追加する。
+
+設定や alias がないアプリも `lens.toml` のように 1 アプリ 1 ファイルにする。
+
+### Disable a tool
+
+一時的に外すときはファイル名（フォルダならフォルダ名）の先頭に `.` を付ける。mise も `.zshrc.macos` もドットで始まるものを読まない。
+
+```
+git mv mise/macos/foo.toml mise/macos/.foo.toml
+```
+
+入れたアプリは外している間も残る。alias と `[tools]` は次のシェルから消える。
+
+### Remove a tool
+
+ファイルを消す。alias・`[tools]`・zsh 関数は次のシェルから消える。
+
+以下は `apply` で消えないため手動で片付ける:
+
+| 残るもの | 理由 | 片付け方 |
+| --- | --- | --- |
+| Homebrew の cask・formula・App Store アプリ | mise は宣言から外しただけでは消さない | `brew uninstall <name>` 等 |
+| `[dotfiles]` のリンク | `mise dotfiles apply` は宣言から消したリンクを残す | `rm <link>` |
+| `[bootstrap.repos]` の clone | mise は checkout を消さない | ディレクトリ削除 |
+| `[tools]` の実体 | `~/.local/share/mise/installs` に残る | `mise prune` |
+| Claude Code プラグイン | `~/.claude/plugins` は Claude Code 管理 | `claude plugin uninstall <plugin>@<marketplace>` |
+| Claude Code MCP サーバー | `~/.claude.json` は Claude Code 管理 | `claude mcp remove -s user <name>` |
+| `home/.config/<tool>/` | `~/.config` 全体リンクで repo に実体があるため | ディレクトリ削除 |
+| `home/.config/.gitignore` の区画 | mise は宣言から消した区画を残す | 区画を手で削除 |
+| `home/.agents/skills/<skill>` と `claude.toml` のリンク | Cursor / Copilot と共有 | 不要なら両方削除 |
+
+## Config ignore
+
+`~/.config` は `home/.config` へ丸ごとリンクしているので、ツールが書いた状態ファイルもリポジトリに現れる。
+
+追跡しないものは、そのツールの toml に `~/.config` からの相対パスで書く。`apply` が [`home/.config/.gitignore`](https://github.com/umeruma/dotfiles/blob/main/home/.config/.gitignore) の中にツールごとの区画（`# >>> mise:<tool> >>>` から `# <<< mise:<tool> <<<`）を書く。
+
+```toml
+# mise/macos/gh/mise.toml
+[dotfiles]
+# credentials
+"~/.config/.gitignore/gh" = { block = "gh\n" }
+```
+
+- 認証情報（`gh`, `rclone`, `op` など）は必ず書く
+- `mise/macos` にファイルがないツールの分は、`.gitignore` の区画の外に直接書く
+- 区画も git 追跡する。clone 直後の未 apply 時でも認証情報が untracked にならないようにするため
+- toml を消しても区画は残る。`.gitignore` から区画を手で消す
+- 新しいツールのファイルは untracked で出るので、その都度追跡か除外を決める
+
+## Update
+
+| 対象 | 方法 |
+| --- | --- |
+| Homebrew・App Store・バージョン未固定の mise ツール | `mise run outdated` で確認し、`-u` で更新 |
+| バージョン固定の `[tools]`（crit, revdiff, leaf, ghui） | toml の `version` を書き換えて `apply` |
+| `macos-app:`（suzuri） | `version` と `sha256` を更新して `apply` |
+| `[bootstrap.repos]`（k, rex-pane-nav, rex-undo） | `ref` のコミットを書き換えて `apply` |
+
+`apply` は入っていないものを入れるだけで、入っているものは更新しない。
+
+`sha256` の取得方法:
+
+```
+curl -fsSL <url> | shasum -a 256
+```

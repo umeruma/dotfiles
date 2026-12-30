@@ -1,0 +1,3 @@
+# Quick Look for code and files macOS does not treat as text (.astro, .toml, ...)
+[bootstrap.packages]
+"mas:1519213509" = "latest"

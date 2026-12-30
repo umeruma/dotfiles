@@ -62,26 +62,16 @@ install() {
 		bash ./script/macos/init.sh
 	fi
 
-	# Linux: Homebrew for `mise run install-apps` (script/linux/Brewfile).
-	# macOS: nix-homebrew installs it on `mise run apply` (nix/homebrew.nix).
-	if [ "$uname_s" = 'Linux' ]; then
-		echo ""
-		if type brew >/dev/null 2>&1; then
-			echo "brew is installed";
-		else
-			/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-		fi
+	# Homebrew: macOS apps and tools (mise/macos, `mise run apply`),
+	# Linux `mise run install-apps` (script/linux/Brewfile).
+	echo ""
+	if type brew >/dev/null 2>&1 || [ -x /opt/homebrew/bin/brew ]; then
+		echo "brew is installed";
+	else
+		/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 	fi
-
-	# macOS: Nix (Determinate installer) for flake.nix (nix-darwin + home-manager).
-	# nix-darwin leaves Nix itself to this installer (nix.enable = false).
-	if [ "$uname_s" = "Darwin" ]; then
-		echo ""
-		if [ -x /nix/var/nix/profiles/default/bin/nix ]; then
-			echo "nix is installed"
-		else
-			curl -fsSL https://install.determinate.systems/nix | sh -s -- install --no-confirm
-		fi
+	if [ -x /opt/homebrew/bin/brew ]; then
+		export PATH="/opt/homebrew/bin:${PATH}"
 	fi
 
 	# Check if mise is installed; if not, install it

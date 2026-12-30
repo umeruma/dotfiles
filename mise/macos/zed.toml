@@ -1,0 +1,7 @@
+# Paused in favour of Suzuri: uncomment and `mise run apply` to bring Zed back.
+# Config stays in home/.config/zed (via the ~/.config link)
+# [bootstrap.packages]
+# "brew-cask:zed" = "latest"
+
+[dotfiles]
+"~/.config/.gitignore/zed" = { block = "zed/prompts\n" }

@@ -1,0 +1,3 @@
+# One config for zsh and PowerShell: home/.config/starship.toml (via the ~/.config link)
+[bootstrap.packages]
+"brew:starship" = "latest"

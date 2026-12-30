@@ -29,9 +29,9 @@ US（ANSI）配列の [キーボード](/setup-hard/) には英数・かなキ�
 - `to_if_held_down_threshold_milliseconds: 100`、`lazy: true`（他キー併用時は即座に通常の ⌘）
 - その他: `caps_lock` → `left_control`、特定デバイス ID で Command / Option 入替、`virtual_hid_keyboard` は `ansi`
 
-本体は `nix/home-manager/tools/apps/karabiner.nix` の cask。
+本体は `mise/macos/karabiner.toml` の cask。
 
-設定は `~/.config` 全体リンク経由で読み（[How it works](/overview#how-it-works)）、`automatic_backups` は `my.configIgnore` で除外している。
+設定は `~/.config` 全体リンク経由で読み（[How it works](/overview#how-it-works)）、`automatic_backups` は同じ toml の除外行で git から外している。
 
 ## Windows: kanata
 

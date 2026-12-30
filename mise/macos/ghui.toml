@@ -1,0 +1,6 @@
+# GitHub TUI (https://github.com/kitlangton/ghui); the release binary.
+[tools]
+# The release binary ships with an invalid signature (as of 0.9.1) and
+# macOS SIGKILLs it (exit 137), so re-sign ad hoc. Drop the re-sign
+# once https://github.com/kitlangton/ghui/issues/69 is fixed.
+"github:kitlangton/ghui" = { version = "0.9.1", postinstall = 'codesign -f -s - "$MISE_TOOL_INSTALL_PATH/ghui"' }

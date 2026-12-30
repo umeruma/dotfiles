@@ -1,0 +1,19 @@
+# TUI diff/document review with inline annotations for AI agents
+# (https://revdiff.com); the release binary.
+[tools]
+"github:umputun/revdiff" = "1.15.0"
+
+[dotfiles]
+# The bundled themes revdiff writes on first run (--init-themes recreates
+# them) and history/ (each review's annotations per repo)
+"~/.config/.gitignore/revdiff" = { block = """
+revdiff/themes/*
+!revdiff/themes/cendre
+revdiff/history
+""" }
+"~/.claude/plugins/data/revdiff-revdiff/scripts/launch-revdiff.sh" = { source = "../../home/.claude/revdiff/launch-revdiff.sh", mode = "symlink" }
+
+[tasks."install:revdiff"]
+hide = true
+description = "Install revdiff's Claude Code plugin"
+run = '"$DOTFILES/script/macos/claude-add.zsh" plugin revdiff@revdiff umputun/revdiff'

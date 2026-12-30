@@ -1,0 +1,6 @@
+# App Store Tailscale; its CLI lives inside the app bundle.
+[bootstrap.packages]
+"mas:1475387142" = "latest"
+
+[shell_alias]
+tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale"

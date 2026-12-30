@@ -14,7 +14,7 @@ This document is a guide for safe and productive collaboration between AI agents
 4. Record changes, results, and follow-ups concisely
 
 ## Quality Gates (Keep Green)
-- `mise run check` (macOS / Linux only): link sources exist, skill lists agree across OSes, shell syntax, shellcheck, `nix flake check --no-build` (macOS)
+- `mise run check` (macOS / Linux only): link sources exist, skill lists agree across OSes, shell syntax, shellcheck
 - `cd docs && mise run check`: `astro check` and `nimbus-docs lint`, after changing anything under `docs/`
 - Windows scripts have no automated check; record a small manual check
 - Example report: `check: PASS / docs check: PASS`
@@ -26,10 +26,10 @@ This document is a guide for safe and productive collaboration between AI agents
 - Edit settings files in this repository freely. Ask before running what applies them to the machine (`mise run apply`, `mise bootstrap`, `mise dotfiles apply`, `defaults write`), since that changes the user's live environment
 
 ## Coding and Structure Guidelines
-- macOS links dotfiles with home-manager (`nix/home-manager/dotfiles.nix`, or a tool's own `tools/{apps,cli}/<tool>.nix`) and `mise run apply`; it reads no `[dotfiles]`. Linux / Windows use `[dotfiles]` in `mise.linux.toml` / `mise.windows.toml` with `mise dotfiles apply`. A file shared by every OS is listed in all three places
-- macOS packages, apps, zsh settings and links are declared in Nix, one file per tool in `nix/home-manager/tools/{apps,cli}/` (GUI in `apps/`, the rest in `cli/`; package, cask / App Store app, aliases and config together). `git add` a new file before `mise run apply`; see `docs/src/content/docs/nix.mdx`
-- Windows apps are one file per tool in `mise/windows/<tool>.toml` (winget package, the tool's own links and tasks together; link sources relative to `mise/windows`). mise reads them through `mise/conf.d`, a git-ignored link to the OS folder made by `mise run apply`. Name the task of a non-winget installer `install:<tool>` with `hide = true` so `mise run apply` runs it, and one-time settings `setup:<tool>` (hidden too), run by `mise run setup`
-- On macOS `~/.config` links whole to `home/.config`; ignore tool state and credentials with `my.configIgnore` in the tool's file (generates `home/.config/.gitignore`; do not edit it). On Linux / Windows, dirs that receive runtime writes get per-file entries — never whole-dir symlinks
+- Every OS links dotfiles with mise `[dotfiles]`: macOS in `mise/macos/<tool>.toml`, Linux / Windows in `mise.linux.toml` / `mise.windows.toml` (Windows also `mise/windows/<tool>.toml`), applied by `mise run apply`. A file shared by every OS is listed in all three places
+- macOS apps and tools are one file per tool in `mise/macos/<tool>.toml` (Homebrew formula / cask, App Store app, pinned `[tools]`, `[shell_alias]`, links, defaults and tasks together; link sources relative to `mise/macos`), a tool that also needs zsh functions or init is a folder, `mise/macos/<tool>/mise.toml` and `<tool>.zsh`. mise reads them as global config through `home/.config/mise/conf.d`, a tracked link to that folder; see `docs/src/content/docs/macos.mdx`
+- Windows apps are one file per tool in `mise/windows/<tool>.toml` (winget package, the tool's own links and tasks together; link sources relative to `mise/windows`). mise reads them through `mise/conf.d`, a git-ignored link to the OS folder made by `mise run apply`. On both, name a task `mise run apply` should run every time (a non-winget installer, an idempotent registration) `install:<tool>` with `hide = true`, and one-time settings `setup:<tool>` (hidden too), run by `mise run setup`
+- On macOS `~/.config` links whole to `home/.config`; ignore tool state and credentials with a `"~/.config/.gitignore/<tool>"` block in the tool's file (`mise run apply` writes it into `home/.config/.gitignore`; lines outside the marked blocks are for tools with no file). On Linux / Windows, dirs that receive runtime writes get per-file entries — never whole-dir symlinks
 - Fresh Unix setup converges via `mise bootstrap` (see `docs/src/content/docs/mise-bootstrap.mdx`)
 - Use `README.md` as an entry point; put detailed steps/background in `docs/`
 - Follow existing style (frontmatter, naming, hierarchy) when creating files
@@ -40,7 +40,7 @@ This document is a guide for safe and productive collaboration between AI agents
 
 ## How to Request (Human → Agent)
 - State what you want to do and where (e.g., "Add AGENTS.md", "Add to docs")
-- Indicate consistency with existing implementation (e.g., use home-manager links on macOS and `[dotfiles]` entries on Linux / Windows, use mise tasks)
+- Indicate consistency with existing implementation (e.g., use `[dotfiles]` entries, use mise tasks)
 - Specify output language (Japanese/English) and location (README or docs)
 
 ## Repository-Specific Knowledge
@@ -55,6 +55,5 @@ This document is a guide for safe and productive collaboration between AI agents
 ## References
 - mise: https://mise.jdx.dev/
 - mise bootstrap: https://mise.jdx.dev/bootstrap.html
-- nix-darwin: https://github.com/nix-darwin/nix-darwin
-- home-manager: https://nix-community.github.io/home-manager/
+- Homebrew: https://docs.brew.sh/
 - sheldon (Linux): https://github.com/rossmacarthur/sheldon

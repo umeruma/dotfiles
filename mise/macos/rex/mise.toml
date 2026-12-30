@@ -1,0 +1,43 @@
+# Rex (https://www.superlogical.com/rex). The app is installed by hand; its
+# terminals export REX_BIN_DIR, which must lead PATH for the `rex` CLI
+# (https://www.superlogical.com/rex/docs/automate/cli).
+
+[bootstrap.repos]
+# Rex / Neovim pane navigation, read by rex/init.lua and the Neovim plugin spec (nvim/lua/plugins/rex-navigator.lua)
+"~/.local/share/rex-pane-nav" = { url = "https://github.com/fillin-c/rex-pane-nav.git", ref = "890cf9ffc04f2ede01a0b84a07ad9589c7adcc51" }
+# Loaded by rex/init.lua (rex_undo.lua). Its install.sh is not run: the
+# tracked rex_undo.lua replaces what it would write.
+"~/.local/share/rex-ext/rex-undo" = { url = "https://github.com/lakshaybhushan/rex-undo-extension.git", ref = "e74f488ef040ae792f8d437698d55fe09f28ac15" }
+
+# App settings live in defaults, not init.lua, and Rex documents no way to
+# sync them; these are its internal keys and may change between previews.
+# Font size and line height (displays differ) and the dark theme (an imported
+# custom theme with a per-machine ID) stay per machine.
+[bootstrap.macos.defaults."com.superlogical.rex"]
+"Workspace.activePaneBorderColor" = "accent"
+"Workspace.activePaneBorderTransition" = "fade"
+"Workspace.activityGrouping" = "priority"
+"Workspace.animationStyle" = "natural"
+"Workspace.appIcon" = "default"
+"Workspace.inactivePaneFadeMode" = "both"
+"Workspace.interfaceStyle" = "useTheme"
+"Workspace.lastTabCloseBehavior" = "keepSession"
+"Workspace.lightThemeID" = "merino-light"
+"Workspace.paneDensity" = "comfortable"
+"Workspace.showsActivePaneBorder" = true
+"Workspace.sidebarPosition" = "left"
+"Workspace.sidebarShowsActivity" = false
+"Workspace.tabIconTintMode" = "off"
+"Workspace.tabStyle" = "vertical"
+"Workspace.terminalFontName" = "UDEV Gothic"
+"Workspace.terminalFontSmoothing" = false
+"Workspace.terminalImproveTextContrast" = false
+"Workspace.toolbarBehavior" = "alwaysShow"
+"Workspace.usesGestures" = false
+"Workspace.usesPaneGlass" = true
+"Workspace.usesStandardInactiveWindowPaneStyles" = true
+
+[tasks."install:rex"]
+hide = true
+description = "Register Rex's community MCP server with Claude Code"
+run = '"$DOTFILES/script/macos/claude-add.zsh" mcp superlogical --transport http superlogical https://www.superlogical.com/rex/community-mcp'

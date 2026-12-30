@@ -1,0 +1,11 @@
+# zsh itself: env and PATH (home/.zshenv, shared with Linux), options,
+# history, keys, completion (home/.zshrc.macos). Each tool's functions and
+# init live in <tool>/<tool>.zsh, sourced by .zshrc.macos; its aliases are
+# [shell_alias] in its toml.
+[bootstrap.packages]
+"brew:zsh-syntax-highlighting" = "latest"
+
+[dotfiles]
+"~/.zshenv" = { source = "../../home/.zshenv", mode = "symlink" }
+"~/.zprofile" = { source = "../../home/.zprofile", mode = "symlink" }
+"~/.zshrc" = { source = "../../home/.zshrc.macos", mode = "symlink" }
