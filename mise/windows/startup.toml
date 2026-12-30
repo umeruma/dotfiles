@@ -1,0 +1,3 @@
+[tasks.setup-startup]
+description = "Stop Steam, Notion, Teams, Figma Agent and Office Hub from starting at sign-in"
+run = "pwsh -NoProfile -File script/win/setup-startup.ps1"

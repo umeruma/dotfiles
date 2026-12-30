@@ -1,0 +1,5 @@
+[bootstrap.packages]
+# ponytail: Raycast は msstore 由来の ID。旧 apps.winget では `source: msstore` を
+# 明示していた。winget の暗黙のソース解決に任せている。解決できなければ
+# `winget install --id 9PFXXSHC64H3 --source msstore` を手動で。
+"winget:9PFXXSHC64H3" = "latest"

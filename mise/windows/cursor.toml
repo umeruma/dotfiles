@@ -1,0 +1,7 @@
+[bootstrap.packages]
+"winget:Anysphere.Cursor" = "latest"
+
+[tasks."install:cursor-cli"]
+hide = true
+description = "Install Cursor CLI (official installer)"
+run = "pwsh -NoProfile -File script/win/install-cursor-cli.ps1"

@@ -15,9 +15,9 @@ fail() {
 }
 
 local f s
-for f in mise.linux.toml mise.windows.toml; do
+for f in mise.linux.toml mise.windows.toml mise/{windows,macos,linux}/*.toml(N); do
   for s in ${(f)"$(grep -o 'source = "[^"]*"' "$f" | sed -e 's/^source = "//' -e 's/"$//')"}; do
-    [[ -e $s ]] || fail "$f: source not found: $s"
+    [[ -e ${f:h}/$s ]] || fail "$f: source not found: $s"
   done
 done
 

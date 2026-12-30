@@ -1,0 +1,17 @@
+[bootstrap.packages]
+"winget:ShareX.ShareX" = "latest" # screenshots and recording, like macshot on macOS
+
+[tasks.setup-sharex]
+description = "Configure ShareX (uploads off, macshot-like hotkeys); quit ShareX first"
+shell = "pwsh -NoProfile -Command"
+run = '''
+$ErrorActionPreference = 'Stop'
+$key = 'HKCU:\SOFTWARE\ShareX'
+if (-not (Test-Path $key)) { New-Item $key | Out-Null }
+Set-ItemProperty $key DisableUpload 1 -Type DWord
+# Explorer holds Win+Shift+3/4/5 (taskbar slots); freed after the next sign-in
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' DisabledHotkeys '345'
+# Copied, not linked: ShareX replaces this file on save
+$dir = New-Item -ItemType Directory -Force (Join-Path $HOME 'Documents\ShareX')
+Copy-Item home-win/Documents/ShareX/HotkeysConfig.json $dir -Force
+'''

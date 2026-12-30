@@ -1,0 +1,3 @@
+[dotfiles]
+# Copied: Rex replaces config.ini on save, turning a symlink into a plain file.
+"~/AppData/Local/Superlogical/Rex/config.ini" = { source = "../../home-win/.config/rex/config.ini", mode = "copy" }

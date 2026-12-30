@@ -39,7 +39,7 @@ macOS のパッケージ・アプリ・リンクは Nix に任せる。
 | Phase | Config | 内容 |
 | --- | --- | --- |
 | packages | `mise.linux.toml` の `[bootstrap.packages]` | Linux 必須パッケージ（Debian 系: `apt:build-essential`, `apt:zsh` / Arch 系: `pacman:base-devel`, `pacman:zsh`）。非対応マネージャは自動 skip。macOS は Nix 管理 |
-| dotfiles | `mise.linux.toml` / `mise.windows.toml` の `[dotfiles]` | `home/`・`home-win/` の symlink allowlist。書き込みがある dir はファイル単位。macOS は home-manager 管理 |
+| dotfiles | `mise.linux.toml` / `mise.windows.toml` / `mise/windows/` の `[dotfiles]` | `home/`・`home-win/` の symlink allowlist。書き込みがある dir はファイル単位。macOS は home-manager 管理 |
 | macOS defaults | `mise.macos.toml` の `[bootstrap.macos.*]` / `[bootstrap.macos.defaults]` | Dock・Finder・キーボード等のスカラー設定。配列や PlistBuddy は未移行 |
 | hooks | `mise.macos.toml` の `[bootstrap.hooks.post-defaults]` | Dock・Finder・SystemUIServer 再起動と `mise run switch` |
 | user | `[bootstrap.user]` | `login_shell = "/bin/zsh"` |
@@ -59,7 +59,7 @@ dot && mise bootstrap macos defaults apply --dry-run --yes
 
 | 対象 | 理由 |
 | --- | --- |
-| `install-win` + `script/win/bootstrap.winget` | PowerShell 7 / Git / mise 自体を入れる段階なので bootstrap では扱えない |
+| `install-win` | PowerShell 7 / Git / mise 自体を入れる段階なので bootstrap では扱えない |
 | `script/linux/Brewfile` | `brew bundle add` / `cleanup` の運用を残すため `mise run install-apps` で実行。Debian 系なら `hugo` も入れる |
-| Windows GUI アプリ | `mise.windows.toml` の `[bootstrap.packages]` に宣言するが、適用は `mise run install-apps` 経由の opt-in。ShareX 設定や Cursor CLI / herdr / Cua Driver も同時実行 |
+| Windows GUI アプリ | `mise/windows/<tool>.toml` の `[bootstrap.packages]` に宣言し、`mise run switch` で入れる。winget にないツールは公式インストーラで入れる |
 | Xcode CLT | `xcode-select --install` が対話式のため |

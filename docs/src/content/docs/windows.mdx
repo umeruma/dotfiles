@@ -11,22 +11,20 @@ sidebar:
 
 1. Microsoft Store で **App Installer**（winget）を入れる → [Prerequisites](#prerequisites)
 2. **開発者モード**をオンにする: `Start-Process "ms-settings:developers"` → [Developer Mode](#developer-mode-symlinks)
-3. PowerShell で `irm https://dot.umeru.ma/install-win | iex` → [install-win](#install-win)
-4. PowerShell 7 で `dot switch`（リンク + アプリ。Cua Driver のタスク登録で UAC が出る場合あり）→ [Install applications](#install-applications)、[GUI Automation](/gui-automation#windows)
-5. mise shims をユーザー PATH に追加 → [Claude Code plugins](#claude-code-plugins)
+3. PowerShell で `irm https://dot.umeru.ma/install-win | iex`（リンクとアプリまで入る。途中で UAC が何度か出る場合あり）→ [install-win](#install-win)
+4. mise shims をユーザー PATH に追加 → [Claude Code plugins](#claude-code-plugins)
    `[Environment]::SetEnvironmentVariable('Path', "$env:LOCALAPPDATA\mise\shims;" + [Environment]::GetEnvironmentVariable('Path','User'), 'User')`
-6. 入力言語のホットキーを設定し、`mise run setup-kanata` を実行 → [Kanata](#kanata-keyboard-remapper)
+5. 入力言語のホットキーを設定し、`mise run setup-kanata` を実行 → [Kanata](#kanata-keyboard-remapper)
+6. `mise run setup-sharex` でホットキーを設定 → [Screenshots](#screenshots-sharex)
 7. 必要なら `mise run install-fonts`、`mise run theme` → [Terminal theme](#terminal-theme-cendre)
 8. `cua-driver doctor` で確認し、Claude Code・Cursor を再起動
-9. Mac から画面を見るなら `mise run setup-vnc` で VNC パスワードを設定 → [Remote screen (VNC)](#remote-screen-vnc)
-10. `mise run setup-startup` で不要な自動起動を無効化 → [Startup apps](#startup-apps)
-11. エージェント用に常時起動するなら `mise run setup-awake` → [Agent host](#agent-host)
+9. `mise run setup-startup` で不要な自動起動を無効化 → [Startup apps](#startup-apps)
+10. エージェント用に常時起動するなら `mise run setup-awake` → [Agent host](#agent-host)
 
 ## Overview
 
-- **mise `[dotfiles]`** — [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml) で [`home-win/`](https://github.com/umeruma/dotfiles/tree/main/home-win) と [`home/`](https://github.com/umeruma/dotfiles/tree/main/home) の一部を `$HOME` にリンク
+- **mise `[dotfiles]`** — [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml) と [`mise/windows/`](https://github.com/umeruma/dotfiles/tree/main/mise/windows) で [`home-win/`](https://github.com/umeruma/dotfiles/tree/main/home-win) と [`home/`](https://github.com/umeruma/dotfiles/tree/main/home) の一部を `$HOME` にリンク
 - **mise `[bootstrap.packages]`** — `winget:<id>` でアプリを入れる
-- **[WinGet Configuration](https://learn.microsoft.com/en-us/windows/package-manager/configuration/)** — [`script/win/bootstrap.winget`](https://github.com/umeruma/dotfiles/blob/main/script/win/bootstrap.winget)（mise を入れる前の段階だけで使う）
 
 `~/.agents` や Claude / Copilot 設定など全 OS 共通のエントリは、`mise.windows.toml` と `mise.linux.toml` の両方に書いている（[Overview](/overview#how-it-works)）。
 
@@ -50,7 +48,7 @@ winget がないまま実行すると Store ページを開いて止まるので
 Start-Process "ms-settings:developers"
 ```
 
-PowerShell で実行する。5.1 から開始しても途中で PowerShell 7 に切り替わる。
+PowerShell で実行する（標準の 5.1 でよい）。
 
 ```powershell
 irm https://dot.umeru.ma/install-win | iex
@@ -58,17 +56,16 @@ irm https://dot.umeru.ma/install-win | iex
 
 処理内容:
 
-1. なければ PowerShell 7 を入れる
+1. PowerShell 7・Git・mise のうち、ないものを winget で入れる
 2. `~/Codes/dotfiles` に clone（すでにあれば `git pull origin main`）
-3. [`script/win/bootstrap.winget`](https://github.com/umeruma/dotfiles/blob/main/script/win/bootstrap.winget) で `winget configure`（PowerShell 7 / Git / mise）
-4. `mise dotfiles apply -y` で `[dotfiles]` を適用
+3. `mise run switch` でリンクとアプリの導入まで済ませる。以後の更新も `dot switch` だけでよい
 
 ## Link dotfiles
 
 PowerShell 7 で実行:
 
 ```
-dot switch             # mise dotfiles apply -y + install-apps
+dot switch             # リンク + アプリ
 mise dotfiles status   # リンク状態の確認
 mise run update        # git pull --no-ff origin main
 mise run clean         # リポジトリ向きのリンク / ジャンクションを削除（script/win/clean.ps1）
@@ -79,41 +76,29 @@ mise run clean         # リポジトリ向きのリンク / ジャンクショ�
 
 ## Install applications
 
-GUI アプリ等は [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml) の `[bootstrap.packages]` に `winget:<id>` で宣言している。
+macOS の `tools/` と同じく、1 ツール 1 ファイルで [`mise/windows/<tool>.toml`](https://github.com/umeruma/dotfiles/tree/main/mise/windows) にアプリ・固有のリンク・タスクをまとめている。
 
-`mise bootstrap` からは分離した opt-in 扱い。
+mise が読むのは `mise/conf.d` だけなので、`mise/windows` へのジャンクション（git 管理外）を `mise run switch` が作る。リンクがないと、ツールの宣言はエラーなしで読み飛ばされる。
 
-```
-mise run install-apps
-```
+アプリは `mise run switch` で入る。winget にない次のツールは公式インストーラを使う:
 
-[`script/win/install-apps.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/install-apps.ps1) が順に実行する内容:
+- [Cursor CLI](https://cursor.com/docs/cli/overview)・[herdr](https://herdr.dev/docs/install/)・[Cua Driver](/gui-automation#windows)・[Suzuri](https://suzuri.ai/)
 
-- `mise bootstrap packages apply -y`
-- ShareX の設定（アップロード無効化とホットキー設定）
-- [Cursor CLI](https://cursor.com/docs/cli/overview)・[herdr](https://herdr.dev/docs/install/)・[Cua Driver](/gui-automation#windows)・[Suzuri](https://suzuri.ai/) の公式インストーラ
+入っていないアプリは `mise bootstrap packages status` で確認する。
 
-個別実行も可能:
+### Add or remove a tool
 
-```
-mise run install-cursor-cli
-mise run install-herdr
-mise run install-cua-driver
-mise run install-suzuri
-```
-
-パッケージ操作（`winget:` バックエンドは mise 2026.9.3 以降が必要）:
-
-```
-mise bootstrap packages use winget:Publisher.App   # 追加して入れる
-mise bootstrap packages status                     # 入っていないものを確認
-mise bootstrap packages prune                      # 宣言にないものを削除
-```
+- 外す: ファイルを消すか、先頭に `.` を付ける（`.craft.toml`）。戻すときは名前を戻して `mise run switch`
+- 外してもアプリとリンクは PC に残る
+  - アプリは `winget uninstall --id <id>` で消す（`mise bootstrap packages prune` は winget 非対応）
+  - リンクは `mise run clean` のあと `mise dotfiles apply -y`
+- `[dotfiles]` の `source` は `mise/windows` からの相対パス（`../../home-win/...`）で書く
+- winget にないものは `[tasks."install:<tool>"]`（`hide = true`）を書けば `switch` が拾う
 
 LazyVim 周辺:
 
 - `home/.config/nvim` が `%LOCALAPPDATA%\nvim` へリンクされる
-- Neovim・ripgrep・fd・lazygit・WinLibs（treesitter 用 C コンパイラ）は `install-apps` で入る
+- Neovim・ripgrep・fd・lazygit・WinLibs（treesitter 用 C コンパイラ）は `mise run switch` で入る
 - 初回は `nvim` 起動か `nvim --headless "+Lazy! sync" +qa` で同期
 - シェル関数は `n` / `lg` / `hr`。herdr 設定は `%APPDATA%\herdr\config.toml`
 
@@ -145,7 +130,7 @@ Windows Terminal の再起動で反映される。
 
 IME 切り替えの全体像は [IME Switching](/setup-hard/ime-switching/)。
 
-[Kanata](https://github.com/jtroo/kanata) は `install-apps` の `winget:jtroo.kanata_gui` で入る。
+[Kanata](https://github.com/jtroo/kanata) は `mise run switch` で入る。
 
 設定 [`home-win/Documents/kanata/kanata.kbd`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/kanata/kanata.kbd) は `~\Documents\kanata\kanata.kbd` にリンクされる。
 
@@ -178,7 +163,7 @@ Windows 11 24H2 では旧来の `rundll32 ... input.dll ... {HOTKEYS}` が効か
 
 ### Autostart
 
-`install-apps` と `mise dotfiles apply` のあと一度だけ実行:
+`mise run switch` のあと一度だけ実行:
 
 ```
 mise run setup-kanata
@@ -200,35 +185,13 @@ macOS の macshot に合わせてホットキーを 3 つに絞っている。
 | Win+Shift+4 | 範囲キャプチャ → 注釈エディタ → 保存してコピー |
 | Win+Shift+5 | 範囲録画 |
 
-`mise run install-apps` の処理:
+`mise run switch` のあと一度だけ `mise run setup-sharex` を実行する:
 
 - [`home-win/Documents/ShareX/HotkeysConfig.json`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/ShareX/HotkeysConfig.json) を `~\Documents\ShareX` にコピー
   - ShareX は保存・終了時にファイルを置換するため symlink 不可。終了してから実行する
 - `DisabledHotkeys = "345"` でエクスプローラーの既定ショートカットと衝突しないようにする
   - 再サインインかエクスプローラー再起動で反映。`Win+3/4/5` のタスクバー起動は無効になる
 - `HKCU\SOFTWARE\ShareX` の `DisableUpload` でアップロードを無効化
-
-## Remote screen (VNC)
-
-Mac の画面共有（`vnc://yama:5900`）から Tailscale 越しに操作する。
-
-TightVNC をサービス実行するため、再起動直後やロック中のサインイン画面にも接続できる。
-
-Rex や Cua Driver はサインイン後に起動するので、再起動時は VNC からサインインする。
-
-```
-mise run setup-vnc
-```
-
-[`script/win/setup-vnc.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-vnc.ps1)（UAC 昇格）の処理:
-
-- なければ TightVNC を winget で入れる
-- サービス自動起動、Web ビューア（ポート 5800）無効化
-- VNC は平文のため、受信を Tailscale 帯域 `100.64.0.0/10` だけに制限
-- `tailscale set --unattended` でログアウト中や起動直後から接続可能にする
-- 最後に設定画面が開くので **Primary password** を手動設定（repo には入れない）
-
-RDP は切断時にコンソールがロックされて Cua Driver が操作できなくなるため使わない。
 
 ## Agent host
 
@@ -244,7 +207,7 @@ mise run setup-awake
 - 画面消灯は 15 分（消えるだけならサインイン維持で Cua Driver は動く）
 - 消灯後のサインイン要求（`CONSOLELOCK`）・スクリーンセーバーロック・動的ロックを無効化（ロック中は Cua Driver が入力不可）
 
-起動時のサインインは残す。自動サインインはパスワード保存になるため使わず、再起動後は [VNC](#remote-screen-vnc) からサインインする。
+起動時のサインインは残す。自動サインインはパスワード保存になるため使わず、再起動後は手元でサインインする。
 
 Rex の「Install Rex Server as a System Service」はサインイン後にアプリ側のサーバーと競合してエラー 1066 になるため使わない。
 

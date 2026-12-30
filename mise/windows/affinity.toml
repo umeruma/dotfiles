@@ -1,0 +1,2 @@
+[bootstrap.packages]
+"winget:Canva.Affinity" = "latest"

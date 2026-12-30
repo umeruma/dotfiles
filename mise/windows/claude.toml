@@ -1,0 +1,3 @@
+[bootstrap.packages]
+"winget:Anthropic.Claude" = "latest"
+"winget:Anthropic.ClaudeCode" = "latest"

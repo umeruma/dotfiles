@@ -62,7 +62,8 @@ dot switch
 リポジトリの状態をマシンに反映する。
 
 - macOS: `darwin-rebuild` でパッケージ・アプリ・リンクをまとめて反映
-- Linux / Windows: `mise dotfiles apply -y` のあと `install-apps` を実行
+- Linux: `mise dotfiles apply -y` のあと `install-apps` を実行
+- Windows: リンクを張り、winget と公式インストーラでアプリを入れる
   - リンクだけ張り直すなら `dot && mise dotfiles apply -y`
 
 ### How it works
@@ -71,7 +72,7 @@ macOS は home-manager、Linux / Windows は mise `[dotfiles]` でリポジト�
 
 - macOS: [`nix/home-manager/dotfiles.nix`](https://github.com/umeruma/dotfiles/blob/main/nix/home-manager/dotfiles.nix)、ツール固有は `nix/home-manager/tools/{apps,cli}/<tool>.nix`
 - Linux: [`mise.linux.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.linux.toml)
-- Windows: [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml)
+- Windows: [`mise.windows.toml`](https://github.com/umeruma/dotfiles/blob/main/mise.windows.toml)、ツール固有は `mise/windows/<tool>.toml`
 
 `~/.agents` や `~/.claude/*` など全 OS 共通のファイルは 3 か所にそれぞれ書く。
 

@@ -1,0 +1,4 @@
+[tasks."install:cua-driver"]
+hide = true
+description = "Install Cua Driver and register its MCP server (official installer)"
+run = "pwsh -NoProfile -File script/win/install-cua-driver.ps1"

@@ -36,7 +36,7 @@ Cua Driver はアクセシビリティ API でウィンドウ単位に操作す�
 
 ## Windows
 
-`mise run install-apps`（単体は `mise run install-cua-driver`）が [`script/win/install-cua-driver.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/install-cua-driver.ps1) を実行する。
+`mise run switch` が [`script/win/install-cua-driver.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/install-cua-driver.ps1) を実行する。
 
 - 導入: 公式インストーラ（`irm https://cua.ai/driver/install.ps1 | iex`）で `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin` に入れる
   - 常駐の `cua-driver serve` が必須なので、ログオン時起動タスクは既定のまま残す

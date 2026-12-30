@@ -1,0 +1,3 @@
+[tasks.install-fonts]
+description = "Download Moralerspace Neon (Windows Terminal) and UDEV Gothic (Rex) (macOS: nix/home-manager/tools/fonts.nix)"
+run = "pwsh -NoProfile -File script/win/install-fonts.ps1"

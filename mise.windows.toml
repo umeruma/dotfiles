@@ -1,41 +1,7 @@
 # Loaded on Windows only (merged with mise.toml).
-# Applied by `mise run install-apps` (`mise bootstrap packages apply`, then the Cursor CLI and herdr installers).
-# Requires mise >= 2026.9.3, which added winget as a bootstrap package manager.
-
-[bootstrap.packages]
-"winget:Microsoft.VisualStudioCode" = "latest"
-"winget:Anysphere.Cursor" = "latest"
-"winget:ZedIndustries.Zed" = "latest"
-"winget:Anthropic.Claude" = "latest"
-"winget:Anthropic.ClaudeCode" = "latest"
-"winget:SlackTechnologies.Slack" = "latest"
-"winget:Tailscale.Tailscale" = "latest"
-"winget:Unity.UnityHub" = "latest"
-"winget:Zen-Team.Zen-Browser" = "latest"
-"winget:ShareX.ShareX" = "latest" # screenshots and recording, like macshot on macOS
-"winget:Google.Chrome" = "latest" # cross-browser checks (Edge ships with Windows); machine-wide so Cua Driver can launch it. When winget rejects the MSI hash, install the signed MSI from dl.google.com by hand
-"winget:Mozilla.Firefox" = "latest"
-"winget:AgileBits.1Password" = "latest"
-"winget:jtroo.kanata_gui" = "latest"
-"winget:GlavSoft.TightVNC" = "latest" # VNC server for macOS Screen Sharing (mise run setup-vnc)
-"winget:Notion.Notion" = "latest"
-"winget:Notion.NotionCalendar" = "latest"
-"winget:Figma.Figma" = "latest"
-"winget:JesseDuffield.lazygit" = "latest"
-"winget:dandavison.delta" = "latest" # lazygit diff renderer (syntax highlighting)
-"winget:sharkdp.bat" = "latest" # delta syntax-theme = cendre (bat theme cache)
-"winget:Starship.Starship" = "latest" # prompt (home/.config/starship.toml)
-# LazyVim deps (see nix/home-manager/tools/cli/neovim.nix). tree-sitter-cli is not on winget;
-# nvim-treesitter uses prebuilt parsers / needs a C toolchain if compiling.
-"winget:Neovim.Neovim" = "latest"
-"winget:BurntSushi.ripgrep.MSVC" = "latest"
-"winget:sharkdp.fd" = "latest"
-# nvim-treesitter (LazyVim) needs a C compiler on Windows.
-"winget:BrechtSanders.WinLibs.POSIX.UCRT" = "latest"
-# ponytail: Raycast は msstore 由来の ID。旧 apps.winget では `source: msstore` を
-# 明示していた。winget の暗黙のソース解決に任せている。解決できなければ
-# `winget install --id 9PFXXSHC64H3 --source msstore` を手動で。
-"winget:9PFXXSHC64H3" = "latest"
+# Apps, with their own links and tasks, are one file each in mise/windows/<tool>.toml, read through
+# the mise/conf.d link. Rename one to .<tool>.toml to turn it off. Link sources there are relative to that folder.
+# Needs mise >= 2026.9.3, which added winget as a bootstrap package manager.
 
 # Windows-side [dotfiles]. The shared block at the end lists the same files as
 # mise.linux.toml; macOS links them with home-manager (nix/home-manager/dotfiles.nix).
@@ -45,23 +11,7 @@
 # $HOME no longer flow back into this repo.
 
 [dotfiles]
-"~/.gitconfig" = { source = "home-win/.gitconfig", mode = "symlink" }
-"~/.gitmessage" = { source = "home/.gitmessage", mode = "symlink" }
 "~/.config/mise/config.toml" = { source = "home-win/.config/mise/config.toml", mode = "symlink" }
-"~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1" = { source = "home-win/Documents/PowerShell/Microsoft.PowerShell_profile.ps1", mode = "symlink" }
-"~/Documents/kanata/kanata.kbd" = { source = "home-win/Documents/kanata/kanata.kbd", mode = "symlink" }
-# lazygit defaults to %LOCALAPPDATA%\lazygit on Windows (not ~/.config).
-"~/AppData/Local/lazygit/config.yml" = { source = "home-win/.config/lazygit/config.yml", mode = "symlink" }
-"~/AppData/Local/lazygit/generate-commit-msg.ps1" = { source = "home-win/.config/lazygit/generate-commit-msg.ps1", mode = "symlink" }
-# bat on Windows uses %APPDATA%\bat (not ~/.config/bat).
-"~/AppData/Roaming/bat/themes/cendre.tmTheme" = { source = "extras/bat/cendre.tmTheme", mode = "symlink" }
-# Neovim / LazyVim: Windows config dir is %LOCALAPPDATA%\nvim (same tree as Unix).
-"~/AppData/Local/nvim" = { source = "home/.config/nvim", mode = "symlink" }
-# herdr defaults to %APPDATA%\herdr on Windows (not ~/.config).
-"~/AppData/Roaming/herdr/config.toml" = { source = "home-win/.config/herdr/config.toml", mode = "symlink" }
-# Copied: Rex replaces config.ini on save, turning a symlink into a plain file.
-"~/AppData/Local/Superlogical/Rex/config.ini" = { source = "home-win/.config/rex/config.ini", mode = "copy" }
-"~/AppData/Roaming/Suzuri/settings.json" = { source = "home/.config/suzuri/settings.json", mode = "symlink" }
 
 # Shared with mise.linux.toml
 # AI agents — single source of truth: home/.agents.
@@ -99,8 +49,14 @@
 # the repo, then apply relinks what is still declared.
 # Same name as macOS: make this machine match the repo. Each step skips what is already done.
 [tasks.switch]
-description = "Link dotfiles and install apps (mise dotfiles apply + install-apps)"
-run = ["mise dotfiles apply -y", "mise run install-apps"]
+description = "Link dotfiles and install apps declared in mise/windows"
+run = [
+  'if not exist mise\conf.d mklink /J mise\conf.d mise\windows',
+  "mise dotfiles apply -y",
+  "mise bootstrap packages apply -y",
+  # Hidden install:<tool> tasks in mise/windows, for tools that are not on winget
+  "mise run -j 1 install:*",
+]
 
 [tasks.list]
 description = "Show dotfiles to link"
@@ -109,43 +65,3 @@ run = "mise dotfiles status"
 [tasks.clean]
 description = "Remove symlinks into the repo from $HOME (then: mise dotfiles apply)"
 run = "pwsh -NoProfile -File script/win/clean.ps1"
-
-[tasks.install-fonts]
-description = "Download Moralerspace Neon (Windows Terminal) and UDEV Gothic (Rex) (macOS: nix/home-manager/tools/fonts.nix)"
-run = "pwsh -NoProfile -File script/win/install-fonts.ps1"
-
-[tasks.install-apps]
-description = "Install apps (winget + Cursor CLI + herdr + Cua Driver + Suzuri)"
-run = "pwsh -NoProfile -File script/win/install-apps.ps1"
-
-[tasks.install-cursor-cli]
-description = "Install Cursor CLI (official installer)"
-run = "pwsh -NoProfile -File script/win/install-cursor-cli.ps1"
-
-[tasks.install-herdr]
-description = "Install herdr (official installer)"
-run = "pwsh -NoProfile -File script/win/install-herdr.ps1"
-
-[tasks.install-suzuri]
-description = "Install Suzuri (GitHub release installer)"
-run = "pwsh -NoProfile -File script/win/install-suzuri.ps1"
-
-[tasks.install-cua-driver]
-description = "Install Cua Driver and register its MCP server (official installer)"
-run = "pwsh -NoProfile -File script/win/install-cua-driver.ps1"
-
-[tasks.setup-vnc]
-description = "Run TightVNC as a service for macOS Screen Sharing over Tailscale (admin)"
-run = "pwsh -NoProfile -File script/win/setup-vnc.ps1"
-
-[tasks.setup-kanata]
-description = "Run kanata elevated at logon via Task Scheduler (admin)"
-run = "pwsh -NoProfile -File script/win/setup-kanata.ps1"
-
-[tasks.setup-awake]
-description = "Keep this PC awake and unlocked for agents: no sleep, display off without lock (admin)"
-run = "pwsh -NoProfile -File script/win/setup-awake.ps1"
-
-[tasks.setup-startup]
-description = "Stop Steam, Notion, Teams, Figma Agent and Office Hub from starting at sign-in"
-run = "pwsh -NoProfile -File script/win/setup-startup.ps1"

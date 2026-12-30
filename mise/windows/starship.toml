@@ -1,0 +1,2 @@
+[bootstrap.packages]
+"winget:Starship.Starship" = "latest" # prompt (home/.config/starship.toml)

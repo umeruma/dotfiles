@@ -1,0 +1,6 @@
+[bootstrap.packages]
+"winget:sharkdp.bat" = "latest" # delta syntax-theme = cendre (bat theme cache)
+
+[dotfiles]
+# bat on Windows uses %APPDATA%\bat (not ~/.config/bat).
+"~/AppData/Roaming/bat/themes/cendre.tmTheme" = { source = "../../extras/bat/cendre.tmTheme", mode = "symlink" }

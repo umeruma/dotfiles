@@ -1,0 +1,2 @@
+[bootstrap.packages]
+"winget:Google.Chrome" = "latest" # cross-browser checks (Edge ships with Windows); machine-wide so Cua Driver can launch it. When winget rejects the MSI hash, install the signed MSI from dl.google.com by hand

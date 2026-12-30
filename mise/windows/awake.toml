@@ -1,0 +1,3 @@
+[tasks.setup-awake]
+description = "Keep this PC awake and unlocked for agents: no sleep, display off without lock (admin)"
+run = "pwsh -NoProfile -File script/win/setup-awake.ps1"

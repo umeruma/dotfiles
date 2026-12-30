@@ -14,7 +14,7 @@ This document is a guide for safe and productive collaboration between AI agents
 4. Record changes, results, and follow-ups concisely
 
 ## Quality Gates (Keep Green)
-- `mise run check`: link sources exist, skill lists agree across OSes, shell syntax, shellcheck, `nix flake check --no-build` (macOS)
+- `mise run check` (macOS / Linux only): link sources exist, skill lists agree across OSes, shell syntax, shellcheck, `nix flake check --no-build` (macOS)
 - `cd docs && mise run check`: `astro check` and `nimbus-docs lint`, after changing anything under `docs/`
 - Windows scripts have no automated check; record a small manual check
 - Example report: `check: PASS / docs check: PASS`
@@ -28,6 +28,7 @@ This document is a guide for safe and productive collaboration between AI agents
 ## Coding and Structure Guidelines
 - macOS links dotfiles with home-manager (`nix/home-manager/dotfiles.nix`, or a tool's own `tools/{apps,cli}/<tool>.nix`) and `mise run switch`; it reads no `[dotfiles]`. Linux / Windows use `[dotfiles]` in `mise.linux.toml` / `mise.windows.toml` with `mise dotfiles apply`. A file shared by every OS is listed in all three places
 - macOS packages, apps, zsh settings and links are declared in Nix, one file per tool in `nix/home-manager/tools/{apps,cli}/` (GUI in `apps/`, the rest in `cli/`; package, cask / App Store app, aliases and config together). `git add` a new file before `mise run switch`; see `docs/src/content/docs/nix.mdx`
+- Windows apps are one file per tool in `mise/windows/<tool>.toml` (winget package, the tool's own links and tasks together; link sources relative to `mise/windows`). mise reads them through `mise/conf.d`, a git-ignored link to the OS folder made by `mise run switch`. Name the task of a non-winget installer `install:<tool>` with `hide = true` so `mise run switch` runs it
 - On macOS `~/.config` links whole to `home/.config`; ignore tool state and credentials with `my.configIgnore` in the tool's file (generates `home/.config/.gitignore`; do not edit it). On Linux / Windows, dirs that receive runtime writes get per-file entries — never whole-dir symlinks
 - Fresh Unix setup converges via `mise bootstrap` (see `docs/src/content/docs/mise-bootstrap.mdx`)
 - Use `README.md` as an entry point; put detailed steps/background in `docs/`

@@ -1,0 +1,2 @@
+[bootstrap.packages]
+"winget:dandavison.delta" = "latest" # lazygit diff renderer (syntax highlighting)

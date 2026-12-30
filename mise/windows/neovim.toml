@@ -1,0 +1,12 @@
+[bootstrap.packages]
+# LazyVim deps (see nix/home-manager/tools/cli/neovim.nix). tree-sitter-cli is not on winget;
+# nvim-treesitter uses prebuilt parsers / needs a C toolchain if compiling.
+"winget:Neovim.Neovim" = "latest"
+"winget:BurntSushi.ripgrep.MSVC" = "latest"
+"winget:sharkdp.fd" = "latest"
+# nvim-treesitter (LazyVim) needs a C compiler on Windows.
+"winget:BrechtSanders.WinLibs.POSIX.UCRT" = "latest"
+
+[dotfiles]
+# Windows config dir is %LOCALAPPDATA%\nvim (same tree as Unix).
+"~/AppData/Local/nvim" = { source = "../../home/.config/nvim", mode = "symlink" }

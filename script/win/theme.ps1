@@ -97,5 +97,5 @@ if ($bat) {
   & $bat.Source cache --build
   Write-Host "Rebuilt bat theme cache (cendre for delta)."
 } else {
-  Write-Warning "bat not on PATH; install via mise run install-apps, then re-run: mise run theme"
+  Write-Warning "bat not on PATH; install via mise run switch, then re-run: mise run theme"
 }

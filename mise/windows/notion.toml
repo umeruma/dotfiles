@@ -1,0 +1,3 @@
+[bootstrap.packages]
+"winget:Notion.Notion" = "latest"
+"winget:Notion.NotionCalendar" = "latest"

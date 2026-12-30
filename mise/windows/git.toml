@@ -1,0 +1,3 @@
+[dotfiles]
+"~/.gitconfig" = { source = "../../home-win/.gitconfig", mode = "symlink" }
+"~/.gitmessage" = { source = "../../home/.gitmessage", mode = "symlink" }
