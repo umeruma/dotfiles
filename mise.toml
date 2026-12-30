@@ -10,11 +10,6 @@ description = "Fetch latest changes"
 run = "zsh script/unix/update.zsh"
 run_windows = "pwsh -NoProfile -File script/win/update.ps1"
 
-[tasks.theme]
-description = "Install cendre theme (Terminal.app / Windows Terminal + bat cache for delta)"
-run = "zsh script/unix/theme.zsh"
-run_windows = "pwsh -NoProfile -File script/win/theme.ps1"
-
 [tools]
 gitleaks = "8"
 

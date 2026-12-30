@@ -19,13 +19,13 @@ LazyVim を試している。急いでいるときは Cursor か Suzuri。
 
 ## Prerequisites
 
-macOS / Windows とも `mise run switch` で入れる:
+macOS / Windows とも `mise run apply` で入れる:
 
 - `neovim` / `ripgrep` / `fd` / `lazygit`
 - `herdr`: Windows のみ
 - `git-delta`: macOS は Nix、Windows は `winget:dandavison.delta`
   - テーマは [cendre](https://cendretheme.com/) hard（`~/.config/delta/cendre.gitconfig` + bat）
-- `bat`: delta の `syntax-theme = cendre` 用（`mise run theme` で `bat cache --build`）
+- `bat`: delta の `syntax-theme = cendre` 用（キャッシュは Windows では `mise run apply`、ほかは `mise run theme` が作り直す）
 - `tree-sitter`: macOS は Nix の `pkgs.tree-sitter`
   - Windows は winget にないため、ビルド済みパーサーか `winget:BrechtSanders.WinLibs.POSIX.UCRT` でコンパイル
 - `crit` / `revdiff` / `leaf`
@@ -38,13 +38,13 @@ Web ページレビュー（`dev-crit`）に使う。revdiff は Web 非対応�
 
 - Claude Code の `/crit` スキルはプラグインではなく `crit install --force claude-code` で `~/.claude/skills/` に入れる
 - プラグインのプラン表示フックが leaf 方針と競合するため
-- `crit.nix` の activation が `switch` ごとに更新する
+- `crit.nix` の activation が `apply` ごとに更新する
 
 ### revdiff
 
 プラグインで入れる（`/revdiff main` 等）。プラン表示用の `revdiff-planning` は入れない。
 
-- `revdiff.nix` の `my.claudePlugins` で入っていなければ `switch` 時に自動で入る（消すときは `claude plugin uninstall`）
+- `revdiff.nix` の `my.claudePlugins` で入っていなければ `apply` 時に自動で入る（消すときは `claude plugin uninstall`）
 - プラグイン本体は Rex 未対応のため、自作ランチャー（`home/.claude/revdiff/launch-revdiff.sh`）を `~/.claude/plugins/data/revdiff-revdiff/scripts/launch-revdiff.sh` にリンクしている
 - Rex 内ではフロートペイン（不可ならズーム）で開き、終了時にエージェントペインへフォーカスを戻す
 
@@ -64,7 +64,7 @@ Rex 再起動時に開いていたセッションを復元するための仕組�
 
 - **Claude Code**
   - 未対応のため `home/.claude/hooks/osc7577-resume.sh` が `SessionStart` ごとに `claude --resume <session_id>` を送り、`/exit` 時だけクリアする
-  - `claude.nix` が `switch` 時に `~/.claude/settings.json` へ hook を追記する（外すときは手動削除）
+  - `claude.nix` が `apply` 時に `~/.claude/settings.json` へ hook を追記する（外すときは手動削除）
 - **opencode**
   - 1.19 時点で未対応のため、`home/.config/opencode/tui.json` の TUI プラグイン `tui-plugins/osc7577-resume.ts` が 1 秒ごとにセッションを確認して `opencode --session <id>` を送る
 - **lazygit (`lg`) / nvim (`n`)**
@@ -81,7 +81,7 @@ Rex 再起動時に開いていたセッションを復元するための仕組�
 ## Setup
 
 ```bash
-mise run switch                     # アプリとリンク（全 OS）
+mise run apply                     # アプリとリンク（全 OS）
 nvim --headless "+Lazy! sync" +qa   # 初回プラグイン同期（nvim 初回起動でも自動実行）
 ```
 

@@ -14,7 +14,7 @@ function Fail([string]$Message) {
 $agent = Get-Command cursor-agent -ErrorAction SilentlyContinue
 if (-not $agent) { $agent = Get-Command agent -ErrorAction SilentlyContinue }
 if (-not $agent) {
-  Fail 'cursor-agent not found (mise run switch, or: irm ''https://cursor.com/install?win32=true'' | iex)'
+  Fail 'cursor-agent not found (mise run apply, or: irm ''https://cursor.com/install?win32=true'' | iex)'
 }
 
 git rev-parse --is-inside-work-tree 2>$null | Out-Null

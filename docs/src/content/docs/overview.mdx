@@ -23,7 +23,7 @@ bash -c "$(curl -fsSL https://dot.umeru.ma/install)"
 
 `~/Codes/dotfiles` に clone したあと、[`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) を実行する。すでにディレクトリがあれば `git pull origin main` で更新する。
 
-- macOS: Xcode CLT・Nix・mise を入れ、defaults 適用後に `mise run switch` まで一括で走る
+- macOS: Xcode CLT・Nix・mise を入れ、defaults 適用後に `mise run apply` まで一括で走る
 - Linux: Homebrew・mise を入れ、必須パッケージと dotfiles のリンクまで完了する
   - アプリは別途 `mise run install-apps`
 
@@ -51,12 +51,12 @@ dot() { cd "$DOTFILES" || return; (( $# )) || return 0; mise run "$@"; }
 
 `dot` でリポジトリに移動する。
 
-`dot switch` のように引数を渡すと、移動後に `mise run <task>` を実行する。
+`dot apply` のように引数を渡すと、移動後に `mise run <task>` を実行する。
 
 ## Link dotfiles
 
 ```
-dot switch
+dot apply
 ```
 
 リポジトリの状態をマシンに反映する。
@@ -85,16 +85,16 @@ macOS で `[dotfiles]` を読まないのは、`mise bootstrap` のリンクが 
   - 実行時に書き込みがあるディレクトリは `~/.config/lazygit` のようにファイル単位でリンクする
 - リンク削除: `mise dotfiles apply` は宣言から消したリンクを残す
   - Linux / Windows でエントリを消したら `mise run clean` → `mise dotfiles apply -y` で張り直す
-  - macOS は `switch` が自動で消す
+  - macOS は `apply` が自動で消す
 
 よく使うコマンド:
 
 ```
-mise run switch        # nix/ どおりにアプリとリンクを反映（macOS）
+mise run apply        # nix/ どおりにアプリとリンクを反映（macOS）
 mise dotfiles status   # applied / differs / missing を確認（Linux / Windows）
 dottrack <path>        # 既存ファイルをリポジトリ管理に追加
 
-# cask 追加: nix/home-manager/tools/ に my.casks = [ "<name>" ]; を書いて git add → switch
+# cask 追加: nix/home-manager/tools/ に my.casks = [ "<name>" ]; を書いて git add → apply
 ```
 
 ## macOS defaults
@@ -128,7 +128,7 @@ TUI も cendre（hard）で統一:
 - btop: `btop/themes/cendre.theme`
 - yazi: `yazi/flavors/cendre.yazi`
   - プレビューは bat の tmTheme を使用
-  - アイコンは Neovim と同じ 2 文字記号で、`yazi.nix` が `switch` 時に `file-icons.toml` から `theme.toml` を生成
+  - アイコンは Neovim と同じ 2 文字記号で、`yazi.nix` が `apply` 時に `file-icons.toml` から `theme.toml` を生成
 - revdiff: 自作テーマ（`revdiff/themes/cendre`）
 
 ## tech stack

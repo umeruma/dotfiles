@@ -7,7 +7,7 @@ sidebar:
 
 ## Overview
 
-macOS のパッケージ・GUI アプリ・zsh 設定・dotfiles リンクは [`flake.nix`](https://github.com/umeruma/dotfiles/blob/main/flake.nix) で管理し、`mise run switch` で反映する。
+macOS のパッケージ・GUI アプリ・zsh 設定・dotfiles リンクは [`flake.nix`](https://github.com/umeruma/dotfiles/blob/main/flake.nix) で管理し、`mise run apply` で反映する。
 
 | File | 役割 |
 | --- | --- |
@@ -25,7 +25,7 @@ macOS のパッケージ・GUI アプリ・zsh 設定・dotfiles リンクは [`
 ## Switch
 
 ```
-dot switch
+dot apply
 ```
 
 nix-darwin → home-manager → Homebrew の順に反映し、宣言から外したリンクも削除する。
@@ -63,26 +63,26 @@ nix-darwin → home-manager → Homebrew の順に反映し、宣言から外し
 
 設定や alias がないアプリも `lens.nix` のように 1 アプリ 1 ファイルにする。
 
-新規ファイルは `switch` 前に `git add` すること。flake は git 管理外のファイルを読まない。
+新規ファイルは `apply` 前に `git add` すること。flake は git 管理外のファイルを読まない。
 
 ### Disable a tool
 
-一時的に外すときは拡張子を `.nix` 以外に変えて `switch` する。
+一時的に外すときは拡張子を `.nix` 以外に変えて `apply` する。
 
 `default.nix` は `*.nix` だけ読むので、ファイル名の先頭に文字を足しても外れない。
 
 ```
 git mv nix/home-manager/tools/cli/foo.nix nix/home-manager/tools/cli/foo.nix.off
-dot switch
+dot apply
 ```
 
-戻すときはファイル名を戻して `switch` する。Homebrew で入れたアプリは外している間も残る。
+戻すときはファイル名を戻して `apply` する。Homebrew で入れたアプリは外している間も残る。
 
 ### Remove a tool
 
-ファイルまたは行を消して `switch` する。パッケージ・zsh 設定・`home.file` リンクはこれで消える。
+ファイルまたは行を消して `apply` する。パッケージ・zsh 設定・`home.file` リンクはこれで消える。
 
-以下は `switch` で消えないため手動で片付ける:
+以下は `apply` で消えないため手動で片付ける:
 
 | 残るもの | 理由 | 片付け方 |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ dot switch
 
 ## Config ignore
 
-`home/.config/.gitignore` は `switch` 時に各ツールの `my.configIgnore` を集約して生成する。
+`home/.config/.gitignore` は `apply` 時に各ツールの `my.configIgnore` を集約して生成する。
 
 手動編集は上書きされるため、行はツールのファイルに書く。
 
@@ -106,24 +106,24 @@ my.configIgnore = [ "gh" ]; # ~/.config/gh（認証情報）
 
 - `~/.config` からの相対パスで書く
 - `tools/` にファイルがないアプリ分は `dotfiles.nix` にまとめる
-- clone 直後の未 switch 時でも認証情報が untracked にならないよう、生成ファイルも git 追跡する
+- clone 直後の未 apply 時でも認証情報が untracked にならないよう、生成ファイルも git 追跡する
 - git が作業ツリー内の symlink `.gitignore` を読まないため、実ファイルとして書き出す
 
 ## Update
 
 | 対象 | 方法 |
 | --- | --- |
-| nixpkgs 等の inputs | `mise run outdated` で fzf 選択（`ctrl-a` で全選択）して差分確認し、`-u` で `flake.lock` 更新後に `switch`。個別指定は `mise run outdated nixpkgs -u` |
-| タグ固定 inputs（crit, revdiff, leaf） | `flake.nix` のタグを書き換え、`nix flake update <input>` → `switch` |
-| cask | `switch` では更新しない（`upgrade = false`）。アプリ自己更新か `brew upgrade --cask <name>` |
+| nixpkgs 等の inputs | `mise run outdated` で fzf 選択（`ctrl-a` で全選択）して差分確認し、`-u` で `flake.lock` 更新後に `apply`。個別指定は `mise run outdated nixpkgs -u` |
+| タグ固定 inputs（crit, revdiff, leaf） | `flake.nix` のタグを書き換え、`nix flake update <input>` → `apply` |
+| cask | `apply` では更新しない（`upgrade = false`）。アプリ自己更新か `brew upgrade --cask <name>` |
 | App Store | App Store から更新 |
-| `fetchurl` 固定（ghui, suzuri） | `version` と `hash` を更新して `switch` |
+| `fetchurl` 固定（ghui, suzuri） | `version` と `hash` を更新して `apply` |
 
 `mise run outdated` は一時 `flake.lock` でビルドして `nix store diff-closures` を出す。ビルド失敗時は `flake.lock` を書き換えない。
 
 `nixpkgs` を選ぶと追従する `nix-darwin` と `home-manager` も同時に更新する。cask は対象外。
 
-`hash` の取得方法（古いまま `switch` してもエラーに正しい値が出る）:
+`hash` の取得方法（古いまま `apply` してもエラーに正しい値が出る）:
 
 ```
 nix store prefetch-file <url>

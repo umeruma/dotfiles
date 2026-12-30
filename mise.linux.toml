@@ -78,9 +78,13 @@
 # It never removes a link whose entry is gone: `clean` drops every link into
 # the repo, then apply relinks what is still declared.
 # Same name as macOS: make this machine match the repo. Each step skips what is already done.
-[tasks.switch]
+[tasks.apply]
 description = "Link dotfiles and install apps (mise dotfiles apply + install-apps)"
 run = ["mise dotfiles apply -y", "mise run install-apps"]
+
+[tasks.theme]
+description = "Rebuild the bat theme cache (cendre for delta)"
+run = "zsh script/unix/theme.zsh"
 
 [tasks.check]
 description = "Check dotfiles consistency (link sources, skill lists, shell syntax, flake)"
@@ -94,7 +98,7 @@ run = "mise dotfiles status"
 description = "Remove symlinks into the repo from $HOME (then: mise dotfiles apply)"
 run = "zsh script/linux/clean.zsh"
 
-# macOS: `mise run switch` installs apps (flake.nix).
+# macOS: `mise run apply` installs apps (flake.nix).
 [tasks.install-apps]
 description = "Install apps (script/linux/Brewfile + hugo)"
 run = "zsh script/linux/install-apps.zsh"

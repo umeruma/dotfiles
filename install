@@ -63,7 +63,7 @@ install() {
 	fi
 
 	# Linux: Homebrew for `mise run install-apps` (script/linux/Brewfile).
-	# macOS: nix-homebrew installs it on `mise run switch` (nix/homebrew.nix).
+	# macOS: nix-homebrew installs it on `mise run apply` (nix/homebrew.nix).
 	if [ "$uname_s" = 'Linux' ]; then
 		echo ""
 		if type brew >/dev/null 2>&1; then

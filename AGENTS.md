@@ -23,12 +23,12 @@ This document is a guide for safe and productive collaboration between AI agents
 - Avoid leaking secrets (tokens, cookies, environment variables)
 - Destructive actions (e.g., `rm -rf ~`, forced push) are forbidden
 - Minimize external network calls and document the reason when needed
-- Edit settings files in this repository freely. Ask before running what applies them to the machine (`mise run switch`, `mise bootstrap`, `mise dotfiles apply`, `defaults write`), since that changes the user's live environment
+- Edit settings files in this repository freely. Ask before running what applies them to the machine (`mise run apply`, `mise bootstrap`, `mise dotfiles apply`, `defaults write`), since that changes the user's live environment
 
 ## Coding and Structure Guidelines
-- macOS links dotfiles with home-manager (`nix/home-manager/dotfiles.nix`, or a tool's own `tools/{apps,cli}/<tool>.nix`) and `mise run switch`; it reads no `[dotfiles]`. Linux / Windows use `[dotfiles]` in `mise.linux.toml` / `mise.windows.toml` with `mise dotfiles apply`. A file shared by every OS is listed in all three places
-- macOS packages, apps, zsh settings and links are declared in Nix, one file per tool in `nix/home-manager/tools/{apps,cli}/` (GUI in `apps/`, the rest in `cli/`; package, cask / App Store app, aliases and config together). `git add` a new file before `mise run switch`; see `docs/src/content/docs/nix.mdx`
-- Windows apps are one file per tool in `mise/windows/<tool>.toml` (winget package, the tool's own links and tasks together; link sources relative to `mise/windows`). mise reads them through `mise/conf.d`, a git-ignored link to the OS folder made by `mise run switch`. Name the task of a non-winget installer `install:<tool>` with `hide = true` so `mise run switch` runs it
+- macOS links dotfiles with home-manager (`nix/home-manager/dotfiles.nix`, or a tool's own `tools/{apps,cli}/<tool>.nix`) and `mise run apply`; it reads no `[dotfiles]`. Linux / Windows use `[dotfiles]` in `mise.linux.toml` / `mise.windows.toml` with `mise dotfiles apply`. A file shared by every OS is listed in all three places
+- macOS packages, apps, zsh settings and links are declared in Nix, one file per tool in `nix/home-manager/tools/{apps,cli}/` (GUI in `apps/`, the rest in `cli/`; package, cask / App Store app, aliases and config together). `git add` a new file before `mise run apply`; see `docs/src/content/docs/nix.mdx`
+- Windows apps are one file per tool in `mise/windows/<tool>.toml` (winget package, the tool's own links and tasks together; link sources relative to `mise/windows`). mise reads them through `mise/conf.d`, a git-ignored link to the OS folder made by `mise run apply`. Name the task of a non-winget installer `install:<tool>` with `hide = true` so `mise run apply` runs it, and one-time settings `setup:<tool>` (hidden too), run by `mise run setup`
 - On macOS `~/.config` links whole to `home/.config`; ignore tool state and credentials with `my.configIgnore` in the tool's file (generates `home/.config/.gitignore`; do not edit it). On Linux / Windows, dirs that receive runtime writes get per-file entries — never whole-dir symlinks
 - Fresh Unix setup converges via `mise bootstrap` (see `docs/src/content/docs/mise-bootstrap.mdx`)
 - Use `README.md` as an entry point; put detailed steps/background in `docs/`
@@ -45,7 +45,7 @@ This document is a guide for safe and productive collaboration between AI agents
 
 ## Repository-Specific Knowledge
 - Main operations are mise tasks in root `mise.toml` (`mise tasks` / `mise run …`)
-- Machine bootstrap (packages, login shell, links) uses `mise bootstrap`; on macOS its post-defaults hook runs `mise run switch`
+- Machine bootstrap (packages, login shell, links) uses `mise bootstrap`; on macOS its post-defaults hook runs `mise run apply`
 - `.miserc.toml` sets `auto_env = true` so `mise.linux.toml` / `mise.macos.toml` / `mise.windows.toml` load
 - Documentation is managed as Markdown / MDX in `docs/src/content/docs` and published on the site
 - Sidebar order comes from each page's frontmatter (`sidebar.order`); usually just add a page

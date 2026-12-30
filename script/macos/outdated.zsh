@@ -39,7 +39,7 @@ print -r -- "$diff"
 
 if [[ ${usage_upgrade:-false} == true ]]; then
   cp "$lock" flake.lock
-  print -r -- "flake.lock updated. Apply with: mise run switch"
+  print -r -- "flake.lock updated. Apply with: mise run apply"
 else
   print -r -- "Run 'mise run outdated ${inputs:+$inputs }-u' to write flake.lock."
 fi

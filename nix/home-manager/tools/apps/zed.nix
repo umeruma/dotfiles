@@ -1,4 +1,4 @@
-# Paused in favour of Suzuri: uncomment and `mise run switch` to bring Zed back.
+# Paused in favour of Suzuri: uncomment and `mise run apply` to bring Zed back.
 # Config stays in home/.config/zed (via the ~/.config link)
 { pkgs, ... }:
 {

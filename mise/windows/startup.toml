@@ -1,3 +1,19 @@
-[tasks.setup-startup]
+[tasks."setup:startup"]
+hide = true
 description = "Stop Steam, Notion, Teams, Figma Agent and Office Hub from starting at sign-in"
-run = "pwsh -NoProfile -File script/win/setup-startup.ps1"
+shell = "pwsh -NoProfile -Command"
+run = '''
+$ErrorActionPreference = 'Stop'
+# Same as "Disabled" in Task Manager: first byte 3 = disabled (2 = enabled), then a FILETIME
+$disabled = [byte[]](3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+$run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
+if (-not (Test-Path $run)) { New-Item $run -Force | Out-Null }
+foreach ($name in 'Steam', 'electron.app.Notion', 'Teams', 'Figma Agent') {
+  Set-ItemProperty $run $name $disabled -Type Binary
+}
+# MSIX apps: State 1 = disabled by user, which the app cannot turn back on
+$apps = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData'
+foreach ($task in 'MSTeams_8wekyb3d8bbwe\TeamsTfwStartupTask', 'Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe\WebViewHostStartupId') {
+  if (Test-Path "$apps\$task") { Set-ItemProperty "$apps\$task" State 1 -Type DWord }
+}
+'''

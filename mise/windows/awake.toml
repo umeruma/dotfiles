@@ -1,3 +1,25 @@
-[tasks.setup-awake]
+# Keeps this PC reachable for agents (Rex, Cua Driver) while plugged in. Cua Driver cannot
+# send input to a locked session, so nothing locks it: only for a PC at home.
+[tasks."setup:awake"]
+hide = true
 description = "Keep this PC awake and unlocked for agents: no sleep, display off without lock (admin)"
-run = "pwsh -NoProfile -File script/win/setup-awake.ps1"
+shell = "pwsh -NoProfile -Command"
+run = '''
+$ErrorActionPreference = 'Stop'
+$power = {
+  powercfg /change standby-timeout-ac 0
+  powercfg /change hibernate-timeout-ac 0
+  powercfg /change monitor-timeout-ac 15
+  # "If you've been away, when should Windows require you to sign in again?" = Never
+  powercfg /setacvalueindex SCHEME_CURRENT SUB_NONE CONSOLELOCK 0
+  powercfg /setactive SCHEME_CURRENT
+  exit $LASTEXITCODE
+}
+$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($power))
+$p = Start-Process pwsh -Verb RunAs -Wait -PassThru -ArgumentList '-NoProfile', '-EncodedCommand', $encoded
+if ($p.ExitCode) { throw "powercfg failed (exit $($p.ExitCode))" }
+# Screen saver lock and Dynamic Lock
+Set-ItemProperty 'HKCU:\Control Panel\Desktop' ScreenSaveActive '0'
+Set-ItemProperty 'HKCU:\Control Panel\Desktop' ScreenSaverIsSecure '0'
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon' EnableGoodbye 0 -Type DWord
+'''

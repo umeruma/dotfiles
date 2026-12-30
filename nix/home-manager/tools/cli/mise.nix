@@ -19,12 +19,12 @@
         return 1
       fi
       if [[ "$1" == .config/* ]]; then
-        echo "~/.config already links to home/.config: drop it from my.configIgnore, switch and git add it"
+        echo "~/.config already links to home/.config: drop it from my.configIgnore, apply and git add it"
         return 0
       fi
       mkdir -p "$DOTFILES_HOME/''${1:h}"
       mv "$target" "$DOTFILES_HOME/$1"
-      echo "✓ Moved to home/$1. Link it from nix/home-manager/tools/{apps,cli}/<tool>.nix (or dotfiles.nix), git add, then: mise run switch"
+      echo "✓ Moved to home/$1. Link it from nix/home-manager/tools/{apps,cli}/<tool>.nix (or dotfiles.nix), git add, then: mise run apply"
     }
   '';
 

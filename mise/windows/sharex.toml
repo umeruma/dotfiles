@@ -1,7 +1,8 @@
 [bootstrap.packages]
 "winget:ShareX.ShareX" = "latest" # screenshots and recording, like macshot on macOS
 
-[tasks.setup-sharex]
+[tasks."setup:sharex"]
+hide = true
 description = "Configure ShareX (uploads off, macshot-like hotkeys); quit ShareX first"
 shell = "pwsh -NoProfile -Command"
 run = '''

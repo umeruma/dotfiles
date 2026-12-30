@@ -3,7 +3,7 @@
 # Apply flake.nix (nix-darwin + home-manager + Homebrew casks / App Store).
 # nix-darwin comes from flake.lock, so this also works before darwin-rebuild
 # is installed. Root: nix-darwin activates system files.
-[tasks.switch]
+[tasks.apply]
 description = "Apply flake.nix (packages, apps, zsh) with darwin-rebuild"
 # Nobody at the Mac (no keyboard / mouse input for 15s) means a remote
 # terminal: authenticate by password first, as Touch ID would block there.
@@ -20,6 +20,10 @@ arg "[inputs]" var=#true help="Flake inputs to update (default: pick with fzf, o
 flag "-u --upgrade" help="Write the updated flake.lock"
 '''
 run = "zsh script/macos/outdated.zsh"
+
+[tasks.theme]
+description = "Install cendre theme (Terminal.app + bat cache for delta)"
+run = "zsh script/unix/theme.zsh"
 
 [tasks.check]
 description = "Check dotfiles consistency (link sources, skill lists, shell syntax, flake)"
@@ -92,5 +96,5 @@ run = [
   "killall Dock 2>/dev/null || true",
   "killall Finder 2>/dev/null || true",
   "killall SystemUIServer 2>/dev/null || true",
-  "mise run switch",
+  "mise run apply",
 ]

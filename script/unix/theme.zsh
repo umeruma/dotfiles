@@ -17,7 +17,7 @@ if [[ "$uname_s" == "Darwin" ]]; then
   # https://github.com/Aejkatappaja/cendre extras/macos-terminal
   open ./extras/macos-terminal/cendre.terminal
 else
-  print -r -- "(skip) theme: not macOS (Windows: mise run theme)"
+  print -r -- "(skip) theme: not macOS"
 fi
 
 # delta syntax highlighting uses bat's theme cache (cendre.tmTheme is deploy-linked).

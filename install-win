@@ -1,5 +1,6 @@
 #Requires -Version 5.1
-# Set up dotfiles on Windows: PowerShell 7, Git and mise via winget, then clone and `mise run switch`.
+# Set up dotfiles on Windows: PowerShell 7, Git and mise via winget, then clone,
+# `mise run apply` (links and apps) and `mise run setup` (one-time settings).
 #   irm https://dot.umeru.ma/install-win | iex
 $ErrorActionPreference = 'Stop'
 
@@ -33,5 +34,7 @@ if ($devMode.AllowDevelopmentWithoutDevLicense -ne 1) {
 }
 
 Set-Location $repo
-mise run switch
-if ($LASTEXITCODE -ne 0) { throw "Setup did not finish. Retry with: cd $repo; mise run switch" }
+mise run apply
+if ($LASTEXITCODE -ne 0) { throw "Apply did not finish. Retry with: cd $repo; mise run apply; mise run setup" }
+mise run setup
+if ($LASTEXITCODE -ne 0) { throw "Setup did not finish. Retry with: cd $repo; mise run setup" }

@@ -5,7 +5,8 @@
 "~/Documents/kanata/kanata.kbd" = { source = "../../home-win/Documents/kanata/kanata.kbd", mode = "symlink" }
 
 # Elevated so it also sees keys in admin (UAC) windows and a Win key held there is never left stuck
-[tasks.setup-kanata]
+[tasks."setup:kanata"]
+hide = true
 description = "Run kanata elevated at logon via Task Scheduler (admin)"
 shell = "pwsh -NoProfile -Command"
 run = '''
@@ -30,5 +31,5 @@ $register = {
 }
 $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($register))
 $p = Start-Process pwsh -Verb RunAs -Wait -PassThru -ArgumentList '-NoProfile', '-EncodedCommand', $encoded
-if ($p.ExitCode) { throw 'Failed. Run "mise run switch" first, so that kanata and its config are in place.' }
+if ($p.ExitCode) { throw 'Failed. Run "mise run apply" first, so that kanata and its config are in place.' }
 '''

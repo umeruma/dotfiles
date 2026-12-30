@@ -1,0 +1,26 @@
+[tasks."setup:windows-terminal"]
+hide = true
+description = "Set the cendre scheme and Moralerspace Neon in Windows Terminal"
+shell = "pwsh -NoProfile -Command"
+run = '''
+$ErrorActionPreference = 'Stop'
+$fragment = New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Microsoft\Windows Terminal\Fragments\cendre"
+Copy-Item extras/windows-terminal/cendre.json $fragment -Force
+
+$path = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
+if (-not (Test-Path $path)) {
+  Write-Warning 'Open Windows Terminal once so it writes settings.json, then: mise run setup:windows-terminal'
+  exit
+}
+# Patched, not linked: Windows Terminal keeps machine-specific profiles in this file
+$settings = Get-Content $path -Raw | ConvertFrom-Json -AsHashtable
+$settings.profiles ??= [ordered]@{}
+$settings.profiles.defaults ??= [ordered]@{}
+$settings.profiles.defaults.colorScheme = 'cendre'
+$settings.profiles.defaults.font = [ordered]@{
+  face     = 'Moralerspace Neon'
+  size     = 12
+  features = [ordered]@{ liga = 1; dlig = 1; clig = 1 }
+}
+$settings | ConvertTo-Json -Depth 100 | Set-Content $path
+'''

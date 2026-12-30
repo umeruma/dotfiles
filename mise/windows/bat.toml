@@ -4,3 +4,14 @@
 [dotfiles]
 # bat on Windows uses %APPDATA%\bat (not ~/.config/bat).
 "~/AppData/Roaming/bat/themes/cendre.tmTheme" = { source = "../../extras/bat/cendre.tmTheme", mode = "symlink" }
+
+[tasks."install:bat-theme"]
+hide = true
+description = "Rebuild bat's theme cache (cendre for delta)"
+shell = "pwsh -NoProfile -Command"
+# PATH from the registry: bat may have been installed earlier in the same run
+run = '''
+$env:Path += ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+bat cache --build
+exit $LASTEXITCODE
+'''

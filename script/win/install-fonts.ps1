@@ -1,6 +1,7 @@
 #Requires -Version 5.1
 # Download fonts used by Windows Terminal and Rex into the per-user Fonts folder.
 # Windows counterpart of nix/home-manager/tools/fonts.nix.
+# Skips a font that is already there; set MORALERSPACE_TAG / UDEV_GOTHIC_TAG to install that release over it.
 # - Moralerspace Neon (Windows Terminal) — https://github.com/yuru7/moralerspace (SIL OFL)
 # - UDEV Gothic (Rex) — https://github.com/yuru7/udev-gothic (SIL OFL)
 $ErrorActionPreference = 'Stop'
@@ -56,6 +57,10 @@ function Install-GitHubFont {
   )
 
   if (-not $Tag) {
+    if (Test-Path (Join-Path $fontsDir $Filter)) {
+      Write-Host "$Filter already installed."
+      return
+    }
     $Tag = (Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest").tag_name
   }
   if (-not $Tag) {
@@ -87,6 +92,3 @@ function Install-GitHubFont {
 Install-GitHubFont -Repo 'yuru7/moralerspace' -ZipPrefix 'Moralerspace_' -Filter 'MoralerspaceNeon-*.ttf' -Tag $env:MORALERSPACE_TAG
 # The hyphen keeps out UDEVGothic35-* and UDEVGothicJPDOC-* (see fonts.nix)
 Install-GitHubFont -Repo 'yuru7/udev-gothic' -ZipPrefix 'UDEVGothic_' -Filter 'UDEVGothic-*.ttf' -Tag $env:UDEV_GOTHIC_TAG
-
-Write-Host 'Done. Restart Windows Terminal (new window) so the font list reloads.'
-Write-Host 'Then: mise run theme  (sets profiles.defaults.font to Moralerspace Neon).'

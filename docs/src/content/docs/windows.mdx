@@ -11,15 +11,11 @@ sidebar:
 
 1. Microsoft Store で **App Installer**（winget）を入れる → [Prerequisites](#prerequisites)
 2. **開発者モード**をオンにする: `Start-Process "ms-settings:developers"` → [Developer Mode](#developer-mode-symlinks)
-3. PowerShell で `irm https://dot.umeru.ma/install-win | iex`（リンクとアプリまで入る。途中で UAC が何度か出る場合あり）→ [install-win](#install-win)
+3. PowerShell で `irm https://dot.umeru.ma/install-win | iex`（リンク・アプリ・初期設定まで済む。途中で UAC が何度か出る）→ [install-win](#install-win)
 4. mise shims をユーザー PATH に追加 → [Claude Code plugins](#claude-code-plugins)
    `[Environment]::SetEnvironmentVariable('Path', "$env:LOCALAPPDATA\mise\shims;" + [Environment]::GetEnvironmentVariable('Path','User'), 'User')`
-5. 入力言語のホットキーを設定し、`mise run setup-kanata` を実行 → [Kanata](#kanata-keyboard-remapper)
-6. `mise run setup-sharex` でホットキーを設定 → [Screenshots](#screenshots-sharex)
-7. 必要なら `mise run install-fonts`、`mise run theme` → [Terminal theme](#terminal-theme-cendre)
-8. `cua-driver doctor` で確認し、Claude Code・Cursor を再起動
-9. `mise run setup-startup` で不要な自動起動を無効化 → [Startup apps](#startup-apps)
-10. エージェント用に常時起動するなら `mise run setup-awake` → [Agent host](#agent-host)
+5. 入力言語のホットキーを設定 → [Kanata](#kanata-keyboard-remapper)
+6. `cua-driver doctor` で確認し、Claude Code・Cursor を再起動
 
 ## Overview
 
@@ -58,14 +54,29 @@ irm https://dot.umeru.ma/install-win | iex
 
 1. PowerShell 7・Git・mise のうち、ないものを winget で入れる
 2. `~/Codes/dotfiles` に clone（すでにあれば `git pull origin main`）
-3. `mise run switch` でリンクとアプリの導入まで済ませる。以後の更新も `dot switch` だけでよい
+3. `mise run apply` でリンクとアプリの導入まで済ませる。以後の更新も `dot apply` だけでよい
+4. `mise run setup` で初回だけの設定をする → [First-time setup](#first-time-setup)
+
+## First-time setup
+
+```
+mise run setup
+```
+
+`mise/windows/` の `setup:<tool>` タスクをまとめて実行する。`install-win` が最後に呼ぶので、普段は実行しなくてよい。1 つだけやり直すなら `mise run setup:kanata` のように指定する。
+
+- `setup:kanata` → [Kanata](#kanata-keyboard-remapper)
+- `setup:sharex` → [Screenshots](#screenshots-sharex)
+- `setup:startup` → [Startup apps](#startup-apps)
+- `setup:windows-terminal` → [Terminal theme](#terminal-theme-cendre)
+- `setup:awake` → [Agent host](#agent-host)。画面ロックが切れるので、持ち出す PC では先に `mise/windows/awake.toml` を `.awake.toml` に改名する
 
 ## Link dotfiles
 
 PowerShell 7 で実行:
 
 ```
-dot switch             # リンク + アプリ
+dot apply              # リンク + アプリ
 mise dotfiles status   # リンク状態の確認
 mise run update        # git pull --no-ff origin main
 mise run clean         # リポジトリ向きのリンク / ジャンクションを削除（script/win/clean.ps1）
@@ -78,9 +89,9 @@ mise run clean         # リポジトリ向きのリンク / ジャンクショ�
 
 macOS の `tools/` と同じく、1 ツール 1 ファイルで [`mise/windows/<tool>.toml`](https://github.com/umeruma/dotfiles/tree/main/mise/windows) にアプリ・固有のリンク・タスクをまとめている。
 
-mise が読むのは `mise/conf.d` だけなので、`mise/windows` へのジャンクション（git 管理外）を `mise run switch` が作る。リンクがないと、ツールの宣言はエラーなしで読み飛ばされる。
+mise が読むのは `mise/conf.d` だけなので、`mise/windows` へのジャンクション（git 管理外）を `mise run apply` が作る。リンクがないと、ツールの宣言はエラーなしで読み飛ばされる。
 
-アプリは `mise run switch` で入る。winget にない次のツールは公式インストーラを使う:
+アプリは `mise run apply` で入る。winget にない次のツールは公式インストーラを使う:
 
 - [Cursor CLI](https://cursor.com/docs/cli/overview)・[herdr](https://herdr.dev/docs/install/)・[Cua Driver](/gui-automation#windows)・[Suzuri](https://suzuri.ai/)
 
@@ -88,17 +99,17 @@ mise が読むのは `mise/conf.d` だけなので、`mise/windows` へのジャ
 
 ### Add or remove a tool
 
-- 外す: ファイルを消すか、先頭に `.` を付ける（`.craft.toml`）。戻すときは名前を戻して `mise run switch`
+- 外す: ファイルを消すか、先頭に `.` を付ける（`.craft.toml`）。戻すときは名前を戻して `mise run apply`
 - 外してもアプリとリンクは PC に残る
   - アプリは `winget uninstall --id <id>` で消す（`mise bootstrap packages prune` は winget 非対応）
   - リンクは `mise run clean` のあと `mise dotfiles apply -y`
 - `[dotfiles]` の `source` は `mise/windows` からの相対パス（`../../home-win/...`）で書く
-- winget にないものは `[tasks."install:<tool>"]`（`hide = true`）を書けば `switch` が拾う
+- winget にないものは `[tasks."install:<tool>"]`（`hide = true`）を書けば `apply` が拾う
 
 LazyVim 周辺:
 
 - `home/.config/nvim` が `%LOCALAPPDATA%\nvim` へリンクされる
-- Neovim・ripgrep・fd・lazygit・WinLibs（treesitter 用 C コンパイラ）は `mise run switch` で入る
+- Neovim・ripgrep・fd・lazygit・WinLibs（treesitter 用 C コンパイラ）は `mise run apply` で入る
 - 初回は `nvim` 起動か `nvim --headless "+Lazy! sync" +qa` で同期
 - シェル関数は `n` / `lg` / `hr`。herdr 設定は `%APPDATA%\herdr\config.toml`
 
@@ -106,20 +117,16 @@ LazyVim 周辺:
 
 Windows Terminal に [cendre](https://github.com/Aejkatappaja/cendre)（hard）と **Moralerspace Neon**（12pt, liga/dlig/clig）を適用する。
 
-フォントは Windows Terminal 用の Moralerspace Neon と、Rex 用の **UDEV Gothic** をまとめて入れる。
+フォント（Windows Terminal 用の Moralerspace Neon と Rex 用の **UDEV Gothic**）は `mise run apply` で入る。配色とフォント指定は初回の `mise run setup` でだけ当てる。毎回当てると、アプリで変えた設定が戻ってしまうため。
 
 ```
-mise run install-fonts   # Moralerspace Neon / UDEV Gothic → %LOCALAPPDATA%\Microsoft\Windows\Fonts
-mise run theme           # cendre scheme + profiles.defaults.font + bat cache --build
+mise run setup:windows-terminal   # 当て直すとき
 ```
 
-`mise run theme` の処理:
-
-1. `extras/windows-terminal/cendre.json` を `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\cendre\` へコピー（Preview があればそちらにも）
-2. `settings.json` の `profiles.defaults.colorScheme` と `font.face` をパッチ（ファイル丸ごとの symlink はしない）
-3. `bat` が入っていれば `bat cache --build` で delta 用のテーマキャッシュを再構築
-
-Windows Terminal の再起動で反映される。
+- `settings.json` は PC ごとの内容を含むのでリンクせず、`profiles.defaults` の配色とフォントだけ書き換える
+- Windows Terminal を一度も開いていないと `settings.json` がなく、警告だけ出る。開いてからやり直す
+- 反映には Windows Terminal の再起動が必要
+- delta が使う `bat` のテーマキャッシュは `mise run apply` が毎回作り直す
 
 - Rex の `config.ini` はリンクせずコピーで配る。Rex は保存時にファイルを置き換えるので、symlink が普通のファイルに戻ってしまう
   - Rex で設定を変えたら `mise dot add --changed` でリポジトリに戻す。戻さないと `mise dotfiles apply` が上書きを拒んで止まる
@@ -130,7 +137,7 @@ Windows Terminal の再起動で反映される。
 
 IME 切り替えの全体像は [IME Switching](/setup-hard/ime-switching/)。
 
-[Kanata](https://github.com/jtroo/kanata) は `mise run switch` で入る。
+[Kanata](https://github.com/jtroo/kanata) は `mise run apply` で入る。
 
 設定 [`home-win/Documents/kanata/kanata.kbd`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/kanata/kanata.kbd) は `~\Documents\kanata\kanata.kbd` にリンクされる。
 
@@ -163,10 +170,10 @@ Windows 11 24H2 では旧来の `rundll32 ... input.dll ... {HOTKEYS}` が効か
 
 ### Autostart
 
-`mise run switch` のあと一度だけ実行:
+`mise run apply` のあと一度だけ実行:
 
 ```
-mise run setup-kanata
+mise run setup:kanata
 ```
 
 UAC で管理者権限に昇格し、タスクスケジューラに `Kanata` タスクを登録する。
@@ -185,7 +192,7 @@ macOS の macshot に合わせてホットキーを 3 つに絞っている。
 | Win+Shift+4 | 範囲キャプチャ → 注釈エディタ → 保存してコピー |
 | Win+Shift+5 | 範囲録画 |
 
-`mise run switch` のあと一度だけ `mise run setup-sharex` を実行する:
+`mise run apply` のあと一度だけ `mise run setup:sharex` を実行する:
 
 - [`home-win/Documents/ShareX/HotkeysConfig.json`](https://github.com/umeruma/dotfiles/blob/main/home-win/Documents/ShareX/HotkeysConfig.json) を `~\Documents\ShareX` にコピー
   - ShareX は保存・終了時にファイルを置換するため symlink 不可。終了してから実行する
@@ -198,10 +205,10 @@ macOS の macshot に合わせてホットキーを 3 つに絞っている。
 エージェント（Rex・Cua Driver）から常時使えるよう、電源接続中はスリープと画面ロックを切る。
 
 ```
-mise run setup-awake
+mise run setup:awake
 ```
 
-[`script/win/setup-awake.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-awake.ps1)（UAC 昇格）の処理:
+処理（UAC 昇格）:
 
 - 電源接続時のスリープと休止を無効化（スリープすると Tailscale も Rex も止まる）
 - 画面消灯は 15 分（消えるだけならサインイン維持で Cua Driver は動く）
@@ -218,10 +225,10 @@ Rex の「Install Rex Server as a System Service」はサインイン後にア�
 不要な常駐アプリ（Steam / Notion / Teams / Figma Agent / Microsoft 365）の自動起動を無効化する:
 
 ```
-mise run setup-startup
+mise run setup:startup
 ```
 
-[`script/win/setup-startup.ps1`](https://github.com/umeruma/dotfiles/blob/main/script/win/setup-startup.ps1) が `StartupApproved\Run` と MSIX の `StartupTask` をタスクマネージャーの「無効」と同じ状態にする。
+ `StartupApproved\Run` と MSIX の `StartupTask` をタスクマネージャーの「無効」と同じ状態にする。
 
 戻すときはタスクマネージャーから有効化する。アプリ側設定でオンにすると上書きされる場合がある。
 

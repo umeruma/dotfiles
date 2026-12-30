@@ -7,5 +7,5 @@ home-win/.claude/settings.json
 home/.claude/*.bak
 home/.cursor/*.bak
 __pycache__/
-# per-machine link to mise/<os> (`mise run switch`)
+# per-machine link to mise/<os> (`mise run apply`)
 mise/conf.d

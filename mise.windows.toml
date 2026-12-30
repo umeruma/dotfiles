@@ -48,15 +48,20 @@
 # It never removes a link whose entry is gone: `clean` drops every link into
 # the repo, then apply relinks what is still declared.
 # Same name as macOS: make this machine match the repo. Each step skips what is already done.
-[tasks.switch]
+[tasks.apply]
 description = "Link dotfiles and install apps declared in mise/windows"
 run = [
   'if not exist mise\conf.d mklink /J mise\conf.d mise\windows',
   "mise dotfiles apply -y",
   "mise bootstrap packages apply -y",
-  # Hidden install:<tool> tasks in mise/windows, for tools that are not on winget
+  # Hidden install:<tool> tasks in mise/windows, for what is not on winget
   "mise run -j 1 install:*",
 ]
+
+# Hidden setup:<tool> tasks in mise/windows; one can be run alone (mise run setup:kanata)
+[tasks.setup]
+description = "One-time machine setup after the first apply (kanata, ShareX, startup apps, stay awake, Windows Terminal)"
+run = "mise run -j 1 -c setup:*"
 
 [tasks.list]
 description = "Show dotfiles to link"

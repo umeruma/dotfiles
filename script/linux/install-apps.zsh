@@ -4,7 +4,7 @@ emulate -L zsh
 set -eu
 set -o pipefail
 
-# Linux only (mise.linux.toml). macOS installs apps via `mise run switch`.
+# Linux only (mise.linux.toml). macOS installs apps via `mise run apply`.
 source "${0:A:h:h}/unix/_lib.zsh"
 
 cd "$(repo_root)"

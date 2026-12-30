@@ -8,7 +8,7 @@
 bash -c "$(curl -fsSL https://dot.umeru.ma/install)"
 ```
 
-This clones to `~/Codes/dotfiles`, installs mise if needed, then runs `mise bootstrap` (packages, login shell, deploy). Apps: on macOS they are installed by `mise run switch` (run at the end of bootstrap); on Linux, optionally run `mise run install-apps`.
+This clones to `~/Codes/dotfiles`, installs mise if needed, then runs `mise bootstrap` (packages, login shell, deploy). Apps: on macOS they are installed by `mise run apply` (run at the end of bootstrap); on Linux, optionally run `mise run install-apps`.
 
 ### Windows
 
@@ -28,7 +28,7 @@ In **PowerShell**:
 irm https://dot.umeru.ma/install-win | iex
 ```
 
-This will clone the repository to `~/Codes/dotfiles` and run `mise run switch` (links and apps). Use the same command for later updates.
+This will clone the repository to `~/Codes/dotfiles` and run `mise run apply` (links and apps) and `mise run setup` (one-time settings). For later updates, `mise run apply` is enough.
 
 ## docs
 
