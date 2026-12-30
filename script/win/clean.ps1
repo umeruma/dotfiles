@@ -28,6 +28,7 @@ $scanRoots = @(
   'AppData\Local\nvim'
   'AppData\Roaming\herdr'
   'AppData\Roaming\bat'
+  'AppData\Roaming\Suzuri'
 ) | ForEach-Object { Join-Path $HOME $_ }
 
 function Test-ReparsePoint {
