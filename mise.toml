@@ -5,10 +5,10 @@ experimental = true
 [bootstrap.user]
 login_shell = "/bin/zsh"
 
-[tasks.update]
+[tasks.pull]
 description = "Fetch latest changes"
-run = "zsh script/unix/update.zsh"
-run_windows = "pwsh -NoProfile -File script/win/update.ps1"
+run = "zsh script/unix/pull.zsh"
+run_windows = "pwsh -NoProfile -File script/win/pull.ps1"
 
 [tools]
 gitleaks = "8"
