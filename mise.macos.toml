@@ -41,8 +41,8 @@ description = "Show dotfiles to link"
 run = "mise dotfiles status"
 
 # brew and cask packages are not pinned; [tools] are, by their version in mise/macos.
-[tasks.outdated]
-description = "Show packages with a newer version (-u to upgrade them)"
+[tasks.update]
+description = "Pick packages with a newer version to upgrade (-u to upgrade them all)"
 usage = '''
 flag "-u --upgrade" help="Upgrade Homebrew, App Store and unpinned mise packages"
 '''
@@ -50,7 +50,26 @@ run = '''
 if [ "${usage_upgrade:-false}" = true ]; then
   mise bootstrap packages upgrade -y && mise upgrade
 else
-  brew update --quiet && brew outdated; mas outdated; mise outdated
+  brew update --quiet
+  # Casks Homebrew installed come from brew (mise leaves them alone); the ones
+  # mise installed are unknown to brew, so they come from mise's dry run.
+  picked=$({
+    brew outdated --formula --verbose | sed 's/^/brew /'
+    brew outdated --cask --greedy --verbose | sed 's/^/cask /'
+    mise bootstrap packages upgrade -m brew-cask --dry-run 2>&1 |
+      grep -v -e 'leaving unchanged' -e 'up to date' | grep -o 'brew-cask:[^ :]*' | sed 's/^/mise /'
+    mas outdated | sed 's/^/mas /'
+    mise outdated --no-header 2>/dev/null | sed 's/^/tool /'
+  } | fzf --multi --prompt 'upgrade> ' --header 'tab: select  ctrl-a: all  enter: upgrade' --bind ctrl-a:toggle-all) || exit 0
+  printf '%s\n' "$picked" | while read -r kind name _; do
+    case $kind in
+      brew) brew upgrade --formula "$name" ;;
+      cask) brew upgrade --cask --greedy "$name" ;;
+      mise) mise bootstrap packages upgrade -y "$name" ;;
+      mas) mas upgrade "$name" ;;
+      tool) mise upgrade "$name" ;;
+    esac </dev/tty
+  done
 fi
 '''
 
